@@ -1,0 +1,44 @@
+{
+  "_note": "English lexicon (2026-10-18). Coffee pests & diseases of Robusta in central Uganda (NARO 2024 survey; UCDA Robusta Coffee Handbook 2019). Includes a few Luganda words English-speaking callers may use.",
+  "review": "pending agronomist",
+  "lang": "en",
+  "problems": {
+    "coffee_wilt_disease": {"escalate_always": true, "aliases": [
+      "coffee wilt disease", "coffee wilt", "wilt disease", "whole tree dies", "whole tree is dying", "trees are dying",
+      "trees are drying up", "tree is drying up", "tree dried up", "trees dried up"]},
+    "black_coffee_twig_borer": {"aliases": [
+      "black coffee twig borer", "black twig borer", "twig borer", "holes on the twigs", "holes in the twigs",
+      "pin holes on the twigs", "pin holes in the twigs", "twigs are drying", "branches are drying", "twigs dying"]},
+    "coffee_red_blister": {"aliases": [
+      "red blister disease", "red blisters", "red blister", "red spots on the berries", "red patches on the berries"]},
+    "leaf_caterpillars": {"aliases": [
+      "leaf skeletonizer", "skeletonizer", "tailed caterpillar", "caterpillars are eating", "caterpillars eating",
+      "eating the leaves", "eating the coffee leaves", "only the veins are left"]},
+    "coffee_berry_borer": {"aliases": [
+      "coffee berry borer", "berry borer", "broca", "holes in the berries", "holes in the cherries",
+      "holes in the coffee cherries", "holes in the coffee berries", "small holes in the berries"]},
+    "coffee_leaf_rust": {"aliases": [
+      "coffee leaf rust", "leaf rust", "rust", "orange powder", "yellow powder under the leaves", "orange powder under the leaves"]}
+  },
+  "symptoms": {
+    "leaves_wilting": {"aliases": ["leaves wilt", "leaves are wilting", "wilting"], "suggests": "coffee_wilt_disease"},
+    "tree_dying": {"aliases": ["tree dies", "trees die", "tree is dying"], "suggests": "coffee_wilt_disease"},
+    "twig_drying": {"aliases": ["twigs are drying", "dry twigs", "branches drying"], "suggests": "black_coffee_twig_borer"},
+    "twig_holes": {"aliases": ["holes on the twigs", "holes in the twigs"], "suggests": "black_coffee_twig_borer"},
+    "berry_holes": {"aliases": ["holes in the berries", "holes in the cherries"], "suggests": "coffee_berry_borer"},
+    "fallen_berries": {"aliases": ["fallen berries", "berries are falling", "berries falling"], "suggests": "coffee_berry_borer"},
+    "red_spots_berries": {"aliases": ["red spots", "red patches", "dark patches"], "suggests": "coffee_red_blister"},
+    "leaves_eaten": {"aliases": ["eating the leaves", "leaves are eaten", "holes in the leaves"], "suggests": "leaf_caterpillars"},
+    "caterpillars_seen": {"aliases": ["caterpillars", "caterpillar", "worms", "ebisaanyi"], "suggests": "leaf_caterpillars"},
+    "yellow_spots": {"aliases": ["yellow spots"], "suggests": "coffee_leaf_rust"},
+    "orange_powder": {"aliases": ["orange powder", "powder under the leaves"], "suggests": "coffee_leaf_rust"},
+    "leaves_falling": {"aliases": ["leaves are falling", "leaves fall"]}
+  },
+  "crops": {
+    "coffee": ["coffee", "emmwanyi", "robusta"], "banana": ["banana", "bananas", "matooke"], "maize": ["maize"], "beans": ["beans"]
+  },
+  "villages": {
+    "Lukolo": ["lukolo"], "Kizinga": ["kizinga"], "Ntuuma": ["ntuuma", "ntuma"], "Mabanda": ["mabanda"], "Kyetume": ["kyetume"]
+  },
+  "dates": {"0": ["today", "this morning"], "1": ["yesterday"], "7": ["last week"], "14": ["two weeks ago"]}
+}

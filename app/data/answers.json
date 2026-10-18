@@ -1,38 +1,161 @@
 [
-  {"id": "ans_rust", "problem": "coffee_leaf_rust", "kind": "advice", "status": "approved",
-   "text_sw": "Jibu lililokaguliwa na chama: Kutu ya kahawa. Ondoa majani yenye unga wa machungwa na uyazike. Pogoa mibuni ili hewa ipite. Angalia mashamba ya jirani. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Checked cooperative answer: Coffee leaf rust. Remove leaves with orange powder and bury them. Prune trees so air can pass. Check neighbours' plots. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_rust_warn", "problem": "coffee_leaf_rust", "kind": "warning", "status": "approved",
-   "text_sw": "Tahadhari ya chama: Ripoti kadhaa za kutu ya kahawa kijijini wiki hii. Hii ni ishara ya awali tu, afisa atatembelea. Kagua majani yako, ondoa yenye unga wa machungwa. Ongea na afisa kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative notice: Several coffee leaf rust reports in your village this week. This is only an early triage signal; the officer will visit. Check your leaves, remove ones with orange powder. Talk to the officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_cbb", "problem": "coffee_berry_borer", "kind": "advice", "status": "approved",
-   "text_sw": "Jibu lililokaguliwa na chama: Kipekecha matunda. Chuma matunda yenye mashimo na yaliyoanguka, yachome au yazike. Vuna matunda yote yaliyoiva bila kuacha. Angalia mashamba ya jirani. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Checked cooperative answer: Coffee berry borer. Collect berries with holes and fallen berries, burn or bury them. Pick all ripe berries, leave none. Check neighbours' plots. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_cbb_warn", "problem": "coffee_berry_borer", "kind": "warning", "status": "approved",
-   "text_sw": "Tahadhari ya chama: Ripoti kadhaa za kipekecha matunda kijijini wiki hii. Hii ni ishara ya awali tu, afisa atatembelea. Kagua matunda yako, chuma yenye mashimo. Ongea na afisa kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative notice: Several coffee berry borer reports in your village this week. This is only an early triage signal; the officer will visit. Check your berries, pick ones with holes. Talk to the officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_cbd", "problem": "coffee_berry_disease", "kind": "advice", "status": "approved",
-   "text_sw": "Jibu lililokaguliwa na chama: Ugonjwa wa matunda ya kahawa. Ondoa matunda meusi na uyazike mbali na shamba. Pogoa ili hewa na jua viingie. Angalia mashamba ya jirani. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Checked cooperative answer: Coffee berry disease. Remove black berries and bury them away from the field. Prune so air and sun get in. Check neighbours' plots. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_antestia", "problem": "antestia_bug", "kind": "advice", "status": "draft",
-   "text_sw": "Jibu la chama: Wadudu wa kijani (antestia). Okota wadudu kwa mkono asubuhi na uwaue. Pogoa mibuni ili isiwe na kivuli kingi. Angalia mashamba ya jirani. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative answer: Antestia bugs. Pick the bugs by hand in the morning and kill them. Prune trees so they are not too dense. Check neighbours' plots. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_drought", "problem": "drought_stress", "kind": "advice", "status": "draft",
-   "text_sw": "Jibu la chama: Ukame. Weka matandazo (majani makavu) chini ya mibuni ili udongo ubaki na unyevu. Tunza miti ya kivuli. Mwagilia jioni kama una maji. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative answer: Drought. Put mulch (dry grass) under the coffee trees so the soil keeps moisture. Keep shade trees. Water in the evening if you have water. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_waterlog", "problem": "waterlogging", "kind": "advice", "status": "draft",
-   "text_sw": "Jibu la chama: Maji yamejaa shambani. Chimba mtaro mdogo ili maji yatoke. Usitembee sana kwenye udongo uliolowa. Angalia mizizi kama inaoza. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative answer: Waterlogged field. Dig a small trench so the water drains. Avoid walking a lot on wet soil. Check if roots are rotting. Talk to the extension officer before buying or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"},
-  {"id": "ans_nutrient", "problem": "nutrient_deficiency", "kind": "advice", "status": "draft",
-   "text_sw": "Jibu la chama: Upungufu wa virutubisho. Weka mboji au samadi iliyooza chini ya mibuni. Weka matandazo. Afisa anaweza kupima udongo. Ongea na afisa ugani kabla ya kununua mbolea au kunyunyizia dawa yoyote.",
-   "text_en": "Cooperative answer: Nutrient deficiency. Put compost or well-rotted manure under the coffee trees. Add mulch. The officer can test the soil. Talk to the extension officer before buying fertiliser or spraying any chemical.",
-   "source": "Generic coffee extension guidance (team-written, needs officer check)"}
+  {
+    "id": "ans_cwd",
+    "problem": "coffee_wilt_disease",
+    "kind": "advice",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa: Obulwadde bw'okukala kw'emmwanyi. 1) Totambuza matabi, emiti wadde ettaka okuva ku muti omulwadde. 2) Yoza ejjambiya n'ebikozesebwa ne jik buli lw'omala omuti. 3) Togusimbula kati: omukozi w'ebyobulimi ajja kukukubira.",
+    "text_en": "Kahawa checked answer: Coffee wilt disease (interim advice). 1) Do not move branches, plants or soil away from the sick tree. 2) Clean your panga and tools with jik after each tree. 3) Do not uproot yet: the extension officer will call you.",
+    "steps_local": [
+      "Totambuza matabi, emiti wadde ettaka okuva ku muti omulwadde.",
+      "Yoza ejjambiya n'ebikozesebwa ne jik buli lw'omala omuti.",
+      "Togusimbula kati: omukozi w'ebyobulimi ajja kukukubira."
+    ],
+    "steps_en": [
+      "Do not move branches, plants or soil away from the sick tree.",
+      "Clean your panga and tools with jik after each tree.",
+      "Do not uproot yet: the extension officer will call you."
+    ],
+    "source": "Daily Monitor (2021-05-29) quoting UCDA extension officer R. Ssentamu; UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_cwd_warn",
+    "problem": "coffee_wilt_disease",
+    "kind": "warning",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa okulabula: Abalimi abawerako mu kyalo kyo boogedde ku bulwadde bw'okukala kw'emmwanyi. Kebera emiti gyo. Totambuza bimera wadde ettaka. Yoza ebikozesebwa. Kuba omukozi w'ebyobulimi.",
+    "text_en": "Kahawa warning: Several farms in your village report coffee wilt disease. Check your trees. Do not move plants or soil between gardens. Clean your tools. Call the extension officer if a tree wilts.",
+    "source": "Daily Monitor (2021-05-29) quoting UCDA extension officer R. Ssentamu; UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_bctb",
+    "problem": "black_coffee_twig_borer",
+    "kind": "advice",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa: Akawuka akasima mu matabi g'emmwanyi. 1) Kebera emiti buli wiiki olabe obutuli obutono ku matabi. 2) Salako amatabi agakaze agalina obutuli ogookye olunaku olwo. 3) Salira emiti egy'ekisiikirize. Yogera n'omukozi w'ebyobulimi nga tonnafuuyira.",
+    "text_en": "Kahawa checked answer: Black coffee twig borer. 1) Check your trees every week for tiny pin holes in twigs. 2) Cut off dried twigs with holes and burn them the same day. 3) Trim shade trees. Talk to the extension officer before spraying.",
+    "steps_local": [
+      "Kebera emiti buli wiiki olabe obutuli obutono ku matabi.",
+      "Salako amatabi agakaze agalina obutuli ogookye olunaku olwo.",
+      "Salira emiti egy'ekisiikirize. Yogera n'omukozi w'ebyobulimi nga tonnafuuyira."
+    ],
+    "steps_en": [
+      "Check your trees every week for tiny pin holes in twigs.",
+      "Cut off dried twigs with holes and burn them the same day.",
+      "Trim shade trees. Talk to the extension officer before spraying."
+    ],
+    "source": "Daily Monitor (2013/2021) quoting Dr G. Kagezi (NaCORI entomologist); UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_bctb_warn",
+    "problem": "black_coffee_twig_borer",
+    "kind": "warning",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa okulabula: Akawuka akasima mu matabi kalabiddwa ku nnimiro eziwerako mu kyalo kyo. Kebera amatabi. Salako agalina obutuli ogookye. Yogera n'omukozi w'ebyobulimi.",
+    "text_en": "Kahawa warning: Twig borer is reported on several farms in your village. Check twigs for tiny holes. Cut and burn infested twigs. Talk to the extension officer before spraying.",
+    "source": "Daily Monitor (2013/2021) quoting Dr G. Kagezi (NaCORI entomologist); UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_blister",
+    "problem": "coffee_red_blister",
+    "kind": "advice",
+    "status": "draft",
+    "lang": "lg",
+    "text_local": "Kahawa: Amabala amamyufu ku mmwanyi. 1) Noga emmwanyi ezirina amabala amangi ozziike. 2) Gimusa emiti n'obusa era olongoose ennimiro. 3) Buuza omukozi w'ebyobulimi nga tonnakozesa ddagala. Bw'oddamu okusimba, buuza ku mmwanyi za KR.",
+    "text_en": "Kahawa checked answer: Red blister disease. 1) Pick off badly spotted berries and bury them. 2) Feed trees with manure and keep the garden weeded. 3) Ask the extension officer before using any chemical. When replanting, ask about KR varieties.",
+    "steps_local": [
+      "Noga emmwanyi ezirina amabala amangi ozziike.",
+      "Gimusa emiti n'obusa era olongoose ennimiro.",
+      "Buuza omukozi w'ebyobulimi nga tonnakozesa ddagala."
+    ],
+    "steps_en": [
+      "Pick off badly spotted berries and bury them.",
+      "Feed trees with manure and keep the garden weeded.",
+      "Ask the extension officer before using any chemical."
+    ],
+    "source": "NARO: Olango et al. (2024) Distribution and Severity of Coffee Pests and Diseases in Central Uganda; UCDA Robusta Coffee Handbook (2019) (KR varieties tolerant)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_caterpillar",
+    "problem": "leaf_caterpillars",
+    "kind": "advice",
+    "status": "draft",
+    "lang": "lg",
+    "text_local": "Kahawa: Ebisaanyi ebirya ebikoola. 1) Tunuulira wansi w'ebikoola onoge ebisaanyi obiziike. 2) Kebera nate buli wiiki. 3) Emiti emingi bwe giba girya, kuba omukozi w'ebyobulimi nga tonnafuuyira.",
+    "text_en": "Kahawa checked answer: Leaf-eating caterpillars. 1) Look under the leaves, pick off caterpillars and bury them. 2) Check again every week. 3) If many trees are eaten, call the extension officer before spraying.",
+    "steps_local": [
+      "Tunuulira wansi w'ebikoola onoge ebisaanyi obiziike.",
+      "Kebera nate buli wiiki.",
+      "Emiti emingi bwe giba girya, kuba omukozi w'ebyobulimi nga tonnafuuyira."
+    ],
+    "steps_en": [
+      "Look under the leaves, pick off caterpillars and bury them.",
+      "Check again every week.",
+      "If many trees are eaten, call the extension officer before spraying."
+    ],
+    "source": "NARO: Olango et al. (2024) Distribution and Severity of Coffee Pests and Diseases in Central Uganda",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_cbb",
+    "problem": "coffee_berry_borer",
+    "kind": "advice",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa: Akawuka akafumita emmwanyi. 1) Noga emmwanyi ezengedde mu budde, buli wiiki emu oba bbiri. 2) Kunnganya emmwanyi ezigudde n'ezisigadde ozzikirize. 3) Kaza bulungi emmwanyi ezinogeddwa, wala n'ennimiro.",
+    "text_en": "Kahawa checked answer: Coffee berry borer. 1) Pick ripe berries on time, every 1 to 2 weeks. 2) Collect fallen and leftover berries and destroy them. 3) Dry harvested coffee well, away from the garden.",
+    "steps_local": [
+      "Noga emmwanyi ezengedde mu budde, buli wiiki emu oba bbiri.",
+      "Kunnganya emmwanyi ezigudde n'ezisigadde ozzikirize.",
+      "Kaza bulungi emmwanyi ezinogeddwa, wala n'ennimiro."
+    ],
+    "steps_en": [
+      "Pick ripe berries on time, every 1 to 2 weeks.",
+      "Collect fallen and leftover berries and destroy them.",
+      "Dry harvested coffee well, away from the garden."
+    ],
+    "source": "CBB integrated management review (encyclopedia.pub entry 47126): timely harvesting, strip-picking, collecting fallen berries",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_rust",
+    "problem": "coffee_leaf_rust",
+    "kind": "advice",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa: Obulwadde bw'obuwunga bwa kyenvu ku bikoola. 1) Salira emmwanyi n'emiti egy'ekisiikirize, empewo n'omusana biyitemu. 2) Ggyako ebikoola ebisinze okukwatibwa obiziike. 3) Gimusa emiti n'obusa. Yogera n'omukozi w'ebyobulimi nga tonnafuuyira.",
+    "text_en": "Kahawa checked answer: Coffee leaf rust. 1) Prune coffee and shade trees so air and light pass. 2) Remove badly affected leaves and bury them. 3) Feed trees with manure. Talk to the extension officer before spraying.",
+    "steps_local": [
+      "Salira emmwanyi n'emiti egy'ekisiikirize, empewo n'omusana biyitemu.",
+      "Ggyako ebikoola ebisinze okukwatibwa obiziike.",
+      "Gimusa emiti n'obusa. Yogera n'omukozi w'ebyobulimi nga tonnafuuyira."
+    ],
+    "steps_en": [
+      "Prune coffee and shade trees so air and light pass.",
+      "Remove badly affected leaves and bury them.",
+      "Feed trees with manure. Talk to the extension officer before spraying."
+    ],
+    "source": "UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  },
+  {
+    "id": "ans_rust_warn",
+    "problem": "coffee_leaf_rust",
+    "kind": "warning",
+    "status": "approved",
+    "lang": "lg",
+    "text_local": "Kahawa okulabula: Obuwunga bwa kyenvu ku bikoola by'emmwanyi bulabiddwa ku nnimiro eziwerako mu kyalo kyo. Kebera wansi w'ebikoola. Salira emiti. Yogera n'omukozi w'ebyobulimi.",
+    "text_en": "Kahawa warning: Coffee leaf rust is reported on several farms in your village. Check under the leaves. Prune for air flow. Talk to the extension officer before spraying.",
+    "source": "UCDA Robusta Coffee Handbook (2019)",
+    "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"
+  }
 ]

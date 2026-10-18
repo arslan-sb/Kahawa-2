@@ -1,12 +1,16 @@
 from app import offline  # noqa: F401  must be first: disables onnxruntime telemetry before import
 
+import hashlib
 import os
-import tempfile
+from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import asr, db, pipeline
+from app import asr, callflow, db, pipeline
+
+CALLS_DIR = Path(__file__).resolve().parent.parent / "data" / "calls"  # gitignored: raw audio, kept after consent
 
 app = FastAPI(title="Field Voice")
 
@@ -14,7 +18,12 @@ app = FastAPI(title="Field Voice")
 @app.on_event("startup")
 def _startup():
     db.init(reset=os.getenv("RESET_DB") == "1")
-    asr.load()
+    if os.getenv("PRELOAD_ASR", "1") == "1":  # PRELOAD_ASR=0: faster dev restarts; model loads on first audio
+        for lang in ("lg", "en"):
+            try:
+                asr.load(asr.model_name(lang))
+            except asr.ModelMissing as e:  # app still runs: those voice notes go to the officer (fail-safe)
+                print(f"WARNING: {e}")
 
 
 @app.get("/health")
@@ -45,29 +54,102 @@ def call_consent(body: dict = Body(...)):
     return {"ok": True}
 
 
+# ---- call flow (simulated phone line; a real gateway plugs into callflow.py later) ----
+
+@app.post("/api/call/start")
+def call_start(body: dict = Body(...)):
+    try:
+        return callflow.start(body.get("farmer_id", ""), source=body.get("source", "web"))
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/call/key")
+def call_key(body: dict = Body(...)):
+    try:
+        return callflow.key(body.get("call_id", ""), body.get("step", ""), str(body.get("key", "")))
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.get("/api/prompts/{lang}/{step}.wav")
+def prompt_audio(lang: str, step: str):
+    p = callflow.PROMPT_AUDIO / lang / f"{step}.wav"
+    if lang not in ("lg", "en") or not step.isidentifier() or not p.exists():
+        raise HTTPException(404, "no prompt audio")
+    return FileResponse(p, media_type="audio/wav")
+
+
+def save_audio(data: bytes, call_id: str, filename: str | None, mime: str | None) -> dict:
+    """Keep the farmer's audio exactly as received (dataset). Returns the calls-table fields."""
+    ext = (os.path.splitext(filename or "")[1] or ".webm").lower()
+    if not ext[1:].isalnum() or len(ext) > 6:
+        ext = ".bin"
+    CALLS_DIR.mkdir(parents=True, exist_ok=True)
+    path = CALLS_DIR / f"{call_id}{ext}"
+    path.write_bytes(data)
+    info = {"audio_path": str(path.relative_to(CALLS_DIR.parent.parent)), "audio_sha256": hashlib.sha256(data).hexdigest(),
+            "audio_bytes": len(data), "mime": mime, "sample_rate": None, "duration_s": None}
+    try:
+        import av
+        with av.open(str(path)) as c:
+            st = c.streams.audio[0]
+            info["sample_rate"] = st.codec_context.sample_rate
+            if c.duration:
+                info["duration_s"] = round(c.duration / 1_000_000, 2)
+    except Exception:
+        pass
+    return info
+
+
 @app.post("/api/call/report")
-async def call_report(farmer_id: str = Form("F001"), audio: UploadFile | None = File(None),
-                      text: str | None = Form(None)):
+async def call_report(farmer_id: str = Form("F001"), call_id: str | None = Form(None),
+                      audio: UploadFile | None = File(None), text: str | None = Form(None),
+                      phone_line: bool = Form(False)):
+    if call_id:
+        call = db.call(call_id)
+        if not call:
+            raise HTTPException(404, "unknown call")
+        if call["step"] != "record":
+            raise HTTPException(409, f"call is at step '{call['step']}', not 'record'")
+        farmer_id = call["farmer_id"]
     f = db.farmer(farmer_id)
     if not f:
         raise HTTPException(404, "unknown farmer")
     if not f["consented"]:
         raise HTTPException(403, "no consent recorded")
+    if not call_id:  # legacy path (presenter tools, smoke tests): an implicit call, straight to the voice note
+        call_id = "C" + os.urandom(5).hex()
+        db.insert_call({"call_id": call_id, "farmer_id": farmer_id, "started_at": db.now(), "step": "record",
+                        "source": "web", "lang": f.get("lang"), "consent_version": callflow.CONSENT_VERSION,
+                        "phone_type": f.get("phone_type")})
+        call = db.call(call_id)
+    lang = call.get("lang") or f.get("lang") or db.DEFAULT_LANG
+    audio_info = None
     if audio is not None:
-        suffix = os.path.splitext(audio.filename or "")[1] or ".webm"
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-            tmp.write(await audio.read())
-            path = tmp.name
+        audio_info = save_audio(await audio.read(), call_id, audio.filename, audio.content_type)
+        src = str(CALLS_DIR.parent.parent / audio_info["audio_path"])
+        if phone_line:  # demo of real-call conditions: transcribe an 8 kHz, 300-3400 Hz copy (both files kept)
+            from app import audio as au
+            src = au.make_phone_line_copy(src, str(CALLS_DIR / f"{call_id}_8k.wav"))
+            audio_info["audio_8k_path"] = str(Path(src).relative_to(CALLS_DIR.parent.parent))
         try:
-            a = asr.transcribe(path)
+            a = asr.transcribe(src, lang)
         except Exception as e:
-            a = {"transcript": "", "asr_ok": False, "error": str(e)}
-        finally:
-            os.unlink(path)  # audio is not kept, only the transcript
+            a = {"transcript": "", "asr_ok": False, "error": str(e), "asr_model": asr.model_name(lang)}
+        a["phone_line"] = bool(phone_line)
+        if not audio_info["duration_s"] and a.get("duration_s"):
+            audio_info["duration_s"] = a["duration_s"]
         a["input"] = "audio"
     else:
         a = {"transcript": (text or "").strip(), "asr_ok": bool(text and text.strip()), "input": "typed"}
-    return pipeline.process(farmer_id, a)
+    a["lang"] = lang
+    r = pipeline.process(farmer_id, a)
+    r["call_id"] = call_id
+    r["next"] = callflow.after_report(call_id, r["report_id"], bool(r.get("needs_confirmation")), audio_info)
+    return r
 
 
 @app.post("/api/reports/{rid}/confirm")
@@ -77,7 +159,15 @@ def confirm(rid: str, body: dict = Body(...)):
         raise HTTPException(404, "unknown report")
     if r.get("confirmation") != "pending":
         raise HTTPException(400, "nothing to confirm")
-    return pipeline.confirm(rid, bool(body.get("yes")))
+    out = pipeline.confirm(rid, bool(body.get("yes")))
+    out["next"] = callflow.after_confirm(rid)
+    return out
+
+
+@app.get("/api/calls")
+def calls():
+    # Officer/dataset view: no farmer id, village comes from the linked report.
+    return [{k: v for k, v in c.items() if k != "farmer_id"} for c in db.calls()]
 
 
 @app.get("/api/sms/{farmer_id}")
@@ -116,7 +206,7 @@ def answers():
 def edit_answer(aid: str, body: dict = Body(...)):
     if not db.answer(aid):
         raise HTTPException(404, "unknown answer")
-    kw = {k: body[k] for k in ("text_sw", "text_en") if body.get(k)}
+    kw = {k: body[k] for k in ("text_local", "text_en") if body.get(k)}
     if kw:
         kw["edited"] = 1
     if body.get("status") in ("approved", "draft"):
@@ -152,7 +242,7 @@ def release(rid: str, body: dict = Body(...)):
         raise HTTPException(404, "unknown report or answer")
     if a["status"] != "approved":
         raise HTTPException(400, "only officer-approved answers can be sent")
-    sid = db.send_sms(r["farmer_id"], "answer", a["text_sw"], a["text_en"], rid)
+    sid = db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid)
     db.update_report(rid, status="answered", answer_id=a["id"])
     return {"ok": True, "sms_id": sid}
 
@@ -164,7 +254,7 @@ def warning(body: dict = Body(...)):
         raise HTTPException(400, "needs an officer-approved warning from the library")
     fids = db.farmers_in(body.get("village", ""))
     for fid in fids:
-        db.send_sms(fid, "warning", a["text_sw"], a["text_en"])
+        db.send_sms(fid, "warning", a["text_local"], a["text_en"])
     return {"ok": True, "sent": len(fids)}
 
 

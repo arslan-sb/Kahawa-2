@@ -20,7 +20,7 @@ from app import offline  # noqa: E402,F401  (must be first: disables onnxruntime
 from app import db, pipeline  # noqa: E402
 
 # Literal strings on purpose: if someone edits the constants, these tests must fail.
-FAILSAFE_SW = "Hakuna jibu lililothibitishwa bado. Afisa atakupigia."
+FAILSAFE_LG = "Tewali kuddamu kukakasiddwa. Omukozi w'ebyobulimi ajja kukukubira essimu."
 FAILSAFE_EN = "No checked answer yet. The officer will call you."
 FAILED = 0
 
@@ -38,7 +38,7 @@ def check_failsafe(case, r, reason):
     check(f"{case}: failsafe", True, r["failsafe"])
     check(f"{case}: status", "needs_officer", r["status"])
     check(f"{case}: answer_id", None, r["answer_id"])
-    check(f"{case}: reply_sw", FAILSAFE_SW, r["reply_sw"])
+    check(f"{case}: reply_local", FAILSAFE_LG, r["reply_local"])
     check(f"{case}: reply_en", FAILSAFE_EN, r["reply_en"])
     if reason is not None:
         check(f"{case}: reason", reason, r["reason"])
@@ -70,36 +70,47 @@ try:
         check(f"{case}: sms count", n, len(db.sms_for("F001")))
         sms = last_sms()
         check(f"{case}: sms kind", "failsafe", sms["kind"])
-        check(f"{case}: sms text_sw", FAILSAFE_SW, sms["text_sw"])
+        check(f"{case}: sms text_local", FAILSAFE_LG, sms["text_local"])
         check(f"{case}: sms text_en", FAILSAFE_EN, sms["text_en"])
         return r
 
     # Low confidence: text that WOULD auto-answer, so only asr_ok=False blocks it
-    r = run_case("low confidence", {"transcript": "Nimeona kutu ya kahawa", "asr_ok": False, "input": "audio"},
+    r = run_case("low confidence", {"transcript": "Ebikoola biriko obuwunga bwa kyenvu", "asr_ok": False, "input": "audio"},
                  "Low speech-recognition confidence")
     check("low confidence: problem is still rust", "coffee_leaf_rust", r["fields"]["problem"])
 
-    r = run_case("unknown problem", typed("Shamba langu lina shida fulani, sijui ni nini."), "Problem not recognised")
+    r = run_case("unknown problem", typed("Ennimiro yange erina ekizibu, simanyi kiki."), "Problem not recognised")
     check("unknown problem: problem", "unknown_other", r["fields"]["problem"])
 
-    check("drought answer is draft in answers.json", "draft", answers["ans_drought"]["status"])
-    r = run_case("no approved answer", typed("Kuna ukame Kilimani"),
-                 "No officer-approved answer for 'drought_stress' yet")
-    check("no approved answer: problem", "drought_stress", r["fields"]["problem"])
+    check("red blister answer is draft in answers.json", "draft", answers["ans_blister"]["status"])
+    r = run_case("no approved answer", typed("Emmwanyi ziriko amabala amamyufu"),
+                 "No officer-approved answer for 'coffee_red_blister' yet")
+    check("no approved answer: problem", "coffee_red_blister", r["fields"]["problem"])
 
-    check("berry-borer answer is approved in answers.json", "approved", answers["ans_cbb"]["status"])
-    r = run_case("weak near-match", typed("Nina kipekecba"), None)
+    check("coffee wilt answer is approved in answers.json", "approved", answers["ans_cwd"]["status"])
+    r = run_case("weak near-match", typed("Nina emiit gifa"), None)
     check("weak near-match: reason mentions weak near-match", True, "weak near-match" in r["reason"])
-    check("weak near-match: problem", "coffee_berry_borer", r["fields"]["problem"])
+    check("weak near-match: problem", "coffee_wilt_disease", r["fields"]["problem"])
 
     # Control: the same pipeline answers when everything is fine
-    r = pipeline.process("F001", typed("Nimeona kutu ya kahawa"), use_llm=False)
+    r = pipeline.process("F001", typed("Ebikoola biriko obuwunga bwa kyenvu"), use_llm=False)
     check("control: failsafe", False, r["failsafe"])
     check("control: status", "auto_answered", r["status"])
     check("control: answer_id", "ans_rust", r["answer_id"])
-    check("control: reply_sw = ans_rust text", answers["ans_rust"]["text_sw"], r["reply_sw"])
-    check("control: reply_sw is not the fail-safe", True, r["reply_sw"] != FAILSAFE_SW)
+    check("control: reply_local = ans_rust text", answers["ans_rust"]["text_local"], r["reply_local"])
+    check("control: reply_local is not the fail-safe", True, r["reply_local"] != FAILSAFE_LG)
     check("control: sms kind", "answer", last_sms()["kind"])
+    check("control: priority", "normal", r["priority"])
+
+    # Coffee wilt: approved interim answer is sent, but the report ALWAYS stays with the officer (high priority)
+    r = pipeline.process("F001", typed("Emiti gifa, kirabika coffee wilt"), use_llm=False)
+    check("escalate: problem", "coffee_wilt_disease", r["fields"]["problem"])
+    check("escalate: failsafe", False, r["failsafe"])
+    check("escalate: interim answer", "ans_cwd", r["answer_id"])
+    check("escalate: status", "needs_officer", r["status"])
+    check("escalate: priority", "high", r["priority"])
+    check("escalate: sms kind", "answer", last_sms()["kind"])
+    check("escalate: stored priority", "high", db.report(r["report_id"])["priority"])
 
     # API layer (no `with` block: the startup hook, which loads Whisper, does not run)
     from fastapi.testclient import TestClient  # noqa: E402
@@ -108,14 +119,14 @@ try:
 
     client = TestClient(app)
     for case, text, reason in (("api blank text", " ", "Low speech-recognition confidence"),
-                               ("api no approved answer", "Kuna ukame Kilimani",
-                                "No officer-approved answer for 'drought_stress' yet")):
+                               ("api no approved answer", "Emmwanyi ziriko amabala amamyufu",
+                                "No officer-approved answer for 'coffee_red_blister' yet")):
         before = len(db.sms_for("F001"))
         resp = client.post("/api/call/report", data={"farmer_id": "F001", "text": text})
         check(f"{case}: HTTP", 200, resp.status_code)
         check_failsafe(case, resp.json(), reason)
         check(f"{case}: sms added", before + 1, len(db.sms_for("F001")))
-        check(f"{case}: sms text_sw", FAILSAFE_SW, last_sms()["text_sw"])
+        check(f"{case}: sms text_local", FAILSAFE_LG, last_sms()["text_local"])
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

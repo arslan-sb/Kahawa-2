@@ -1,0 +1,166 @@
+# Kahawa Luganda MVP — build plan (demo Thursday 2026-10-22)
+
+Rules live in `/CLAUDE.md`. This file is the order of work. Tick `[x]` as you go and commit the tick with the step.
+Each step: **files** · **done when** (a check you can run). Times are estimates for one developer + Claude Code.
+
+Legend: 👤 = Arslan does it by hand · 🤖 = Claude Code builds it.
+
+**Scope decision (2026-10-18):** no paid telephony. The call is simulated in the browser phone with the same
+flow a real IVR would have. Real telephony = first milestone after funding (see "After Thursday").
+
+---
+
+## Sunday 18 Oct (evening) — foundations
+
+### S0 👤 Accounts (free, ~20 min)
+- [ ] Hugging Face login on the build machine (`huggingface-cli login`); accept the gated terms for `Sunbird/salt`.
+- [ ] Sunbird AI account + API token (build-time only: back-translation checks, Luganda prompt audio). Read its terms for TTS output use.
+- [ ] Ask around today for a Luganda speaker (30 min on Tuesday to check the fail-safe sentence and the top lexicon terms).
+
+### S1 🤖 Config + rename to language-neutral fields (~1.5 h)
+- [x] `app/.env.example`: add `KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`, `KAHAWA_DEFAULT_LANG=lg`, `MIN_AVG_LOGPROB`, `MAX_NO_SPEECH`.
+- [x] `requirements.txt`: add `pytest`, `python-dotenv`.
+- [x] Rename `text_sw/reply_sw/confirm_sw` → `*_local` and add `lang` in `db.py` (schema), `pipeline.py`, `main.py`,
+  `static/officer.html`, `static/phone.html`, `scripts/*`. Leave `web/` alone.
+- [x] `farmers` table: add `lang`, `phone_type` (`smart`|`basic`|NULL).
+- **Done when:** `RESET_DB=1` start works, `scripts/smoke.sh` exits 0, a typed report runs end to end on the phone page.
+
+### S2 🤖 Call flow module + simulated IVR (~3 h)
+- [x] New `app/app/callflow.py`: a small state machine `consent → lang → phone_type (first call only) → record →
+  trees → since → done`, one prompt per step (`{step: {lg: text, en: text, audio: file}}` in `data/prompts.json`).
+  No gateway code; a later Africa's Talking/Twilio adapter will only translate keypresses into these calls.
+- [x] `calls` table row per call (state, keys pressed, consent_version, timestamps).
+- [x] Routes: `POST /api/call/start`, `POST /api/call/key`, `GET /api/prompts/{lang}/{step}.wav`.
+- [x] `static/phone.html`: keypad (1–9, #), prompt text + audio play per step, record button only in the `record`
+  step, keep upload/typed fallbacks, SMS inbox unchanged. Consent "2" ends the call; nothing is stored but the refusal.
+- [x] `/api/call/report` takes `call_id`; the audio is **saved** to `data/calls/<call_id>.<ext>` (sha256, duration,
+  sample rate) instead of deleted.
+- Also done: phone UI copy switched from Swahili to (draft) Luganda; English callers see/receive English only;
+  `PRELOAD_ASR=0` and `KAHAWA_DB` env switches for dev/tests. Presenter sample sentences are still Swahili → replaced in M4.
+- **Done when:** a full simulated call (both languages) walks every step, the audio file exists, and the `calls` row has
+  all keys. Refusing consent leaves no audio.
+
+---
+
+## Monday 19 Oct — Luganda ASR + Luganda logic
+
+### M1 🤖👤 External data in (~1.5 h; downloads run on the laptop: Hugging Face is blocked in Claude's sandboxes)
+- [x] Build env: `scripts/setup_build.sh` → `app/.venv-build` (`requirements-build.txt`, CPU torch). Build-time only.
+- [x] `scripts/import_external.py --source fleurs|waxal|salt|keywords|all --split test --n 150`: 16 kHz WAV **and** an
+  8 kHz phone-line copy per clip, `data/external/manifest.jsonl` (`id, source, licence, split, speaker_id, gender,
+  transcript, path, path_8k, duration_s`). Re-runs replace a source's lines. Tested offline on a fake FLEURS archive.
+  Sources: FLEURS `lg_ug` (CC-BY-4.0), WAXAL `lug_asr` (CC-BY), SALT `multispeaker-lug` (CC-BY-SA, gated),
+  Makerere agri keyword names (Zenodo 4347308). Common Voice skipped for now.
+- [x] 👤 Run it: 150 FLEURS + 150 WAXAL (112 speakers) + 99 SALT test clips, Makerere keyword names (193)
+- [x] Search transcripts for farming words; 20 clips in `data/external/demo_candidates.jsonl` (few are about coffee pests: public data has no farm calls).
+- **Done when:** manifest has ≥ 100 clips each from FLEURS, WAXAL and SALT test splits, licences filled in.
+
+### M2 🤖👤 ASR choice (~2 h)
+- [x] `scripts/convert_asr.py`: both candidates → CTranslate2 int8 in `app/models/<name>-ct2/`, tokenizer + preprocessor
+  saved locally (so faster-whisper never fetches at runtime), `kahawa_model.json` with source, licence, forced language
+  token. Model cards: neither forces a language token; WAXAL card reports WER 21.6 / CER 5.5 on its own test set.
+- [x] 👤 Run it: both converted, 241 MiB each, no forced language token
+- [x] `scripts/eval_asr_lg.py`: WER, CER, RTF, % trusted, per model × source × clean/8 kHz. Test splits only; every
+  model on every source (home-field caveat printed with the table). → `docs/eval/asr_lg.csv` + `docs/eval/asr_lg.md`.
+- [x] 👤 Run it (`--n 30`)
+- [x] Picked **allandclive/whisper-small-luganda** (WAXAL 16 kHz 25.2% vs 35.3% WER; 8 kHz 47.1% vs 52.8%). `.env` set; table + caveats in `app/docs/evidence.md`; Luganda confidence gate -0.5.
+- **Done when:** one model is chosen and its numbers (clean vs 8 kHz) are written down.
+
+### M3 🤖 ASR by language, new gate (~1 h) — done 2026-10-18
+- [x] `asr.py`: `transcribe(path, lang)`; model per language from env (`KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`); language comes
+  from the call's key, so the Swahili detection gate is gone. Confidence gate kept, thresholds from env.
+- [x] `phone_line` form field → an 8 kHz, 300–3400 Hz copy is transcribed (`app/audio.py`); both files kept
+  (`calls.audio_8k_path`). Presenter panel has a "Phone-line quality" switch.
+- [x] `asr_model` recorded on every result. Missing Luganda model → fail-safe with reason "Speech-to-text failed: speech
+  model not installed". Officer screen shows the call language and model instead of "not clearly Swahili".
+- [ ] 👤 Check on the laptop: an English voice note now transcribes; a Luganda one works once M2 has a model.
+
+### M4 🤖 Problem list + lexicons + answers (~3 h) — done 2026-10-18
+- [x] Problem list from evidence (NARO 2024 central-Uganda survey + UCDA Robusta handbook): coffee wilt (escalate_always),
+  black coffee twig borer, red blister, leaf-eating caterpillars, coffee berry borer, leaf rust. Root mealybug dropped (no evidence found).
+- [x] `data/eval_reports_lg.json`: 30 reports (20 lg, 10 en) written and frozen BEFORE the lexicons.
+- [x] `data/lexicon_lg.json` (DRAFT, code-switching loanwords, Makerere keyword overlap) and `data/lexicon_en.json`;
+  `extract.py` loads the lexicon by call language; `escalate_always` → report `priority=high`, stays with the officer
+  even when the interim answer is sent (also after a "yes" confirmation).
+- [x] `data/answers.json`: 6 advice (3 steps each, `steps_local`/`steps_en` for the infographic) + 3 warnings; cultural measures
+  only, sources per answer; red blister + caterpillars left as **draft** (demo: officer approves live).
+- [x] Synthetic farmers in fictional central-Uganda villages (Lukolo, Kizinga, Ntuuma, Mabanda, Kyetume), 10 Luganda seed
+  reports → triage signals (twig borer/Kizinga, rust/Lukolo after one call).
+- [x] `scripts/test_gsm7.py` (all SMS GSM-7, ≤ 2 segments), wired into `smoke.sh`.
+- [x] Tests ported to the new data: `test_extract.py` (Luganda + English), `test_failsafe.py` (+ coffee-wilt escalation case),
+  `test_patterns.py`, `smoke.sh` (43 checks). All green.
+- [x] Officer screen: Luganda problem names, "High priority" badge. Phone presenter: Luganda/English sample sentences
+  (Swahili clips removed; Luganda clips in T4).
+- **Result:** extractor 93% problem accuracy, **0/22 confident-wrong**, 6/6 unclear → officer (`app/docs/evidence.md`; optimistic, same author).
+- [ ] 👤 Luganda speaker: check fail-safe sentence, prompts, the 6 answers and the top lexicon terms (Tuesday, T4).
+
+## Tuesday 20 Oct — decision, escalation, dataset, demo content
+
+### T1 🤖 Decision + severity + escalation report (~2 h)
+- [ ] `pipeline.decide()`: `escalate_always` → high priority; `severity` (low/medium/high) from the trees/since keys +
+  symptom words (e.g. "trees dying").
+- [ ] Reply = approved answer text; if `phone_type == smart` append the `/i/<problem>` link.
+- [ ] `GET /api/reports/{id}/escalation`: village, problem guess + evidence words, severity + keys, since when, why the
+  AI was unsure, transcript, audio link. Markdown + JSON. Officer UI: "Copy report" / "Print".
+- [ ] `app/tests/test_decide.py`: approved exact → answer; fuzzy → confirm; unknown → fail-safe; wilt → high priority;
+  low ASR confidence → fail-safe.
+- **Done when:** pytest green; escalation report renders for a fail-safe call.
+
+### T2 🤖 Dataset capture + Dataset tab (~3 h)
+- [ ] `calls` table gains: `report_id, source, lang, audio_path, audio_8k_path, sha256, duration_s, sample_rate,
+  licence, consent_version, asr_model, transcript_machine, transcript_corrected, corrected_at, problem_ai,
+  problem_officer, severity, label_basis (phone|visit), phone_type, speaker_hash, split`.
+  `split` = hash(speaker_hash) → train/dev/test 80/10/10 (by speaker, never by clip).
+- [ ] `scripts/import_external.py --to-db` loads external clips (`source=external:<name>`).
+- [ ] Routes: `PUT /api/calls/{id}/transcript`, `PUT /api/reports/{id}/label`, `GET /api/dataset/stats`,
+  `GET /api/dataset/export?licence=` (zip: `manifest.jsonl` + `audio/`, Hugging Face `audiofolder` layout).
+- [ ] Officer UI: transcript edit box + label dropdowns per report; **Dataset tab**: clips and hours by source/lang,
+  % corrected, % labelled, export button.
+- **Done when:** after two phone reports + imported external clips, the tab shows all three sources, a correction is
+  saved, and the export zip opens with matching manifest lines.
+
+### T3 🤖 Infographic page (~1 h, cut first if late)
+- [ ] `GET /i/{problem}`: mobile page, 3 numbered cards from `steps_local` / `steps_en`, simple inline SVG icons,
+  Luganda first, English toggle, < 100 KB, no external fonts (offline).
+- **Done when:** the link in a smart-phone SMS opens and shows 3 steps.
+
+### T4 👤🤖 Demo content (~2 h)
+- [ ] Luganda prompt audio: Sunbird TTS (if its terms allow) or a Luganda speaker → `data/prompts/lg/*.wav`; label
+  synthetic if TTS. English prompts can be TTS or recorded by the team.
+- [ ] Demo reports: 4 clear (wilt, twig borer, berry borer, leaf rust), 1 near-match, 1 fail-safe. Luganda ones from
+  SALT/WAXAL-style sentences or Sunflower-written descriptions (not from the lexicon), synthesised →
+  `data/demo_audio/SYNTHETIC_LG_*.wav` (uploaded in the phone). English ones spoken live into the mic.
+- [ ] Seed reports in fictional central-Uganda villages so the triage view has one signal.
+- [ ] 👤 30 min with the Luganda speaker: fail-safe sentence, prompts, top 20 lexicon terms. Fix what they flag.
+- **Done when:** all 6 demo reports give the expected outcome twice in a row.
+
+---
+
+## Wednesday 21 Oct — freeze 12:00
+- [ ] W1 🤖 Update `app/docs/models.md` (models, sizes, licences, what the data does not cover) and `evidence.md`
+  (ASR lg table, extractor lg/en, dataset counts by source).
+- [ ] W2 🤖 Green: `scripts/smoke.sh`, `pytest app/tests`, `scripts/test_gsm7.py`, `scripts/no_egress_check.sh` ("NO EGRESS").
+- [ ] W3 👤 **Code freeze 12:00.** Tag `demo-2026-10-22`.
+- [ ] W4 👤 Two full rehearsals on the demo laptop with Wi-Fi OFF; phone on a second screen or a smartphone on the hotspot.
+- [ ] W5 👤 Record the backup video of the full journey.
+- [ ] W6 👤 Slides: problem → live demo → dataset slide (counts by source, honest labels) → limits as the plan
+  (simulated calls, no real farmer audio yet, drafts pending review, ASR error on phone-line audio) → what the money buys
+  (telephony line, pilot cooperative, N calls, native transcribers, agronomist sign-off) → who pays.
+
+## Thursday 22 Oct
+- [ ] Demo order: 1) Luganda report → SMS 2) English live report → SMS + infographic link 3) unclear report →
+  fail-safe + escalation report 4) officer corrects the transcript + labels it 5) Dataset tab + export.
+- [ ] If anything breaks on stage: typed-report fallback on the same phone page, then the video.
+
+---
+
+## After Thursday (first funded milestones)
+1. Real telephony: Africa's Talking voice (Uganda numbers, toll-free/missed-call callback) behind `callflow.py`.
+2. Pilot with one cooperative: real calls, officer labels, native transcription.
+3. Fine-tune the Luganda ASR on collected calls (from ~10 h corrected audio).
+4. Agronomist + native review of lexicon and answers; then a small offline box (Pi/mini-PC) with sync.
+
+## Open questions (answer before Tuesday)
+- [ ] Which coffee pests/diseases does the target region actually see? (UCDA/NaCORI or a Ugandan agronomist)
+- [ ] Who is the Luganda speaker for the Tuesday check?
+- [ ] Donors or investors first? Decides the "who pays" slide.

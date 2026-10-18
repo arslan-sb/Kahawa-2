@@ -1,70 +1,82 @@
-"""Offline Swahili speech-to-text with faster-whisper (CPU, int8)."""
+"""Offline speech-to-text with faster-whisper (CPU, int8). One model per call language.
+
+The language comes from the caller's key press (1 Luganda / 2 English), so there is no language detection
+gate any more (the Swahili gate of the hackathon build is gone). The confidence gate stays: below it the
+transcript is not trusted enough to auto-answer.
+
+Models (env, see .env.example):
+  KAHAWA_ASR_LG  Luganda: path to a CTranslate2 dir (scripts/convert_asr.sh) or a model name
+  KAHAWA_ASR_EN  English: faster-whisper name, default "small"
+  KAHAWA_ASR_LG_LANGUAGE  Whisper language token for the Luganda fine-tune; empty = none/auto.
+                          Luganda is not a stock Whisper language; the fine-tunes we use were trained without one.
+"""
 from app import offline  # noqa: F401  must precede faster_whisper (onnxruntime telemetry off)
 
 import os
+from pathlib import Path
 
-import av
 import numpy as np
 from faster_whisper import WhisperModel
 
-_model = None
+from app import audio as au
 
-# Below these, the transcript is not trusted enough to auto-answer.
-MIN_AVG_LOGPROB = -1.0
-MAX_NO_SPEECH = 0.6
+APP_DIR = Path(__file__).resolve().parent.parent
+MIN_AVG_LOGPROB = float(os.getenv("MIN_AVG_LOGPROB", "-1.0"))
+MAX_NO_SPEECH = float(os.getenv("MAX_NO_SPEECH", "0.6"))
+# Per-language override (Luganda: -0.5, chosen from per-clip WER vs confidence in docs/eval/asr_lg.csv)
+MIN_AVG_LOGPROB_BY_LANG = {"lg": float(os.getenv("MIN_AVG_LOGPROB_LG", "-0.5"))}
+LANG_NAMES = {"lg": "Luganda", "en": "English", "sw": "Swahili"}
+_models: dict = {}
 
 
-def load():
-    global _model
-    if _model is None:
-        _model = WhisperModel(os.getenv("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
-    return _model
+class ModelMissing(RuntimeError):
+    pass
+
+
+def model_name(lang: str) -> str:
+    if lang == "lg":
+        return os.getenv("KAHAWA_ASR_LG", "models/whisper-small-luganda-ct2")  # chosen in docs/eval/asr_lg.md
+    if lang == "en":
+        return os.getenv("KAHAWA_ASR_EN", "small")
+    return os.getenv("WHISPER_MODEL", "small")  # sw: archived hackathon build
+
+
+def language_token(lang: str):
+    if lang == "lg":
+        return os.getenv("KAHAWA_ASR_LG_LANGUAGE") or None
+    return lang  # "en", "sw": stock Whisper languages
+
+
+def _resolve(name: str) -> str:
+    """Relative paths are relative to app/. Anything without a slash is a faster-whisper model name."""
+    if "/" in name and not name.startswith(("Systran/", "openai/")):
+        p = Path(name) if Path(name).is_absolute() else APP_DIR / name
+        if not (p / "model.bin").exists():
+            raise ModelMissing(f"speech model not installed: {p} (run scripts/convert_asr.sh)")
+        return str(p)
+    return name
+
+
+def load(name: str | None = None):
+    name = name or model_name(os.getenv("KAHAWA_DEFAULT_LANG", "lg"))
+    if name not in _models:
+        _models[name] = WhisperModel(_resolve(name), device="cpu", compute_type="int8")
+    return _models[name]
 
 
 def decode(path: str) -> np.ndarray:
     """16 kHz mono float32. Own decoder: faster-whisper 1.2.1's passes an arg PyAV 19 removed."""
-    resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
-    chunks = []
-    with av.open(path) as c:
-        for frame in c.decode(audio=0):
-            for f in resampler.resample(frame):
-                chunks.append(f.to_ndarray().reshape(-1))
-        for f in resampler.resample(None):
-            chunks.append(f.to_ndarray().reshape(-1))
-    if not chunks:
-        return np.zeros(0, dtype=np.float32)
-    return np.concatenate(chunks).astype(np.float32) / 32768.0
+    return au.decode(path, 16000)
 
 
-# Language gate: only clearly-Swahili audio goes to the Swahili lexicon.
-# Threshold chosen from measurements in docs/evidence.md (Swahili vs Luo/English clips).
-MIN_SW_PROB = float(os.getenv("MIN_SW_PROB", "0.7"))
-LANG_NAMES = {"sw": "Swahili", "en": "English", "sn": "Shona", "yo": "Yoruba", "so": "Somali",
-              "ln": "Lingala", "fr": "French", "ar": "Arabic", "am": "Amharic", "hi": "Hindi",
-              "pt": "Portuguese", "es": "Spanish", "de": "German", "zu": "Zulu", "ha": "Hausa"}
-
-
-def detect_language(audio: np.ndarray) -> dict:
-    lang, prob, allp = load().detect_language(audio, vad_filter=True, language_detection_segments=2)
-    sw = dict(allp).get("sw", 0.0)
-    return {
-        "language": lang,
-        "language_name": LANG_NAMES.get(lang, lang),
-        "language_prob": round(prob, 3),
-        "sw_prob": round(sw, 3),
-        "top_languages": [[l, round(p, 3)] for l, p in allp[:3]],
-        "lang_ok": lang == "sw" and sw >= MIN_SW_PROB,
-    }
-
-
-def transcribe(path: str) -> dict:
-    audio = decode(path)
-    lang = detect_language(audio) if len(audio) else {"lang_ok": False, "language": "none",
-                                                       "language_name": "no speech", "sw_prob": 0.0}
-    segments, info = load().transcribe(
-        audio,
-        # Swahili: force sw. Other language: let Whisper use what it heard (a hint for the officer only).
-        language="sw" if lang["lang_ok"] else None,
+def transcribe(path: str, lang: str = "lg", model: str | None = None, language="__default__") -> dict:
+    name = model or model_name(lang)
+    token = language_token(lang) if language == "__default__" else language
+    a = decode(path)
+    segments, info = load(name).transcribe(
+        a,
+        language=token,
+        task="transcribe",
         beam_size=3,
         vad_filter=True,
         condition_on_previous_text=False,
@@ -76,12 +88,17 @@ def transcribe(path: str) -> dict:
         no_speech = max(s.no_speech_prob for s in segs)
     else:
         avg_logprob, no_speech = -99.0, 1.0
-    ok = bool(text) and avg_logprob > MIN_AVG_LOGPROB and no_speech < MAX_NO_SPEECH
+    ok = bool(text) and avg_logprob > MIN_AVG_LOGPROB_BY_LANG.get(lang, MIN_AVG_LOGPROB) and no_speech < MAX_NO_SPEECH
     return {
         "transcript": text,
         "avg_logprob": round(avg_logprob, 3),
         "no_speech_prob": round(no_speech, 3),
         "duration_s": round(info.duration, 1),
         "asr_ok": ok,
-        **lang,
+        "asr_model": name,
+        "lang": lang,
+        "language": lang,
+        "language_name": LANG_NAMES.get(lang, lang),
+        "language_token": token,
+        "lang_ok": True,  # language chosen by the caller, not detected
     }

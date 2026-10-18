@@ -1,65 +1,128 @@
-# Kahawa platform (Field Voice core)
+# Kahawa platform (Field Voice core) — Luganda MVP
 
-## Current status
-- Production repo of the Kahawa startup, continuing the Field Voice core built for World Bank Challenge 04 (Agriculture).
-- The hackathon submission is frozen in 3xpp/kahawa (tag `hackathon-submission`).
-- Landing page kahawa.site lives in `landing/`.
+## Current goal
+**Investor/donor demo on Thursday 2026-10-22.** A working Luganda + English voice-report system for coffee
+**pests and diseases** (central Uganda, Robusta), with **dataset capture** (every audio + transcript + label saved).
+Step-by-step plan with checkboxes: **`docs/PLAN.md`**. Work through it in order; tick boxes as you finish.
+Code freeze: **Wednesday 2026-10-21, 12:00**. After the freeze only bug fixes for the demo script.
 
-Sources for the core's scope: `app/docs/Handover…md` (team idea) and `app/docs/agri.pdf` (official brief, rules, judging). **If they conflict, the PDF wins.**
+**No real telephony for this MVP** (no paid gateway). The phone call is **simulated** in the browser phone
+(`static/phone.html`): same call flow as a real IVR (keypad + voice note + SMS inbox). Real telephony
+(Africa's Talking for Uganda, or Twilio) is the first post-funding milestone; keep call handling behind one module
+(`app/app/callflow.py`) so a gateway can be plugged in later without touching the pipeline.
+
+The previous Swahili/Kenya hackathon rules are archived in `docs/CLAUDE.hackathon-swahili.md`.
+The hackathon brief (`app/docs/agri.pdf`) governs only the frozen submission, not this MVP.
 
 ## Repo rules
-- 3xpp/kahawa = frozen hackathon submission (public, MIT, tag `hackathon-submission`). Never push to it or rewrite its history.
-- All new work happens in arslan-sb/Kahawa-2 (`git@github.com:arslan-sb/Kahawa-2.git`), fresh history started from 3xpp/kahawa-platform@165e729.
-- 3xpp/kahawa-platform = previous repo, holds the old history. Don't push new work there.
-- The core lives in `app/`: a snapshot of 3xpp/kahawa@d020baf (MIT, see `app/LICENSE-MIT`). Run commands from `app/`.
-- The landing page (kahawa.site) lives in `landing/`.
+- All new work: arslan-sb/Kahawa-2 (`origin`). Never push to 3xpp/kahawa (frozen, tag `hackathon-submission`)
+  or 3xpp/kahawa-platform (old history).
+- The core lives in `app/` (MIT snapshot of 3xpp/kahawa@d020baf, see `app/LICENSE-MIT`). Run commands from `app/`.
+- `landing/` = kahawa.site. Don't touch it before Thursday unless asked.
+- **Demo UI = `app/static/`** (served by the backend, no build, works offline).
+  `app/web/` (Next.js) is FROZEN until after Thursday; the field renames below will break it. That's accepted.
 
-## HARD RULE: offline
-The core runs fully OFFLINE on this laptop (Dell Latitude, CPU only). No cloud calls at runtime. Demo runs with Wi-Fi off.
-- Run with `HF_HUB_OFFLINE=1`. Models: faster-whisper `small` int8 (HF cache), Ollama `qwen2.5:1.5b` on localhost only.
-- Never use Ollama `*:cloud` models. No OpenAI/remote LLM calls. No translation model.
-- Run natively, from `app/`: `cd app && HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000`.
-- `app/.venv` = app (Python 3.12, use `uv pip install --python .venv/bin/python …`). `.venv-tts` = build-time only (MMS-TTS demo audio), never imported by the app.
-- onnxruntime >= 1.29 phones home (Microsoft OneDS telemetry, after the first Silero VAD run). `app/app/offline.py` forces `ORT_DISABLE_TELEMETRY=1` and must be the FIRST import (before faster_whisper/onnxruntime) in any entry point.
-- `app/requirements.txt` pins `onnxruntime<1.29` as a second layer. Proof: `app/docs/eval/egress_before.md`.
-- Verify zero outbound connections with `app/scripts/no_egress_check.sh` (native, :8032) or `--docker`: it must print "NO EGRESS: 0 outbound attempts" (failed attempts count too).
-- Cooperative laptop mode = `cd app && docker compose -f compose.offline.yml up -d` (backend + Qwen on an internal network with no route out, UI at 127.0.0.1:8000).
+## What the MVP does (the demo journey)
+1. **Simulated call** on `static/phone.html` (looks like a basic phone with a keypad):
+   consent to recording (1 yes / 2 no) → language (1 Luganda / 2 English) → first call only: phone type
+   (1 can open pictures/links, 2 basic phone) → "describe the problem after the beep" (record up to 60 s, or upload a
+   file, or type) → trees affected (1 few / 2 many / 3 almost all) → since when (1 this week / 2 this month / 3 longer)
+   → "you'll get an SMS". Prompts are played as audio (Luganda prompt files) with text on screen.
+2. Backend saves the raw audio unchanged to `data/calls/<call_id>.<ext>`, optionally makes an 8 kHz
+   "phone-line" copy (`phone_line=1`, simulates real call quality) → ASR (model picked by the language key)
+   → lexicon extraction → `decide()` → SMS row.
+3. SMS (shown in the phone's inbox): an **officer-approved** answer from the fixed library (Luganda + English); for
+   phones that can open links, plus a link to the 3-step infographic page `/i/<problem>`. Basic phones get text only.
+   Otherwise the fail-safe SMS, and the report goes to the officer queue with an **escalation report**.
+4. Officer dashboard (`static/officer.html`): queue, evidence words, severity, escalation report (copy/print),
+   triage signals, answer library, **transcript correction + label**, and a **Dataset** tab (stats + export).
 
-## Core journey
-1. `app/static/phone.html` – Noor's basic phone, **simulated** call: consent prompt on first call, records a Swahili voice note (MediaRecorder), gets a confirmation; later an "SMS" appears on this screen. Fallbacks: upload an audio file, or type the transcript.
-2. ASR: faster-whisper small, int8, CPU, `language="sw"`, `beam_size=3`, `vad_filter=True`, `condition_on_previous_text=False`.
-3. Extraction: PRIMARY = deterministic Swahili lexicon + rules (`app/data/lexicon_sw.json`) → crop, problem, symptom_tags, location (fixed list of fictional Ondera villages), date, plus `evidence_spans` (exact words matched). Qwen2.5:1.5b via Ollama ONLY fills missing fields, enum-validated; invalid → `"unknown"`.
-   Problems enum: `coffee_leaf_rust, coffee_berry_disease, coffee_berry_borer, antestia_bug, drought_stress, waterlogging, nutrient_deficiency, unknown_other`.
-   Swahili aliases e.g. "kutu ya kahawa", "madoa ya njano", "unga wa machungwa", "matunda yanakauka", "mashimo kwenye matunda", "ukame", "majani yananyauka".
-4. Matching: if an officer-approved answer exists for that problem, send it right away from the FIXED answer library (Swahili + English). The farmer never gets generated free text.
-   Auto-answer ONLY if ASR confidence ok AND problem came from the **lexicon** (exact, despaced-exact, or near-match score >= 90 that is the single nearest alias) AND answer status is `approved`. Near-match 88-89 or a problem filled in by Qwen goes to the officer queue plus the fail-safe.
-5. Pattern view = **"early-warning triage signal"**: ≥3 reports, same problem + village, same ISO week. Never call it outbreak detection.
-6. `app/static/officer.html` – report queue (village, not name), transcript + extracted fields with evidence words, patterns, approve/edit an answer from the library, send a warning to affected farms. Only the officer releases answers.
-7. FAIL-SAFE (pass/fail): low confidence, unknown problem or no approved answer → fixed message
-   **"Hakuna jibu lililothibitishwa bado. Afisa atakupigia."** (No checked answer yet, the officer will call you.)
-8. Seed data: ~8 SYNTHETIC reports, clearly labelled synthetic, so the pattern view isn't empty.
+## Hard rules
+### Safety (never cut)
+- The farmer only ever receives text from the fixed answer library with status `approved`. No generated text to farmers.
+- Auto-answer ONLY if: ASR confidence ok AND problem came from the **lexicon** (exact, despaced-exact, or the single
+  nearest fuzzy alias with score >= 90) AND an approved answer exists. Anything else → fail-safe + officer queue.
+- Near-match (fuzzy) → the phone asks "Did you say …? 1 yes / 2 no" before any answer (existing `confirm`).
+- Problems flagged `escalate_always` in the lexicon (coffee wilt disease) always create a **high-priority** officer
+  report, even when an approved interim answer is sent.
+- Fail-safe SMS (fixed, both languages):
+  - lg: **"Tewali kuddamu kukakasiddwa. Omukozi w'ebyobulimi ajja kukukubira essimu."** (DRAFT, needs native check)
+  - en: **"No checked answer yet. The extension officer will call you."**
+- Triage view = **"early-warning triage signal"** (≥3 reports, same problem + village, same ISO week).
+  Never call it outbreak detection or a diagnosis.
+- Officer UI shows village, never the farmer's name or phone number.
 
-## API contract
+### HARD RULE: offline
+The core runs fully OFFLINE on the demo laptop (CPU only). No cloud calls at runtime. Demo runs with Wi-Fi off.
+- `HF_HUB_OFFLINE=1`. No OpenAI/remote LLM calls. Never use Ollama `*:cloud` models.
+  Qwen (`qwen2.5:1.5b`, localhost) only fills missing fields, enum-validated; invalid → `unknown`.
+- `app/app/offline.py` must be the FIRST import in every entry point (onnxruntime telemetry). Keep `onnxruntime<1.29`.
+- Verify with `app/scripts/no_egress_check.sh`: must print "NO EGRESS: 0 outbound attempts".
+- Build-time only (never imported by the app): Sunbird translation/TTS, dataset downloads, model conversion.
+  They run in `app/.venv-build` (`scripts/setup_build.sh`, `requirements-build.txt`) and need internet + `HF_TOKEN`.
+
+### Data and honesty
+- Every audio clip and report has a `source`: `web` (browser phone, someone speaking), `external:<dataset>`
+  (public speech), `synthetic` (TTS). Shown as a badge in the UI and kept in every export.
+  There are **no real farmer calls yet** — never present any clip as one.
+- Audio IS kept now (it was deleted in the hackathon build): only after the consent key, with `consent_version`.
+  `data/calls/` and `data/external/` are gitignored. Never commit audio or real phone numbers.
+- Public speech data: only openly licensed sets (WAXAL CC-BY-4.0, FLEURS CC-BY-4.0, Common Voice CC0,
+  SALT CC-BY-SA-4.0 gated). Never scrape radio/YouTube. Store the licence per clip; export can filter by licence.
+- ASR evals use **test splits only**, and every model is scored on every source: each model has a home-field corpus
+  (WAXAL model → WAXAL; allandclive model → FLEURS/Common Voice). Report both, with that caveat (`scripts/eval_asr_lg.py`).
+- Lexicon, answers and problem list are **drafts** (Claude-written, Luganda unchecked, agronomy unchecked).
+  Mark them `review: "pending native speaker + agronomist"`. Never claim they are reviewed.
+- Demo/eval sentences must not be written from the lexicon (circular). Take them from SALT/WAXAL transcripts,
+  or write them first and freeze them before tuning the lexicon (`data/eval_reports_lg.json`).
+- SMS text must be GSM-7 only (no `ŋ`: write `ng'`). `scripts/test_gsm7.py` checks every answer.
+
+## Problems enum (pests & diseases only — DRAFT, confirm with UCDA/NaCORI)
+Chosen from NARO's 2024 survey of Robusta farms in central Uganda (Olango et al., *Uganda J. Agric. Sci.*) and the UCDA
+Robusta Coffee Handbook (2019): `coffee_wilt_disease` (escalate_always), `black_coffee_twig_borer` (most damaging pest),
+`coffee_red_blister` (most severe disease), `leaf_caterpillars` (tailed caterpillars + skeletonisers), `coffee_berry_borer`,
+`coffee_leaf_rust`, `unknown_other`. Drought, nutrition, root mealybug etc. → `unknown_other` → officer.
+Lexicons: `data/lexicon_lg.json`, `data/lexicon_en.json` (+ archived `lexicon_sw.json`). Answers: `data/answers.json`
+(cultural measures only, never pesticide names: "talk to the extension officer before spraying"; sources per answer).
+
+## Models
+| Role | Model | Notes |
+|---|---|---|
+| ASR Luganda | **`allandclive/whisper-small-luganda`** (Apache-2.0), CTranslate2 int8, `app/models/whisper-small-luganda-ct2` (gitignored, `scripts/convert_asr.py`) | Chosen 2026-10-18 over the WAXAL model (`app/docs/evidence.md`). No language token. Gate `MIN_AVG_LOGPROB_LG=-0.5` |
+| ASR English | faster-whisper `small` int8, `language="en"` | existing |
+| Field fill | Ollama `qwen2.5:1.5b` | optional, `USE_LLM` |
+Config via env (`app/.env.example`): `KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`, `KAHAWA_DEFAULT_LANG`, `MIN_AVG_LOGPROB`, `MAX_NO_SPEECH`.
+
+## Running
+- App venv: `app/.venv` (Python 3.12, `uv pip install --python .venv/bin/python …`). `.venv-tts` = build-time only.
+- Local: `cd app && HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000` → phone at `/phone.html`, officer at `/officer.html`.
+- Docker offline mode: `cd app && docker compose -f compose.offline.yml up -d`.
+- For the demo, the phone can run on a real smartphone on the same LAN/hotspot (`--host 0.0.0.0`); mic recording needs
+  HTTPS or localhost, so the fallback there is "upload a file".
+
+## API contract (new and changed routes; full list in `app/app/main.py`)
 ```
-POST /api/call/consent         {farmer_id}                       -> {ok}
-POST /api/call/report          multipart: farmer_id + (audio | text) -> {report_id, transcript, fields, evidence_spans, confidence, reply_sw, reply_en, failsafe}
-GET  /api/reports                                                -> [report] (village, never name)
-GET  /api/patterns                                               -> [{problem, village, week, count, report_ids}]
-GET  /api/answers ; PUT /api/answers/{id}                        -> fixed library; officer edits/approves
-POST /api/reports/{id}/release {answer_id}                       -> SMS to that farmer
-POST /api/warnings             {problem, village, answer_id}     -> SMS to all farms in that village
-GET  /api/sms/{farmer_id}                                        -> [sms]
+POST /api/call/start            {farmer_id}                        -> {call_id, first_call, prompts}
+POST /api/call/key              {call_id, step, key}               -> {next_step, prompt}   # consent, lang, phone_type, trees, since
+POST /api/call/report           multipart: call_id + (audio | text) [+ phone_line=1]
+                                -> {report_id, transcript, fields, evidence_spans, confidence, severity,
+                                    reply_local, reply_en, failsafe, lang}
+GET  /api/prompts/{lang}/{step}.wav                                -> prompt audio (data/prompts/)
+GET  /api/reports/{id}/escalation                                  -> escalation report (markdown + JSON)
+PUT  /api/reports/{id}/label    {problem, severity, label_basis}   -> officer label (ground truth)
+PUT  /api/calls/{id}/transcript {text}                             -> corrected transcript
+GET  /api/dataset/stats                                            -> counts/hours by source, lang, labelled, corrected
+GET  /api/dataset/export?licence=...                               -> zip: manifest.jsonl + audio/
+GET  /i/{problem}                                                  -> 3-step infographic page
 ```
-Storage: SQLite `app/data/fieldvoice.db` (gitignored, rebuilt from seed JSON).
-
-## Evidence
-- `app/scripts/eval_fleurs_sw.py`: 20 clips, google/fleurs `sw_ke` test, WER with jiwer, offline from `app/data/fleurs/`. Label: "read-speech baseline, not farm-call accuracy".
-- Extractor accuracy on the labelled synthetic reports (typed + TTS→ASR; TTS→ASR is "synthetic voice, optimistic").
-- Results → `app/docs/evidence.md`. Model sizes + licences + "offline after side-load" + **what the data does not cover** → `app/docs/models.md`.
-- Demo audio: `app/data/demo_audio/SYNTHETIC_*.wav` from Meta MMS-TTS (`facebook/mms-tts-swh`, CC-BY-NC-4.0, build-time only). Nobody on the team speaks Swahili natively; say so.
-- Swahili is Noor's *national* language; name a less-supported one (e.g. Kikuyu) as the honest next step.
+Field rename across backend + `static/`: `text_sw`→`text_local`, `reply_sw`→`reply_local`,
+`confirm_sw`→`confirm_local`, plus `lang` (`lg`|`en`) on farmers, reports, answers, SMS.
 
 ## How to work
-- Run and show output after every change. Commit after each working step.
-- Final check: full journey works with Wi-Fi OFF.
-- Never cut: fail-safe, offline, WER evidence, synthetic labels.
+- Follow `docs/PLAN.md` in order. One step = one commit with a clear message. Run and show output after every change.
+- Anything taking > 30 min longer than its plan estimate: stop and tell Arslan.
+- Before the freeze: `scripts/smoke.sh`, `pytest app/tests`, `scripts/test_gsm7.py`, `scripts/no_egress_check.sh`.
+- Never demo anything that hasn't run twice. Keep a recorded backup video of the full journey.
+- Cut list if late (cut from the top): 1. infographic page (send text only) 2. Qwen fill 3. dataset export zip
+  (keep stats) 4. phone-line 8 kHz option 5. severity keypad questions.
+  **Never cut:** fail-safe, consent before recording, audio + transcript saved per call, source labels, WER evidence, offline.

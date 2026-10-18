@@ -1,4 +1,4 @@
-"""Field extraction: deterministic Swahili lexicon first, Qwen only fills gaps."""
+"""Field extraction: deterministic lexicon (per call language) first, Qwen only fills gaps."""
 import json
 import os
 import re
@@ -8,17 +8,33 @@ from pathlib import Path
 import httpx
 from rapidfuzz import fuzz
 
-LEXICON_PATH = Path(__file__).resolve().parent.parent / "data" / "lexicon_sw.json"
+DATA = Path(__file__).resolve().parent.parent / "data"
+DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
 
+# Robusta pests & diseases, central Uganda (DRAFT list, CLAUDE.md). The archived Swahili build used another list.
 PROBLEMS = [
-    "coffee_leaf_rust", "coffee_berry_disease", "coffee_berry_borer", "antestia_bug",
-    "drought_stress", "waterlogging", "nutrient_deficiency", "unknown_other",
+    "coffee_wilt_disease", "black_coffee_twig_borer", "coffee_red_blister", "leaf_caterpillars",
+    "coffee_berry_borer", "coffee_leaf_rust", "unknown_other",
 ]
-CROPS = ["coffee", "maize", "beans", "unknown"]
+CROPS = ["coffee", "banana", "maize", "beans", "unknown"]
+_LEX: dict = {}
 
 
-def load_lexicon() -> dict:
-    return json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
+def load_lexicon(lang: str | None = None) -> dict:
+    """data/lexicon_<lang>.json (lg, en; sw = archived hackathon build). Cached."""
+    lang = lang or DEFAULT_LANG
+    if lang not in _LEX:
+        p = DATA / f"lexicon_{lang}.json"
+        if not p.exists():
+            p = DATA / f"lexicon_{DEFAULT_LANG}.json"
+        _LEX[lang] = json.loads(p.read_text(encoding="utf-8"))
+    return _LEX[lang]
+
+
+def escalate_always(problem: str | None, lang: str | None = None) -> bool:
+    """Problems that always go to the officer as high priority (e.g. coffee wilt disease)."""
+    p = load_lexicon(lang).get("problems", {}).get(problem or "", {})
+    return bool(p.get("escalate_always"))
 
 
 def normalize(text: str) -> str:
@@ -106,8 +122,8 @@ def _first_hit(norm: str, table: dict, field: str, spans: list, fuzzy_pool: list
     return None, 0
 
 
-def extract_rules(text: str, lex: dict | None = None, today: date | None = None) -> dict:
-    lex = lex or load_lexicon()
+def extract_rules(text: str, lex: dict | None = None, today: date | None = None, lang: str | None = None) -> dict:
+    lex = lex or load_lexicon(lang)
     today = today or date.today()
     norm = normalize(text)
     spans: list = []
@@ -164,6 +180,7 @@ def extract_rules(text: str, lex: dict | None = None, today: date | None = None)
 def llm_fill(text: str, result: dict, lex: dict | None = None) -> dict:
     """Ask local Qwen to fill ONLY missing crop/problem. Enum-validated; anything else -> 'unknown'."""
     lex = lex or load_lexicon()
+    lang_name = {"lg": "Luganda", "en": "English", "sw": "Swahili"}.get(lex.get("lang", ""), "a local language")
     fields, source = result["fields"], result["source"]
     missing = [k for k in ("crop", "problem") if not fields.get(k)]
     if not missing:
@@ -173,7 +190,7 @@ def llm_fill(text: str, result: dict, lex: dict | None = None) -> dict:
               "properties": {k: {"type": "string", "enum": enums[k]} for k in missing},
               "required": missing}
     prompt = (
-        "A Swahili-speaking coffee farmer described a field problem. Classify it. "
+        f"A {lang_name}-speaking coffee farmer in Uganda described a coffee pest or disease. Classify it. "
         "If you are not sure, answer unknown_other / unknown.\n"
         f"Allowed values: {json.dumps({k: enums[k] for k in missing})}\n"
         f"Farmer said: \"{text}\"\nReturn JSON only."
@@ -199,8 +216,8 @@ def llm_fill(text: str, result: dict, lex: dict | None = None) -> dict:
     return result
 
 
-def extract(text: str, use_llm: bool = True) -> dict:
-    lex = load_lexicon()
+def extract(text: str, use_llm: bool = True, lang: str | None = None) -> dict:
+    lex = load_lexicon(lang)
     result = extract_rules(text, lex)
     if use_llm:
         result = llm_fill(text, result, lex)

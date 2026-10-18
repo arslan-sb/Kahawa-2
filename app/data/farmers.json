@@ -1,14 +1,98 @@
 [
-  {"farmer_id": "F001", "name": "Noor", "village": "Ondera Juu", "phone": "+000-demo-001"},
-  {"farmer_id": "F002", "name": "Amani", "village": "Ondera Juu", "phone": "+000-demo-002"},
-  {"farmer_id": "F003", "name": "Zawadi", "village": "Ondera Juu", "phone": "+000-demo-003"},
-  {"farmer_id": "F004", "name": "Baraka", "village": "Ondera Juu", "phone": "+000-demo-004"},
-  {"farmer_id": "F005", "name": "Neema", "village": "Ondera Juu", "phone": "+000-demo-005"},
-  {"farmer_id": "F006", "name": "Juma", "village": "Kilimani", "phone": "+000-demo-006"},
-  {"farmer_id": "F007", "name": "Rehema", "village": "Kilimani", "phone": "+000-demo-007"},
-  {"farmer_id": "F008", "name": "Daudi", "village": "Mto Safi", "phone": "+000-demo-008"},
-  {"farmer_id": "F009", "name": "Halima", "village": "Kilimani", "phone": "+000-demo-009"},
-  {"farmer_id": "F010", "name": "Musa", "village": "Nyakio", "phone": "+000-demo-010"},
-  {"farmer_id": "F011", "name": "Imani", "village": "Nyakio", "phone": "+000-demo-011"},
-  {"farmer_id": "F012", "name": "Faraji", "village": "Ondera Chini", "phone": "+000-demo-012"}
+  {
+    "farmer_id": "F001",
+    "name": "Nakato",
+    "village": "Lukolo",
+    "phone": "+000-demo-001",
+    "lang": "lg",
+    "phone_type": null
+  },
+  {
+    "farmer_id": "F002",
+    "name": "Ssemakula",
+    "village": "Lukolo",
+    "phone": "+000-demo-002",
+    "lang": "lg",
+    "phone_type": "smart"
+  },
+  {
+    "farmer_id": "F003",
+    "name": "Nansubuga",
+    "village": "Lukolo",
+    "phone": "+000-demo-003",
+    "lang": "lg",
+    "phone_type": "basic"
+  },
+  {
+    "farmer_id": "F004",
+    "name": "Mukasa",
+    "village": "Kizinga",
+    "phone": "+000-demo-004",
+    "lang": "lg",
+    "phone_type": "smart"
+  },
+  {
+    "farmer_id": "F005",
+    "name": "Namuli",
+    "village": "Kizinga",
+    "phone": "+000-demo-005",
+    "lang": "lg",
+    "phone_type": "basic"
+  },
+  {
+    "farmer_id": "F006",
+    "name": "Kato",
+    "village": "Kizinga",
+    "phone": "+000-demo-006",
+    "lang": "lg",
+    "phone_type": "smart"
+  },
+  {
+    "farmer_id": "F007",
+    "name": "Nalwoga",
+    "village": "Ntuuma",
+    "phone": "+000-demo-007",
+    "lang": "lg",
+    "phone_type": "basic"
+  },
+  {
+    "farmer_id": "F008",
+    "name": "Ssekandi",
+    "village": "Ntuuma",
+    "phone": "+000-demo-008",
+    "lang": "lg",
+    "phone_type": "smart"
+  },
+  {
+    "farmer_id": "F009",
+    "name": "Babirye",
+    "village": "Mabanda",
+    "phone": "+000-demo-009",
+    "lang": "lg",
+    "phone_type": "basic"
+  },
+  {
+    "farmer_id": "F010",
+    "name": "Wasswa",
+    "village": "Mabanda",
+    "phone": "+000-demo-010",
+    "lang": "lg",
+    "phone_type": "smart"
+  },
+  {
+    "farmer_id": "F011",
+    "name": "Nabukeera",
+    "village": "Kyetume",
+    "phone": "+000-demo-011",
+    "lang": "lg",
+    "phone_type": "basic"
+  },
+  {
+    "farmer_id": "F012",
+    "name": "Lubega",
+    "village": "Kyetume",
+    "phone": "+000-demo-012",
+    "lang": "en",
+    "phone_type": "smart"
+  }
 ]

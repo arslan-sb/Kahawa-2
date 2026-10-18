@@ -1,0 +1,52 @@
+{
+  "_note": "Luganda lexicon, DRAFT written by Claude without a native speaker (2026-10-18). Coffee pests & diseases of Robusta in central Uganda (NARO 2024 survey; UCDA Robusta Coffee Handbook 2019). Includes common English loanwords (code-switching). Spoken farm vocabulary cross-checked against the Makerere Agriculture Keywords list (Zenodo 4347308) where it overlaps (emmwanyi, ebiwuka, obuwuka, ebisaanyi, ensiringanyi, ebikoola, endwadde, ennimiro, eddagala). Apostrophes are dropped by normalisation (bw'okukala = bw okukala).",
+  "review": "pending native speaker + agronomist",
+  "lang": "lg",
+  "problems": {
+    "coffee_wilt_disease": {"escalate_always": true, "aliases": [
+      "coffee wilt disease", "coffee wilt", "wilt disease", "obulwadde bw'okukala", "okukala kw'emmwanyi",
+      "emmwanyi zikala", "emiti gikala", "emiti gikaze", "omuti gukala", "omuti gukaze", "omuti gwonna gukala",
+      "omuti gwonna gukaze", "emiti gifa", "emiti gifudde", "omuti gufudde", "omuti gufa"]},
+    "black_coffee_twig_borer": {"aliases": [
+      "black coffee twig borer", "black twig borer", "twig borer", "akawuka k'amatabi", "obuwuka bw'amatabi",
+      "busima mu matabi", "kasima mu matabi", "obutuli ku matabi", "obutuli mu matabi", "obutuli obutono ku matabi",
+      "amatabi gakala", "amatabi gakaze", "amatabi gafudde", "amatabi gafa"]},
+    "coffee_red_blister": {"aliases": [
+      "red blister disease", "red blister", "amabala amamyufu ku mmwanyi", "amabala amamyufu",
+      "ebiwundu ebimyufu", "emmwanyi ziriko amabala", "amabala ku mmwanyi"]},
+    "leaf_caterpillars": {"aliases": [
+      "leaf skeletonizer", "skeletonizer", "tailed caterpillar", "ebisaanyi birya", "ebisaanyi ebirya ebikoola",
+      "birya ebikoola", "zirya ebikoola", "ebikoola biriiriddwa", "ensiringanyi zirya"]},
+    "coffee_berry_borer": {"aliases": [
+      "coffee berry borer", "berry borer", "broca", "obutuli mu mmwanyi", "obutuli ku mmwanyi",
+      "emmwanyi zirina obutuli", "emmwanyi zirimu obutuli", "zirimu obutuli", "bufumita emmwanyi",
+      "akawuka akafumita emmwanyi", "obuwuka mu mmwanyi", "munda mulimu obuwuka"]},
+    "coffee_leaf_rust": {"aliases": [
+      "coffee leaf rust", "leaf rust", "rust", "obuwunga bwa kyenvu", "obuwunga obwa kyenvu", "obuwunga bwa kacungwa",
+      "obuwunga obwa kacungwa", "obuwunga obwa langi ya kyenvu", "obuwunga wansi w'ebikoola"]}
+  },
+  "symptoms": {
+    "leaves_wilting": {"aliases": ["ebikoola biwotoka", "biwotoka", "ebikoola bikala"], "suggests": "coffee_wilt_disease"},
+    "tree_dying": {"aliases": ["omuti gufa", "emiti gifa", "gufudde", "gifudde"], "suggests": "coffee_wilt_disease"},
+    "twig_drying": {"aliases": ["amatabi gakala", "amatabi gakaze", "amatabi gafudde"], "suggests": "black_coffee_twig_borer"},
+    "twig_holes": {"aliases": ["obutuli ku matabi", "obutuli mu matabi"], "suggests": "black_coffee_twig_borer"},
+    "berry_holes": {"aliases": ["obutuli mu mmwanyi", "obutuli ku mmwanyi"], "suggests": "coffee_berry_borer"},
+    "fallen_berries": {"aliases": ["emmwanyi zigwa", "ezigudde wansi", "emmwanyi ezigudde"], "suggests": "coffee_berry_borer"},
+    "red_spots_berries": {"aliases": ["amabala amamyufu", "ebiwundu ebimyufu", "zifuuka kitaka"], "suggests": "coffee_red_blister"},
+    "leaves_eaten": {"aliases": ["birya ebikoola", "zirya ebikoola", "ebikoola biriiriddwa", "ebikoola birimu ebituli"], "suggests": "leaf_caterpillars"},
+    "caterpillars_seen": {"aliases": ["ebisaanyi", "ekisaanyi", "obusaanyi", "ensiringanyi"], "suggests": "leaf_caterpillars"},
+    "yellow_spots": {"aliases": ["amabala aga kyenvu", "amabala ga kyenvu"], "suggests": "coffee_leaf_rust"},
+    "orange_powder": {"aliases": ["obuwunga"], "suggests": "coffee_leaf_rust"},
+    "leaves_falling": {"aliases": ["ebikoola bigwa"]}
+  },
+  "crops": {
+    "coffee": ["emmwanyi", "mmwanyi", "akammwanyi", "kaawa", "coffee"],
+    "banana": ["amatooke", "ebitooke"],
+    "maize": ["kasooli", "ebisooli"],
+    "beans": ["ebijanjaalo"]
+  },
+  "villages": {
+    "Lukolo": ["lukolo"], "Kizinga": ["kizinga"], "Ntuuma": ["ntuuma", "ntuma"], "Mabanda": ["mabanda"], "Kyetume": ["kyetume"]
+  },
+  "dates": {"0": ["leero"], "1": ["jjo", "eggulo"], "7": ["wiiki ewedde", "wiiki eyise"], "14": ["wiiki bbiri"]}
+}

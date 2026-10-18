@@ -1,4 +1,7 @@
-"""Language gate evaluation: is the call clearly Swahili?
+"""ARCHIVED (Swahili hackathon build): the language gate was removed; the caller now picks the
+language with a key press (app/callflow.py). Kept for the record of docs/evidence.md.
+
+Language gate evaluation: is the call clearly Swahili?
 
 Gate = Whisper's top language is 'sw' AND P(sw) >= threshold.
 Measures, per threshold: Swahili wrongly rejected (-> extra officer calls) vs
@@ -7,6 +10,8 @@ Data (offline after download): FLEURS sw_ke / luo_ke (Dholuo, a Kenyan home lang
 does not support) / en_us test clips in data/fleurs, plus our SYNTHETIC MMS-TTS clips.
 Usage: .venv/bin/python scripts/eval_language.py [--n 20]
 """
+import sys
+print('archived: Swahili language gate no longer exists (see docstring)'); sys.exit(0)
 import argparse
 import csv
 import glob

@@ -22,8 +22,8 @@ sys.path.insert(0, str(APP))
 from app import offline  # noqa: E402,F401  (must be first: disables onnxruntime telemetry)
 from app import db, pipeline  # noqa: E402
 
-RUST_JUU = "Nimeona kutu ya kahawa huko Ondera Juu"
-RUST_KILIMANI = "Nimeona kutu ya kahawa huko Kilimani"
+RUST_LUKOLO = "Ebikoola biriko obuwunga bwa kyenvu e Lukolo"
+RUST_KIZINGA = "Ebikoola biriko obuwunga bwa kyenvu e Kizinga"
 WED_W41 = datetime(2026, 10, 7, 9, 0)    # Wednesday, 2026-W41
 SUN_W41 = datetime(2026, 10, 11, 18, 0)  # Sunday, last day of 2026-W41
 MON_W42 = datetime(2026, 10, 12, 8, 0)   # Monday, first day of 2026-W42
@@ -70,13 +70,13 @@ try:
 
     # 3 reports, same problem + village + ISO week -> exactly one early-warning triage signal
     clear_reports()
-    ids = [add(fid, RUST_JUU, WED_W41) for fid in ("F001", "F002", "F003")]
+    ids = [add(fid, RUST_LUKOLO, WED_W41) for fid in ("F001", "F002", "F003")]
     ps = pipeline.patterns()
     check("3 same week: one triage signal", 1, len(ps))
     if ps:
         p = ps[0]
         check("3 same week: problem", "coffee_leaf_rust", p["problem"])
-        check("3 same week: village", "Ondera Juu", p["village"])
+        check("3 same week: village", "Lukolo", p["village"])
         check("3 same week: week", "2026-W41", p["week"])
         check("3 same week: count", 3, p["count"])
         check("3 same week: report_ids", sorted(ids), sorted(p["report_ids"]))
@@ -85,28 +85,28 @@ try:
     # Below the threshold: no signal
     clear_reports()
     for fid in ("F001", "F002"):
-        add(fid, RUST_JUU, WED_W41)
+        add(fid, RUST_LUKOLO, WED_W41)
     check("2 reports: no triage signal", [], pipeline.patterns())
 
     # Same 3 reports straddling the ISO week boundary (Sun W41 / Mon W42): no signal
     clear_reports()
-    add("F001", RUST_JUU, SUN_W41)
-    add("F002", RUST_JUU, SUN_W41)
-    add("F003", RUST_JUU, MON_W42)
+    add("F001", RUST_LUKOLO, SUN_W41)
+    add("F002", RUST_LUKOLO, SUN_W41)
+    add("F003", RUST_LUKOLO, MON_W42)
     check("split across ISO weeks: no triage signal", [], pipeline.patterns())
 
     # Same problem + week, but one report from another village: no signal
     clear_reports()
-    add("F001", RUST_JUU, WED_W41)
-    add("F002", RUST_JUU, WED_W41)
-    add("F006", RUST_KILIMANI, WED_W41)
+    add("F001", RUST_LUKOLO, WED_W41)
+    add("F002", RUST_LUKOLO, WED_W41)
+    add("F006", RUST_KIZINGA, WED_W41)
     check("different village: no triage signal", [], pipeline.patterns())
 
     # Privacy: seeded DB plus the reports above; the officer API shows the village, never a farmer name
     db.init(reset=True)
     for fid in ("F001", "F002", "F003"):
-        add(fid, RUST_JUU, WED_W41)
-    add("F006", RUST_KILIMANI, WED_W41)
+        add(fid, RUST_LUKOLO, WED_W41)
+    add("F006", RUST_KIZINGA, WED_W41)
 
     from fastapi.testclient import TestClient  # noqa: E402
 

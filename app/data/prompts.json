@@ -1,0 +1,51 @@
+{
+  "_note": "IVR prompts for the simulated call (and later a real phone line). Luganda (lg) is a DRAFT written without a native speaker: review pending. Audio files, if present, live in data/prompts/<lang>/<step>.wav and are played instead of showing text only.",
+  "review": "pending native speaker",
+  "steps": {
+    "consent": {
+      "lg": "Tukusanyukidde ku Kahawa. Obubaka bwo bujja kukwatibwa era buwulirizibwe omukozi w'ebyobulimi. Erinnya lyo terijja kulagibwa, ekyalo kyokka. Nyiga 1 okukkiriza, 2 okugaana.",
+      "en": "Welcome to Kahawa. Your message will be recorded and heard by an extension officer. Your name will not be shown, only your village. Press 1 to agree, 2 to decline.",
+      "options": [{"key": "1", "value": "yes", "lg": "Nzikiriza", "en": "Agree"}, {"key": "2", "value": "no", "lg": "Nedda", "en": "Decline"}]
+    },
+    "lang": {
+      "lg": "Ku Luganda nyiga 1. For English, press 2.",
+      "en": "Ku Luganda nyiga 1. For English, press 2.",
+      "options": [{"key": "1", "value": "lg", "lg": "Luganda", "en": "Luganda"}, {"key": "2", "value": "en", "lg": "Lungereza", "en": "English"}]
+    },
+    "phone_type": {
+      "lg": "Essimu yo esobola okulaga ebifaananyi n'okuggulawo linka? Nyiga 1 bw'eba esobola, 2 bw'eba tesobola.",
+      "en": "Can your phone show pictures and open links? Press 1 for yes, 2 for no.",
+      "options": [{"key": "1", "value": "smart", "lg": "Esobola", "en": "Yes"}, {"key": "2", "value": "basic", "lg": "Tesobola", "en": "No"}]
+    },
+    "record": {
+      "lg": "Oluvannyuma lw'eddoboozi, nnyonnyola ky'olabye ku mmwanyi zo. Olina eddakiika emu.",
+      "en": "After the beep, describe what you see on your coffee. You have one minute.",
+      "options": []
+    },
+    "trees": {
+      "lg": "Emiti emeka egikoseddwa? Nyiga 1 mitono, 2 mingi, 3 kumpi gyonna.",
+      "en": "How many trees are affected? Press 1 for a few, 2 for many, 3 for almost all.",
+      "options": [{"key": "1", "value": "few", "lg": "Mitono", "en": "A few"}, {"key": "2", "value": "many", "lg": "Mingi", "en": "Many"}, {"key": "3", "value": "almost_all", "lg": "Kumpi gyonna", "en": "Almost all"}]
+    },
+    "since": {
+      "lg": "Kino kyatandika ddi? Nyiga 1 wiiki eno, 2 omwezi guno, 3 edda.",
+      "en": "When did this start? Press 1 for this week, 2 for this month, 3 for longer ago.",
+      "options": [{"key": "1", "value": "week", "lg": "Wiiki eno", "en": "This week"}, {"key": "2", "value": "month", "lg": "Omwezi guno", "en": "This month"}, {"key": "3", "value": "longer", "lg": "Edda", "en": "Longer"}]
+    },
+    "done": {
+      "lg": "Webale. Ojja kufuna obubaka bwa SMS. Weeraba.",
+      "en": "Thank you. You will get an SMS. Goodbye.",
+      "options": []
+    },
+    "refused": {
+      "lg": "Kale. Tewali kikwatiddwa. Weeraba.",
+      "en": "OK. Nothing was recorded. Goodbye.",
+      "options": []
+    },
+    "invalid": {
+      "lg": "Ennamba eyo si ntuufu. Gezaako nate.",
+      "en": "That key is not valid. Please try again.",
+      "options": []
+    }
+  }
+}

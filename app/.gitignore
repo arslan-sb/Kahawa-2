@@ -5,6 +5,7 @@
 # virtual environments
 .venv/
 .venv-tts/
+.venv-build/
 
 # python
 __pycache__/
@@ -37,3 +38,7 @@ docs/agri.pdf
 
 # Claude Code agent worktrees
 .claude/
+
+# Luganda MVP: call recordings and downloaded public datasets (never commit audio or phone numbers)
+data/calls/
+data/external/

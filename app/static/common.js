@@ -4,18 +4,17 @@ const FV = (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-  // Plain-language problem names (Swahili names match app/pipeline.py PROBLEM_NAMES).
+  // Plain-language problem names (Luganda `lg` DRAFT names match app/pipeline.py PROBLEM_NAMES).
   const PROBLEMS = {
-    coffee_leaf_rust:     {en: "Coffee leaf rust",      sw: "Kutu ya majani ya kahawa", color: "#d9622b"},
-    coffee_berry_disease: {en: "Coffee berry disease",  sw: "Ugonjwa wa matunda ya kahawa", color: "#7a2e2e"},
-    coffee_berry_borer:   {en: "Coffee berry borer",    sw: "Kipekecha (mashimo kwenye matunda)", color: "#8a5a2b"},
-    antestia_bug:         {en: "Antestia bug",          sw: "Kunguni wa kahawa", color: "#5b6b2f"},
-    drought_stress:       {en: "Drought stress",        sw: "Ukame", color: "#c79a1e"},
-    waterlogging:         {en: "Waterlogging",          sw: "Maji kujaa shambani", color: "#2f6fa8"},
-    nutrient_deficiency:  {en: "Nutrient deficiency",   sw: "Upungufu wa mbolea", color: "#7b8f2a"},
-    unknown_other:        {en: "Not recognised",        sw: "Haijatambuliwa", color: "#9a9d98"},
+    coffee_wilt_disease:     {en: "Coffee wilt disease",      lg: "Obulwadde bw'okukala kw'emmwanyi", color: "#7a2e2e"},
+    black_coffee_twig_borer: {en: "Black coffee twig borer",  lg: "Akawuka akasima mu matabi", color: "#3d3a36"},
+    coffee_red_blister:      {en: "Red blister disease",      lg: "Amabala amamyufu ku mmwanyi", color: "#c0392b"},
+    leaf_caterpillars:       {en: "Leaf-eating caterpillars", lg: "Ebisaanyi ebirya ebikoola", color: "#5b6b2f"},
+    coffee_berry_borer:      {en: "Coffee berry borer",       lg: "Akawuka akafumita emmwanyi", color: "#8a5a2b"},
+    coffee_leaf_rust:        {en: "Coffee leaf rust",         lg: "Obuwunga bwa kyenvu ku bikoola", color: "#d9622b"},
+    unknown_other:           {en: "Not recognised",           lg: "Tekitegeerekese", color: "#9a9d98"},
   };
-  const problem = (k) => PROBLEMS[k] || {en: k ? String(k).replace(/_/g, " ") : "Not recognised", sw: "Haijatambuliwa", color: "#9a9d98"};
+  const problem = (k) => PROBLEMS[k] || {en: k ? String(k).replace(/_/g, " ") : "Not recognised", lg: "Tekitegeerekese", color: "#9a9d98"};
   const pchip = (k, lang = "en") => `<span class="pchip" style="--pc:${problem(k).color}">${esc(problem(k)[lang])}</span>`;
 
   // Minimal inline icons (stroke SVG).

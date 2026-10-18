@@ -145,7 +145,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);fon
 <body>
 <header class="top">
   <div class="bar">
-    <div class="brand"><div class="mark" id="mark"></div><div><h1>Kahawa · Officer</h1><div class="co">Ondera Coffee Cooperative · extension desk</div></div></div>
+    <div class="brand"><div class="mark" id="mark"></div><div><h1>Kahawa · Officer</h1><div class="co">Central Uganda coffee cooperative (demo) · extension desk</div></div></div>
     <span class="hitl" id="hitl"></span>
     <span class="spacer"></span>
     <span class="live" id="live"><span class="dot"></span><span id="liveTxt">Connecting…</span></span>
@@ -218,20 +218,21 @@ const ansById = (id) => S.answers.find(a => String(a.id) === String(id));
 const isNeeds = (r) => r.status === "needs_officer";
 const INPUT = {audio: "Voice note", typed: "Typed", seed: "Seed report"};
 const synTag = (r) => r.synthetic ? '<span class="pill violet" title="Synthetic demo data">SYNTHETIC</span>' : "";
+const prioTag = (r) => r.priority === "high" ? '<span class="pill red" title="Always checked by the officer (e.g. coffee wilt disease)">High priority</span>' : "";
 
-// Language gate (ported from master 2e68714): audio that is not clearly Swahili skips extraction and goes to the officer.
+// Language: chosen by the farmer with a key press during the call (1 Luganda / 2 English). No detection gate.
+const LANG = {lg: "Luganda", en: "English", sw: "Swahili (old demo)"};
 function langBadge(r){
-  const a = r.asr || {};
-  if (a.lang_ok !== false) return "";
-  const label = a.language === "sw" ? `language unclear (Swahili p=${Number(a.sw_prob ?? 0).toFixed(2)})`
-                                    : `other language: ${a.language_name || a.language || "?"}`;
-  return ` <span class="pill red" title="Swahili probability ${esc(a.sw_prob)}">${esc(label)}</span>`;
+  const l = r.lang || (r.asr || {}).lang;
+  return l ? ` <span class="pill" title="Language the farmer chose on the call">${esc(LANG[l] || l)}</span>` : "";
 }
 function langLine(r){
   const a = r.asr || {};
-  if (a.lang_ok === undefined) return "";
-  const top = (a.top_languages || []).map(([l, p]) => `${esc(l)} ${Number(p).toFixed(2)}`).join(", ");
-  return ` · language: ${esc(a.language_name || a.language)} (Swahili p=${Number(a.sw_prob ?? 0).toFixed(2)}${top ? "; top: " + top : ""})`;
+  const bits = [];
+  if (a.asr_model) bits.push(`speech model: ${esc(a.asr_model)}`);
+  if (a.phone_line) bits.push("8 kHz phone-line copy");
+  if (a.avg_logprob !== undefined && a.input === "audio") bits.push(`confidence ${Number(a.avg_logprob).toFixed(2)}`);
+  return bits.length ? ` · ${bits.join(" · ")}` : "";
 }
 // Plain-language reason for the officer. r.reason (technical) is shown in small print below.
 function why(r) {
@@ -242,7 +243,8 @@ function why(r) {
   if (r.status === "auto_answered") return r.confirmation === "yes"
     ? {c: "green", i: "check", t: "Answered automatically, farmer confirmed", d: "Close word match, the farmer pressed 1, then the approved answer was sent."}
     : {c: "green", i: "check", t: "Answered automatically", d: "Exact problem words found and an approved answer exists, so it was sent right away."};
-  if (r.asr && r.asr.lang_ok === false) return {c: "red", i: "alert", t: r.asr.language === "sw" ? "Language unclear" : "Other language", d: "The voice note was not clearly Swahili, so no words were matched. The fail-safe was sent. Please call."};
+  if (r.asr && r.asr.lang_ok === false) return {c: "red", i: "alert", t: "Language unclear", d: "The language of the voice note was unclear, so no words were matched. The fail-safe was sent. Please call."};
+  if (/^Speech-to-text failed/i.test(reason)) return {c: "red", i: "alert", t: "Speech-to-text failed", d: "The voice note could not be turned into text (for example, the speech model for this language is not installed). The fail-safe was sent. Please listen and call."};
   if (/^Low speech/i.test(reason)) return {c: "amber", i: "alert", t: "Audio was unclear", d: "Speech recognition was not confident. The fail-safe was sent. Please call."};
   if (!r.problem || r.problem === "unknown_other") return {c: "amber", i: "help", t: "Problem not recognised", d: "No known problem words in the message. The fail-safe was sent. Please call."};
   if (/AI guess/i.test(reason)) return {c: "violet", i: "help", t: "AI guess: please check", d: "The local AI model suggested the problem, but no evidence words were found. Not sent automatically."};
@@ -345,7 +347,7 @@ function renderList() {
     <div class="l1">${pchip(r.problem)}<span class="when">${FV.ago(r.created_at)}</span></div>
     <div class="l2">${icon("leaf")}${esc(r.village || "Unknown village")} · #${esc(r.id)} ${synTag(r)}</div>
     <div class="snip">“${esc(r.transcript || "")}”</div>
-    <div>${chipFor(r)}${langBadge(r)}</div></button>`).join("");
+    <div>${chipFor(r)}${prioTag(r)}${langBadge(r)}</div></button>`).join("");
 }
 $("list").onclick = (e) => { const c = e.target.closest("[data-id]"); if (c) select(c.dataset.id); };
 function select(id) {
@@ -376,9 +378,9 @@ function renderDetail() {
   const fld = (k, v, s, f) => `<div class="fld"><div class="k">${k}</div><div class="v">${v}</div>${s}${ev(f)}</div>`;
   const used = r.answer_id ? ansById(r.answer_id) : null;
   let told;
-  if (r.confirmation === "pending") told = `<div class="small muted">Asked: “Did you say: ${esc(problem(r.problem).sw)}? Press 1 yes / 2 no.” No answer sent yet.</div>`;
+  if (r.confirmation === "pending") told = `<div class="small muted">Asked: “Did you say: ${esc(problem(r.problem).en)}?” (1 yes / 2 no) No answer sent yet.</div>`;
   else if (r.failsafe) told = FV.bilingual("Hakuna jibu lililothibitishwa bado. Afisa atakupigia.", "No checked answer yet. The officer will call you.");
-  else if (used) told = FV.bilingual(used.text_sw, used.text_en);
+  else if (used) told = FV.bilingual(used.text_local, used.text_en);
   else told = `<div class="small muted">Nothing sent yet.</div>`;
   const tech = [r.reason, r.asr && r.asr.avg_logprob != null ? `ASR avg_logprob ${Number(r.asr.avg_logprob).toFixed(2)}` : ""].filter(Boolean).join(" · ");
 
@@ -387,7 +389,7 @@ function renderDetail() {
       <button class="btn sm ghost backbtn" id="backBtn">${icon("back")} Back</button>
       <div style="flex:1;min-width:240px">
         <h3>${pchip(r.problem)}</h3>
-        <div class="meta">${icon("leaf")} <b style="color:var(--ink)">${esc(r.village || "Unknown village")}</b> · ${FV.ago(r.created_at)} · ${esc(INPUT[r.input] || r.input || "–")}${langLine(r)} · report #${esc(r.id)} ${synTag(r)}${langBadge(r)}</div>
+        <div class="meta">${icon("leaf")} <b style="color:var(--ink)">${esc(r.village || "Unknown village")}</b> · ${FV.ago(r.created_at)} · ${esc(INPUT[r.input] || r.input || "–")}${langLine(r)} · report #${esc(r.id)} ${synTag(r)}${prioTag(r)}${langBadge(r)}</div>
       </div>
     </div>
     <div class="dbody">
@@ -424,7 +426,7 @@ function sendBlock(r) {
     return `<label class="opt ${a.id === ch ? "on" : ""} ${off ? "off" : ""}">
       <input type="radio" name="ans" value="${esc(a.id)}" ${a.id === ch ? "checked" : ""} ${off ? "disabled" : ""}>
       <div class="t"><div class="h">${pchip(a.problem)}<span class="pill outline">${a.kind === "warning" ? "Village warning" : "Advice"}</span>${off ? '<span class="pill">Draft: approve in library first</span>' : '<span class="pill green">Approved</span>'}</div>
-      <div class="sw"><span class="lang">SW</span>${esc(a.text_sw)}</div><div class="en"><span class="lang">EN</span>${esc(a.text_en)}</div></div></label>`;
+      <div class="sw"><span class="lang">${esc((a.lang || "lg").toUpperCase())}</span>${esc(a.text_local)}</div><div class="en"><span class="lang">EN</span>${esc(a.text_en)}</div></div></label>`;
   };
   const head = done ? `<h4>Send another answer (optional)</h4>` : `<h4>Send a checked answer</h4>`;
   const sameHtml = same.length ? `<div class="opts">${same.map(opt).join("")}</div>`
@@ -452,7 +454,7 @@ function bindDetail(r) {
   if (b) b.onclick = async () => {
     const a = ansById(S.choice[r.id]); if (!a) return;
     const ok = await confirmDialog({title: "Send this answer?", ok: "Send SMS",
-      bodyHtml: `<p class="small muted" style="margin:0">To the farmer of report #${esc(r.id)} in <b>${esc(r.village || "unknown village")}</b>.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+      bodyHtml: `<p class="small muted" style="margin:0">To the farmer of report #${esc(r.id)} in <b>${esc(r.village || "unknown village")}</b>.</p>${FV.bilingual(a.text_local, a.text_en)}`});
     if (!ok) return;
     b.disabled = true; b.innerHTML = '<span class="spin"></span> Sending…';
     try {
@@ -496,7 +498,7 @@ document.addEventListener("click", async e => {
   const picked = st.items.filter(it => it.eligible && !S.untick.has(it.id));
   const farms = new Set(picked.map(it => it.farm)).size;
   const ok = await confirmDialog({title: `Send ${a.id} to ${farms} farmer${farms === 1 ? "" : "s"}?`, ok: "Send SMS",
-    bodyHtml: `<p class="small muted" style="margin:0">${picked.length} report${picked.length === 1 ? "" : "s"} (${picked.map(it => "#" + esc(it.id)).join(", ")}). Each farmer gets their own SMS; excluded reports stay in your inbox.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+    bodyHtml: `<p class="small muted" style="margin:0">${picked.length} report${picked.length === 1 ? "" : "s"} (${picked.map(it => "#" + esc(it.id)).join(", ")}). Each farmer gets their own SMS; excluded reports stay in your inbox.</p>${FV.bilingual(a.text_local, a.text_en)}`});
   if (!ok) return;
   b.disabled = true;
   try {
@@ -522,7 +524,7 @@ function renderSignals() {
       <div><div class="tiny muted" style="margin-bottom:6px">Check the reports</div><div class="reps">${(p.report_ids || []).map(id => {
         const r = S.reports.find(x => x.id === id);
         return `<button data-open="${esc(id)}">#${esc(id)}${r && r.synthetic ? " · synthetic" : ""}</button>`; }).join("")}</div></div>
-      ${w ? `<div><div class="tiny muted">Approved village warning</div>${FV.bilingual(w.text_sw, w.text_en)}</div>` : `<div class="why amber">${icon("book")}<div><b>No approved warning for this problem</b>Write and approve one in the answer library first.</div></div>`}
+      ${w ? `<div><div class="tiny muted">Approved village warning</div>${FV.bilingual(w.text_local, w.text_en)}</div>` : `<div class="why amber">${icon("book")}<div><b>No approved warning for this problem</b>Write and approve one in the answer library first.</div></div>`}
       <div class="actions" style="margin-top:0">
         ${sent ? `<span class="sent">${icon("check")} Warning sent to ${sent.n} farm${sent.n === 1 ? "" : "s"} at ${esc(sent.at)}</span>` : ""}
         ${w ? `<button class="btn ${sent ? "ghost" : "warn"}" data-warn="${i}">${icon("send")} ${sent ? "Send again" : `Warn ${farms || "all"} farm${farms === 1 ? "" : "s"} in ${esc(p.village)}`}</button>` : ""}
@@ -535,7 +537,7 @@ $("sgrid").onclick = async (e) => {
   const p = S.patterns[+b.dataset.warn], w = p && warningFor(p.problem); if (!w) return;
   const farms = S.farmers.filter(f => f.village === p.village).length;
   const ok = await confirmDialog({title: `Warn all farms in ${p.village}?`, ok: `Send to ${farms || "all"} farms`, kind: "warn",
-    bodyHtml: `<p class="small muted" style="margin:0">Every registered farm in <b>${esc(p.village)}</b> gets this SMS. Only send after you have checked the reports.</p>${FV.bilingual(w.text_sw, w.text_en)}`});
+    bodyHtml: `<p class="small muted" style="margin:0">Every registered farm in <b>${esc(p.village)}</b> gets this SMS. Only send after you have checked the reports.</p>${FV.bilingual(w.text_local, w.text_en)}`});
   if (!ok) return;
   b.disabled = true;
   try {
@@ -565,12 +567,12 @@ function ansCard(a) {
   const head = `<div class="h">${pchip(a.problem)}<span class="pill outline">${a.kind === "warning" ? "Village warning" : "Advice"}</span>
     ${appr ? '<span class="pill green">' + icon("check") + ' Approved</span>' : '<span class="pill">Draft: never sent</span>'}${a.edited ? '<span class="pill blue">Edited by officer</span>' : ""}</div>`;
   if (ed) return `<div class="card ans" data-aid="${esc(a.id)}">${head}
-    <label>SWAHILI · SENT TO FARMERS</label><textarea data-f="sw">${esc(a.text_sw)}</textarea>
+    <label>FARMER LANGUAGE · SENT TO FARMERS</label><textarea data-f="sw">${esc(a.text_local)}</textarea>
     <label>ENGLISH · FOR THE OFFICER</label><textarea data-f="en">${esc(a.text_en)}</textarea>
     <div class="acts"><button class="btn sm" data-act="save">${icon("check")} Save</button><button class="btn sm ghost" data-act="cancel">Cancel</button>
     ${appr ? '<span class="tiny muted" style="align-self:center">Stays approved after saving.</span>' : ""}</div></div>`;
   return `<div class="card ans ${appr ? "" : "draft"}" data-aid="${esc(a.id)}">${head}
-    <div class="sw"><span class="lang">SW</span>${esc(a.text_sw)}</div>
+    <div class="sw"><span class="lang">${esc((a.lang || "lg").toUpperCase())}</span>${esc(a.text_local)}</div>
     <div class="en"><span class="lang">EN</span>${esc(a.text_en)}</div>
     ${a.source ? `<div class="src">Source: ${esc(a.source)}</div>` : ""}
     <div class="acts">
@@ -587,13 +589,13 @@ $("lgrid").onclick = async (e) => {
   try {
     if (act === "save") {
       const sw = card.querySelector('[data-f="sw"]').value.trim(), en = card.querySelector('[data-f="en"]').value.trim();
-      if (!sw) { toast("The Swahili text cannot be empty.", "warn"); return; }
+      if (!sw) { toast("The farmer-language text cannot be empty.", "warn"); return; }
       b.disabled = true;
-      await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {text_sw: sw, text_en: en});
+      await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {text_local: sw, text_en: en});
       S.editing.delete(id); toast("Answer saved.", "ok");
     } else if (act === "approve") {
       const ok = await confirmDialog({title: "Approve this answer?", ok: "Approve",
-        bodyHtml: `<p class="small muted" style="margin:0">After approval, Kahawa may send it <b>automatically</b> to farmers who clearly report “${esc(problem(a.problem).en)}”.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+        bodyHtml: `<p class="small muted" style="margin:0">After approval, Kahawa may send it <b>automatically</b> to farmers who clearly report “${esc(problem(a.problem).en)}”.</p>${FV.bilingual(a.text_local, a.text_en)}`});
       if (!ok) return;
       await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {status: "approved"});
       toast("Approved. It can now be sent to farmers.", "ok");

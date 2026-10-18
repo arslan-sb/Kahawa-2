@@ -1,0 +1,438 @@
+{
+ "summary": {
+  "typed / rules": {
+   "n": 30,
+   "problem_acc": 0.933,
+   "crop_acc": "-",
+   "location_acc": 1.0,
+   "fuzzy_wrong": "0/2",
+   "problem_found_by_lexicon": "22/24",
+   "confident_wrong": "0/22",
+   "unknown_sent_to_officer": "6/6"
+  }
+ },
+ "rows": {
+  "typed / rules": [
+   {
+    "id": "L01",
+    "text": "Emiti gyange egy'emmwanyi gikala gyonna, ebikoola biwotoka ku ludda lumu ne bigwa. Emiti esatu gifudde wiiki eno.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_wilt_disease",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "L02",
+    "text": "Omuti gw'emmwanyi gwonna gukaze mu wiiki bbiri, kwe kugamba gufudde. Ne ku lusuku lwa muliraanwa bwe kiri.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "L03",
+    "text": "Nsaba obuyambi, coffee wilt etuuse mu nnimiro yange e Lukolo, emiti gifa.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": "Lukolo"
+    },
+    "pred": {
+     "problem": "coffee_wilt_disease",
+     "crop": "coffee",
+     "location": "Lukolo"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L04",
+    "text": "Amatabi g'emmwanyi gakala, era ndabye obutuli obutono ennyo ku matabi.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "L05",
+    "text": "Obuwuka obuddugavu busima mu matabi g'emmwanyi, amatabi ne gakala n'emmwanyi ne zigwa.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "black_coffee_twig_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L06",
+    "text": "Twig borer erumbye emmwanyi zange e Kizinga, amatabi mangi gafudde.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": "Kizinga"
+    },
+    "pred": {
+     "problem": "black_coffee_twig_borer",
+     "crop": "coffee",
+     "location": "Kizinga"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L07",
+    "text": "Emmwanyi ziriko amabala amamyufu, zifuuka kitaka nga tezinnaba kwengera.",
+    "gold": {
+     "problem": "coffee_red_blister",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_red_blister",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L08",
+    "text": "Ku mmwanyi ezitannengera kuliko ebiwundu ebimyufu ebinene.",
+    "gold": {
+     "problem": "coffee_red_blister",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_red_blister",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L09",
+    "text": "Ebisaanyi birya ebikoola by'emmwanyi, ebikoola bisigadde nga birimu ebituli.",
+    "gold": {
+     "problem": "leaf_caterpillars",
+     "location": null
+    },
+    "pred": {
+     "problem": "leaf_caterpillars",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L10",
+    "text": "Ndabye ensiringanyi ku bikoola by'emmwanyi, zirya ebikoola byonna.",
+    "gold": {
+     "problem": "leaf_caterpillars",
+     "location": null
+    },
+    "pred": {
+     "problem": "leaf_caterpillars",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L11",
+    "text": "Emmwanyi zirina obutuli obutono wansi, era munda mulimu obuwuka obutono.",
+    "gold": {
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L12",
+    "text": "Obuwuka bufumita emmwanyi, emmwanyi nnyingi ezigudde wansi zirimu obutuli.",
+    "gold": {
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L13",
+    "text": "Ebikoola by'emmwanyi biriko amabala aga kyenvu, era wansi waabyo waliwo obuwunga obwa kacungwa.",
+    "gold": {
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L14",
+    "text": "Ebikoola bigwa, era biriko obuwunga obwa langi ya kyenvu wansi.",
+    "gold": {
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L15",
+    "text": "Emmwanyi zange tezibala bulungi omwaka guno, simanyi kiki.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "L16",
+    "text": "Enkuba tetonnye, ettaka likaze nnyo mu nnimiro.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "L17",
+    "text": "Njagala okumanya bbeeyi y'emmwanyi leero.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "L18",
+    "text": "Ebikoola by'omuti gumu bifuuse kyenvu ne biwotoka, ate omuti gwonna gukala mpola mpola.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_wilt_disease",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "L19",
+    "text": "Obutuli obutono buli ku matabi, si ku mmwanyi.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "black_coffee_twig_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "L20",
+    "text": "Ebisaanyi n'obuwuka bingi mu nnimiro.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "N01",
+    "text": "My coffee trees are drying up completely, the leaves wilt on one side of the branch and then the whole tree dies.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_wilt_disease",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N02",
+    "text": "I found tiny pin holes on the twigs and the twigs are drying.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "black_coffee_twig_borer",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N03",
+    "text": "The berries have red blisters and dark patches before they ripen.",
+    "gold": {
+     "problem": "coffee_red_blister",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_red_blister",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N04",
+    "text": "Caterpillars are eating the coffee leaves, only the veins are left.",
+    "gold": {
+     "problem": "leaf_caterpillars",
+     "location": null
+    },
+    "pred": {
+     "problem": "leaf_caterpillars",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N05",
+    "text": "There are small holes in the coffee cherries and many fallen berries.",
+    "gold": {
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N06",
+    "text": "Orange powder under the leaves and yellow spots on top.",
+    "gold": {
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N07",
+    "text": "My coffee is not doing well this season.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "N08",
+    "text": "We have had no rain for weeks.",
+    "gold": {
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "N09",
+    "text": "Coffee wilt has hit my neighbour's farm and now my trees.",
+    "gold": {
+     "problem": "coffee_wilt_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_wilt_disease",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "N10",
+    "text": "Black twig borer is killing the branches.",
+    "gold": {
+     "problem": "black_coffee_twig_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "black_coffee_twig_borer",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon"
+   }
+  ]
+ }
+}

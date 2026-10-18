@@ -50,13 +50,13 @@ def main():
             if len(rows) >= args.n:
                 break
 
-    asr.load()  # load model once, outside the timing
+    asr.load(asr.model_name("sw"))  # load model once, outside the timing
     refs, hyps, results = [], [], []
     total_audio = total_proc = 0.0
     for i, (cid, wav, ref_norm) in enumerate(rows, 1):
         path = FLEURS / "audio/test" / wav
         t0 = time.perf_counter()
-        r = asr.transcribe(str(path))
+        r = asr.transcribe(str(path), "sw")
         dt = time.perf_counter() - t0
         ref, hyp = normalize(ref_norm), normalize(r["transcript"])
         w = jiwer.wer(ref, hyp) if hyp else 1.0

@@ -179,3 +179,53 @@ Effort, by click count: answering N open reports one by one = 4 clicks each (ope
 **Also fixed:** the triage signal depended on the weekday. Seeds were dated "N days ago", so on Mondays the rust seeds fell into the previous ISO week and no signal appeared. Seeds are now dated inside the current ISO week (`db._seed_time`), and smoke expects the signal every day. Tested for all 7 weekdays.
 
 **Still to do by hand:** run `scripts/offline_check.sh` with Wi-Fi actually off on the cooperative laptop.
+
+## Luganda speech-to-text (2026-10-18, Luganda MVP)
+
+**Chosen: `allandclive/whisper-small-luganda`** (Apache-2.0), CTranslate2 int8, 241 MiB, `app/models/whisper-small-luganda-ct2`.
+Script: `scripts/eval_asr_lg.py --n 30` (30 test clips per source, 90 per row-group). Laptop CPU.
+
+| Model | Audio | Source | Clips | WER | CER | RTF | Trusted (asr_ok) |
+|---|---|---|---|---|---|---|---|
+| whisper-small-luganda-ct2 | 8 kHz phone line | fleurs | 30 | 45.3% | 12.6% | 0.12 | 100% |
+| whisper-small-luganda-ct2 | 8 kHz phone line | salt | 30 | 18.3% | 4.3% | 0.32 | 100% |
+| whisper-small-luganda-ct2 | 8 kHz phone line | waxal | 30 | 47.1% | 22.7% | 0.22 | 97% |
+| whisper-small-luganda-ct2 | 16 kHz | fleurs | 30 | 41.5% | 9.4% | 0.12 | 100% |
+| whisper-small-luganda-ct2 | 16 kHz | salt | 30 | 7.8% | 1.4% | 0.32 | 100% |
+| whisper-small-luganda-ct2 | 16 kHz | waxal | 30 | 25.2% | 8.2% | 0.14 | 97% |
+| whisper-small-waxal-lug-ct2 | 8 kHz phone line | fleurs | 30 | 70.6% | 22.8% | 0.12 | 100% |
+| whisper-small-waxal-lug-ct2 | 8 kHz phone line | salt | 30 | 62.4% | 14.7% | 0.32 | 100% |
+| whisper-small-waxal-lug-ct2 | 8 kHz phone line | waxal | 30 | 52.8% | 23.3% | 0.12 | 100% |
+| whisper-small-waxal-lug-ct2 | 16 kHz | fleurs | 30 | 59.6% | 17.5% | 0.12 | 100% |
+| whisper-small-waxal-lug-ct2 | 16 kHz | salt | 30 | 54.1% | 9.5% | 0.32 | 100% |
+| whisper-small-waxal-lug-ct2 | 16 kHz | waxal | 30 | 35.3% | 10.5% | 0.11 | 100% |
+
+**How to read it**
+- The chosen model is better on all three sources, including WAXAL, the other model's home corpus (25.2% vs 35.3% WER on 16 kHz).
+  WAXAL (spontaneous picture descriptions, 112 speakers in our clips) is the fairest test of the three.
+- Home-field caveat: allandclive was trained on FLEURS + Common Voice train splits; its SALT result (7.8%) may also be
+  helped by overlap we cannot check (the card does not list its full training data). Treat SALT as optimistic.
+- Phone line hurts: on WAXAL, 25% → 47% WER at 8 kHz (band-pass simulation, no codec). Real calls will be worse.
+  This is the main ASR risk for a phone service and a reason to collect real call audio in the pilot.
+- 30 clips per cell: differences under ~10 points are within noise.
+- Speed: real-time factor 0.12–0.32 (a 30 s voice note takes 4–10 s).
+- Confidence gate: at the old threshold (-1.0) ~100% of clips are "trusted" even at 47% WER, so the gate barely filters.
+  Luganda now uses `MIN_AVG_LOGPROB_LG=-0.5`: on 8 kHz it sets aside 5/90 clips with mean clip-WER 0.69 (kept: 0.36).
+  Safety does not rest on this gate: auto-answers still need lexicon evidence words + an approved answer, and
+  near-matches ask the farmer first.
+- Not tested: real farmer calls, background noise, code-switching with English, real GSM/AMR codec audio.
+
+## Luganda + English extractor (2026-10-18)
+
+`scripts/eval_extractor.py --set lg --no-llm` on `data/eval_reports_lg.json`: 30 SYNTHETIC reports (20 Luganda, 10 English),
+written and frozen **before** the lexicons. Typed text only (no Luganda eval audio yet).
+
+| n | problem accuracy | location accuracy | problem found by lexicon | confident-wrong | near-match wrong | unclear → officer |
+|---|---|---|---|---|---|---|
+| 30 | 93.3% | 100% | 22/24 | **0/22** | 0/2 | 6/6 |
+
+- Both misses are safe (→ officer): Luganda phrases with a word inside the expected phrase
+  ("Omuti gw'emmwanyi gwonna gukaze", "Amatabi g'emmwanyi gakala"). Not fixed on purpose: the eval set is not used for tuning.
+- **Optimistic**: the same author (Claude, no native speaker) wrote the eval sentences and the lexicon, and the text is
+  typed, not transcribed. With ASR errors (WAXAL 25% WER clean, 47% at 8 kHz) recall will drop; the fail-safe catches it.
+- Needed next: a Luganda speaker writes 20 new reports the lexicon has never seen; real farmer calls in the pilot.

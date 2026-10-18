@@ -5,29 +5,44 @@ from datetime import datetime
 
 from app import db, extract
 
-FAILSAFE_SW = "Hakuna jibu lililothibitishwa bado. Afisa atakupigia."
-FAILSAFE_EN = "No checked answer yet. The officer will call you."
+# Fixed fail-safe SMS per farmer language. lg is a DRAFT pending a native-speaker check (CLAUDE.md).
+FAILSAFE_LOCAL = {
+    "lg": "Tewali kuddamu kukakasiddwa. Omukozi w'ebyobulimi ajja kukukubira essimu.",
+    "sw": "Hakuna jibu lililothibitishwa bado. Afisa atakupigia.",  # archived Swahili build, seed data
+    "en": "No checked answer yet. The officer will call you.",
+}
+FAILSAFE_EN = FAILSAFE_LOCAL["en"]
+
+
+def failsafe_local(lang: str | None) -> str:
+    return FAILSAFE_LOCAL.get(lang or db.DEFAULT_LANG, FAILSAFE_LOCAL["lg"])
+
+
+def answer_text(ans: dict, lang: str | None) -> str:
+    """What the farmer reads: English callers get the English text, everyone else the local-language text."""
+    return ans["text_en"] if lang == "en" else ans["text_local"]
 PATTERN_MIN = 3
 
-# Plain names used when we ask the farmer to confirm a near-match.
+# Plain names used when we ask the farmer to confirm a near-match (Luganda DRAFT, unchecked).
 PROBLEM_NAMES = {
-    "coffee_leaf_rust": ("kutu ya majani ya kahawa", "coffee leaf rust"),
-    "coffee_berry_disease": ("ugonjwa wa matunda ya kahawa", "coffee berry disease"),
-    "coffee_berry_borer": ("mashimo kwenye matunda (kipekecha)", "holes in the berries (berry borer)"),
-    "antestia_bug": ("kunguni wa kahawa", "antestia bugs"),
-    "drought_stress": ("ukame", "drought"),
-    "waterlogging": ("maji kujaa shambani", "waterlogging"),
-    "nutrient_deficiency": ("upungufu wa mbolea", "lack of fertiliser"),
+    "coffee_wilt_disease": ("obulwadde bw'okukala kw'emmwanyi", "coffee wilt disease"),
+    "black_coffee_twig_borer": ("akawuka akasima mu matabi", "twig borer (holes in the twigs)"),
+    "coffee_red_blister": ("amabala amamyufu ku mmwanyi", "red blister on the berries"),
+    "leaf_caterpillars": ("ebisaanyi ebirya ebikoola", "caterpillars eating the leaves"),
+    "coffee_berry_borer": ("obutuli mu mmwanyi", "holes in the berries (berry borer)"),
+    "coffee_leaf_rust": ("obuwunga bwa kyenvu ku bikoola", "coffee leaf rust"),
 }
 PATTERN_LABEL = "early-warning triage signal"
 
 
-def decide(asr_info: dict, ex: dict) -> dict:
+def decide(asr_info: dict, ex: dict, lang: str | None = None) -> dict:
     """Auto-answer only with: trusted transcript + problem from lexicon evidence + approved answer."""
     f, src = ex["fields"], ex["source"]
     problem = f["problem"]
     ans = None
-    if not asr_info.get("asr_ok"):
+    if not asr_info.get("asr_ok") and asr_info.get("error"):
+        reason = f"Speech-to-text failed: {asr_info['error']}"
+    elif not asr_info.get("asr_ok"):
         reason = "Low speech-recognition confidence"
     elif problem in (None, "unknown_other"):
         reason = "Problem not recognised"
@@ -43,22 +58,27 @@ def decide(asr_info: dict, ex: dict) -> dict:
     confidence = "high" if ans else "low"
     if ans and src["problem"] == "lexicon_fuzzy":
         # Near-match: ask the farmer before answering ("Did you say ...?"); no SMS until she confirms.
-        sw, en = PROBLEM_NAMES.get(problem, (problem, problem))
+        local, en = PROBLEM_NAMES.get(problem, (problem, problem))
+        confirm_en = f"Did you say: {en}? Press 1 yes / 2 no."
+        confirm_local = {"sw": f"Je, ulisema: {local}? Bonyeza 1 – Ndiyo, 2 – Hapana.",
+                         # lg DRAFT; Luganda problem names arrive with the Luganda lexicon (PLAN M4)
+                         "lg": f"Oyogedde nti: {local}? Nyiga 1 – Yee, 2 – Nedda.",
+                         "en": confirm_en}.get(lang or db.DEFAULT_LANG, confirm_en)
         return {"failsafe": False, "confidence": confidence, "reason": reason + "; waiting for farmer to confirm",
-                "answer_id": ans["id"], "reply_sw": None, "reply_en": None, "status": "needs_officer",
+                "answer_id": ans["id"], "reply_local": None, "reply_en": None, "status": "needs_officer",
                 "needs_confirmation": True, "confirmation": "pending",
-                "confirm_sw": f"Je, ulisema: {sw}? Bonyeza 1 – Ndiyo, 2 – Hapana.",
-                "confirm_en": f"Did you say: {en}? Press 1 yes / 2 no."}
+                "confirm_local": confirm_local, "confirm_en": confirm_en}
     if ans:
         return {"failsafe": False, "confidence": confidence, "reason": reason, "answer_id": ans["id"],
-                "reply_sw": ans["text_sw"], "reply_en": ans["text_en"], "status": "auto_answered"}
+                "reply_local": answer_text(ans, lang), "reply_en": ans["text_en"], "status": "auto_answered"}
     return {"failsafe": True, "confidence": confidence, "reason": reason, "answer_id": None,
-            "reply_sw": FAILSAFE_SW, "reply_en": FAILSAFE_EN, "status": "needs_officer"}
+            "reply_local": failsafe_local(lang), "reply_en": FAILSAFE_EN, "status": "needs_officer"}
 
 
 def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: bool = False,
             created_at: datetime | None = None, send_sms: bool = True, report_id: str | None = None) -> dict:
-    farmer = db.farmer(farmer_id) or {"village": None}
+    farmer = db.farmer(farmer_id) or {"village": None, "lang": None}
+    lang = asr_info.get("lang") or farmer.get("lang") or db.DEFAULT_LANG
     other_lang = asr_info.get("lang_ok") is False  # typed/seed input has no language check
     if other_lang:
         # Not clearly Swahili: the Swahili lexicon would only produce noise, so skip extraction.
@@ -69,11 +89,16 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
     else:
         # USE_LLM=0 (e.g. the cloud image without Ollama): lexicon only, missing fields -> "unknown"
         use_llm = use_llm and os.getenv("USE_LLM", "1") == "1"
-        ex = extract.extract(asr_info["transcript"], use_llm=use_llm)
+        ex = extract.extract(asr_info["transcript"], use_llm=use_llm, lang=lang)
     f, src = ex["fields"], ex["source"]
     if not f["location"] and farmer["village"]:
         f["location"], src["location"] = farmer["village"], "registry"
-    d = decide(asr_info, ex)
+    d = decide(asr_info, ex, lang)
+    # Coffee wilt etc.: always a high-priority officer task, even when an approved interim answer was sent.
+    d["priority"] = "high" if extract.escalate_always(f["problem"], lang) else "normal"
+    if d["priority"] == "high" and d["status"] == "auto_answered":
+        d["status"] = "needs_officer"
+        d["reason"] += " | always escalated: officer must check (interim answer sent)"
     if other_lang:
         sw_p = asr_info.get("sw_prob", 0)
         what = (f"Language unclear: probably Swahili but only p={sw_p:.2f}" if asr_info.get("language") == "sw"
@@ -90,11 +115,12 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
         "asr": {k: v for k, v in asr_info.items() if k != "transcript"},
         "confidence": d["confidence"], "failsafe": int(d["failsafe"]), "reason": d["reason"],
         "status": d["status"], "answer_id": d["answer_id"], "synthetic": int(synthetic),
-        "input": asr_info.get("input"), "confirmation": d.get("confirmation"),
+        "input": asr_info.get("input"), "confirmation": d.get("confirmation"), "lang": lang,
+        "priority": d["priority"],
     })
     if send_sms and not d.get("needs_confirmation"):
-        db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_sw"], d["reply_en"], rid)
-    return {"report_id": rid, "farmer_id": farmer_id, "asr": asr_info, **ex, **d}
+        db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_local"], d["reply_en"], rid, lang)
+    return {"report_id": rid, "farmer_id": farmer_id, "asr": asr_info, "lang": lang, **ex, **d}
 
 
 def confirm(rid: str, yes: bool) -> dict:
@@ -102,17 +128,19 @@ def confirm(rid: str, yes: bool) -> dict:
     r = db.report(rid)
     if yes:
         a = db.answer(r["answer_id"])
-        db.update_report(rid, confirmation="yes", status="auto_answered", failsafe=0,
+        db.update_report(rid, confirmation="yes", failsafe=0,
+                         status="needs_officer" if r.get("priority") == "high" else "auto_answered",
                          confidence="high", reason=r["reason"].replace("waiting for farmer to confirm",
                                                                        "farmer confirmed (pressed 1)"))
-        db.send_sms(r["farmer_id"], "answer", a["text_sw"], a["text_en"], rid)
-        return {"report_id": rid, "failsafe": False, "reply_sw": a["text_sw"], "reply_en": a["text_en"],
+        db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid, r.get("lang"))
+        return {"report_id": rid, "failsafe": False, "reply_local": answer_text(a, r.get("lang")), "reply_en": a["text_en"],
                 "answer_id": a["id"], "confirmation": "yes"}
     db.update_report(rid, confirmation="no", status="needs_officer", failsafe=1, answer_id=None,
                      reason=r["reason"].replace("waiting for farmer to confirm",
                                                 "farmer said NO (pressed 2) - officer must check"))
-    db.send_sms(r["farmer_id"], "failsafe", FAILSAFE_SW, FAILSAFE_EN, rid)
-    return {"report_id": rid, "failsafe": True, "reply_sw": FAILSAFE_SW, "reply_en": FAILSAFE_EN,
+    fs = failsafe_local(r.get("lang"))
+    db.send_sms(r["farmer_id"], "failsafe", fs, FAILSAFE_EN, rid, r.get("lang"))
+    return {"report_id": rid, "failsafe": True, "reply_local": fs, "reply_en": FAILSAFE_EN,
             "answer_id": None, "confirmation": "no"}
 
 
@@ -201,7 +229,7 @@ def send_stack(answer_id: str, report_ids: list) -> dict:
         if not ok:
             skipped.append({"id": rid, "reason": why}); continue
         if r["farmer_id"] not in sent_to:  # one SMS per farmer
-            db.send_sms(r["farmer_id"], "answer", a["text_sw"], a["text_en"], rid)
+            db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid)
             sent_to.add(r["farmer_id"])
         db.update_report(rid, status="answered", answer_id=a["id"], failsafe=0,
                          reason=f"{r['reason']} | answered via stack ({a['id']}, officer-selected)")

@@ -1,24 +1,33 @@
 """SQLite storage. Rebuilt from the seed JSON files in data/ when empty or on reset."""
 import json
+import os
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-DB_PATH = DATA / "fieldvoice.db"
+DB_PATH = Path(os.getenv("KAHAWA_DB", str(DATA / "fieldvoice.db")))  # KAHAWA_DB: tests / scratch runs
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS farmers(farmer_id TEXT PRIMARY KEY, name TEXT, village TEXT, phone TEXT,
-  consented INTEGER DEFAULT 0, consent_at TEXT);
+  consented INTEGER DEFAULT 0, consent_at TEXT, lang TEXT, phone_type TEXT);
 CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, farmer_id TEXT, created_at TEXT, obs_date TEXT,
   village TEXT, crop TEXT, problem TEXT, symptom_tags TEXT, transcript TEXT, transcript_norm TEXT,
   evidence_spans TEXT, source TEXT, asr TEXT, confidence TEXT, failsafe INTEGER, reason TEXT,
-  status TEXT, answer_id TEXT, synthetic INTEGER, input TEXT, confirmation TEXT);
+  status TEXT, answer_id TEXT, synthetic INTEGER, input TEXT, confirmation TEXT, lang TEXT, priority TEXT);
 CREATE TABLE IF NOT EXISTS answers(id TEXT PRIMARY KEY, problem TEXT, kind TEXT, status TEXT,
-  text_sw TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT);
+  text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT);
 CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id TEXT, created_at TEXT,
-  kind TEXT, text_sw TEXT, text_en TEXT, report_id TEXT);
+  kind TEXT, text_local TEXT, text_en TEXT, report_id TEXT, lang TEXT);
+-- One row per call (simulated today, real phone line later). Audio is kept only after consent.
+CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, started_at TEXT, ended_at TEXT,
+  step TEXT, source TEXT, lang TEXT, consent_version TEXT, consent_at TEXT, refused INTEGER DEFAULT 0,
+  phone_type TEXT, trees TEXT, since TEXT, report_id TEXT, audio_path TEXT, audio_sha256 TEXT,
+  audio_bytes INTEGER, duration_s REAL, sample_rate INTEGER, mime TEXT, audio_8k_path TEXT);
 """
+# Bump when SCHEMA changes: an older data/fieldvoice.db (gitignored, rebuilt from seed JSON) is rebuilt at startup.
+SCHEMA_VERSION = 5
+DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
 JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr")
 
 
@@ -52,23 +61,30 @@ def _load(name: str, default):
 
 
 def init(reset: bool = False):
-    if reset and DB_PATH.exists():
-        DB_PATH.unlink()
+    if DB_PATH.exists() and not reset:
+        with conn() as c:
+            reset = c.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION
     with conn() as c:
+        if reset:  # drop tables instead of deleting the file (works on read-only-delete mounts too)
+            for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+                c.execute(f"DROP TABLE {t}")
         c.executescript(SCHEMA)
+        c.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         if c.execute("SELECT COUNT(*) FROM farmers").fetchone()[0]:
             return
-        farmers = _load("farmers.json", [{"farmer_id": "F001", "name": "Noor", "village": "Ondera Juu",
+        farmers = _load("farmers.json", [{"farmer_id": "F001", "name": "Nakato", "village": "Lukolo",
                                           "phone": "+000-demo-001"}])
         for f in farmers:
-            # Seed farmers already gave consent; Noor (F001) gets the consent prompt on her first call.
-            c.execute("INSERT INTO farmers VALUES(?,?,?,?,?,?)",
+            # Seed farmers already gave consent; the demo farmer (F001) gets the consent prompt on her first call.
+            c.execute("INSERT INTO farmers(farmer_id, name, village, phone, consented, consent_at, lang, phone_type)"
+                      " VALUES(?,?,?,?,?,?,?,?)",
                       (f["farmer_id"], f["name"], f["village"], f.get("phone"),
-                       0 if f["farmer_id"] == "F001" else 1, None))
+                       0 if f["farmer_id"] == "F001" else 1, None, f.get("lang", DEFAULT_LANG), f.get("phone_type")))
         for a in _load("answers.json", []):
-            c.execute("INSERT INTO answers VALUES(?,?,?,?,?,?,?,0,?)",
-                      (a["id"], a["problem"], a.get("kind", "advice"), a["status"], a["text_sw"],
-                       a["text_en"], a.get("source"), now()))
+            c.execute("INSERT INTO answers(id, problem, kind, status, text_local, text_en, source, edited, updated_at, lang)"
+                      " VALUES(?,?,?,?,?,?,?,0,?,?)",
+                      (a["id"], a["problem"], a.get("kind", "advice"), a["status"], a["text_local"],
+                       a["text_en"], a.get("source"), now(), a.get("lang", DEFAULT_LANG)))
     _seed_reports()
 
 
@@ -89,7 +105,8 @@ def _seed_reports():
     now = datetime.now()
     for r in seed["reports"]:
         created = _seed_time(r.get("days_ago", 0), now)
-        pipeline.process(r["farmer_id"], {"transcript": r["text_sw"], "asr_ok": True, "input": "seed"},
+        pipeline.process(r["farmer_id"], {"transcript": r["text_local"], "asr_ok": True, "input": "seed",
+                                          "lang": r.get("lang")},
                          use_llm=False, synthetic=True, created_at=created, send_sms=False,
                          report_id=r["id"])
 
@@ -104,7 +121,7 @@ def farmer(fid: str):
 
 def farmers():
     with conn() as c:
-        return [row(r) for r in c.execute("SELECT farmer_id, name, village, consented FROM farmers ORDER BY farmer_id")]
+        return [row(r) for r in c.execute("SELECT farmer_id, name, village, consented, lang, phone_type FROM farmers ORDER BY farmer_id")]
 
 
 def set_consent(fid: str):
@@ -169,10 +186,16 @@ def update_answer(aid: str, **kw):
         c.execute(f"UPDATE answers SET {','.join(k + '=?' for k in kw)} WHERE id=?", [*kw.values(), aid])
 
 
-def send_sms(fid: str, kind: str, text_sw: str, text_en: str, report_id: str | None = None) -> int:
+def send_sms(fid: str, kind: str, text_local: str, text_en: str, report_id: str | None = None,
+             lang: str | None = None) -> int:
     with conn() as c:
-        cur = c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_sw, text_en, report_id) VALUES(?,?,?,?,?,?)",
-                        (fid, now(), kind, text_sw, text_en, report_id))
+        if lang is None:
+            r = c.execute("SELECT lang FROM farmers WHERE farmer_id=?", (fid,)).fetchone()
+            lang = (r["lang"] if r else None) or DEFAULT_LANG
+        if lang == "en":  # English-speaking farmer: the SMS is the English text (library answers are bilingual)
+            text_local = text_en
+        cur = c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_local, text_en, report_id, lang)"
+                        " VALUES(?,?,?,?,?,?,?)", (fid, now(), kind, text_local, text_en, report_id, lang))
         return cur.lastrowid
 
 
@@ -200,6 +223,41 @@ def registry():
         n, last = stats.get(f["farmer_id"], (0, None))
         f.update(reports=n, last_report_at=last, crops=sorted(crops.get(f["farmer_id"], [])))
     return fs
+
+
+def update_farmer(fid: str, **kw):
+    with conn() as c:
+        c.execute(f"UPDATE farmers SET {','.join(k + '=?' for k in kw)} WHERE farmer_id=?", [*kw.values(), fid])
+
+
+# ---- calls ---------------------------------------------------------------
+
+def insert_call(d: dict):
+    with conn() as c:
+        c.execute(f"INSERT INTO calls({','.join(d)}) VALUES({','.join('?' * len(d))})", list(d.values()))
+
+
+def call(cid: str):
+    with conn() as c:
+        r = c.execute("SELECT * FROM calls WHERE call_id=?", (cid,)).fetchone()
+    return row(r) if r else None
+
+
+def call_for_report(rid: str):
+    with conn() as c:
+        r = c.execute("SELECT * FROM calls WHERE report_id=?", (rid,)).fetchone()
+    return row(r) if r else None
+
+
+def update_call(cid: str, **kw):
+    if kw:
+        with conn() as c:
+            c.execute(f"UPDATE calls SET {','.join(k + '=?' for k in kw)} WHERE call_id=?", [*kw.values(), cid])
+
+
+def calls():
+    with conn() as c:
+        return [row(r) for r in c.execute("SELECT * FROM calls ORDER BY started_at DESC")]
 
 
 def farmers_in(village: str):

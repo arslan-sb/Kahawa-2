@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="sw">
+<html lang="lg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Noor's Phone · Kahawa</title>
+<title>Nakato's Phone · Kahawa</title>
 <link rel="stylesheet" href="common.css">
 <style>
 body{min-height:100vh}
@@ -152,7 +152,7 @@ body:not(.embed) .panel details>summary{display:none}
 <div class="page">
   <div class="stage">
     <div class="simnote"><span id="simIcon"></span><span><b>Simulated basic-phone call.</b> In reality: a normal voice call + SMS, no internet.</span></div>
-    <div class="phone" aria-label="Noor's basic phone">
+    <div class="phone" aria-label="Nakato's basic phone">
       <div class="earpiece"></div>
       <div class="screen" id="screen">
         <div class="sbar"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
@@ -177,23 +177,31 @@ body:not(.embed) .panel details>summary{display:none}
       <details id="tools" open>
         <summary></summary>
         <h2 id="toolsTitle"></h2>
-        <div class="sub">Not part of Noor's phone. Use these to drive the demo or if the microphone fails.</div>
+        <div class="sub">Not part of Nakato's phone. Use these to drive the demo or if the microphone fails.</div>
 
         <div class="field">
           <label class="small muted" for="farmerSel">Whose phone is this?</label>
-          <select id="farmerSel"><option value="F001">Noor · Ondera Juu</option></select>
+          <select id="farmerSel"><option value="F001">Nakato · Lukolo</option></select>
         </div>
+        <div class="row2" style="margin-top:8px">
+          <div class="field"><label class="small muted" for="langSel">Call language (key 1/2)</label>
+            <select id="langSel"><option value="1">Luganda</option><option value="2">English</option></select></div>
+          <div class="field"><label class="small muted" for="ptSel">Phone type (first call)</label>
+            <select id="ptSel"><option value="1">Opens links</option><option value="2">Basic phone</option></select></div>
+        </div>
+        <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input type="checkbox" id="plChk"> Phone-line quality (8 kHz copy is transcribed, like a real call)</label>
 
         <div class="sec">
           <h3>Play a synthetic voice clip</h3>
           <div class="clips" id="clips"></div>
-          <div class="synth-note" style="margin-top:6px">SYNTHETIC voices (Meta MMS-TTS). Not real farmers.</div>
+          <div class="synth-note" style="margin-top:6px">Luganda demo clips: coming (PLAN T4). Not real farmers.</div>
         </div>
 
         <div class="sec">
           <h3>Type what the farmer says</h3>
           <div class="samples" id="samples"></div>
-          <textarea id="txtIn" placeholder="Kahawa yangu ina kutu ya kahawa, majani yana madoa ya njano…"></textarea>
+          <textarea id="txtIn" placeholder="What the farmer says (Luganda or English)…"></textarea>
           <button class="btn sm block" id="txtSend" style="margin-top:8px"></button>
         </div>
 
@@ -235,8 +243,11 @@ document.querySelector('[data-k=sms]').innerHTML = icon("msg");
 document.querySelector('[data-k=end]').innerHTML = icon("phone").replace('class="i ', 'style="transform:rotate(135deg)" class="i ');
 
 const MAX_SEC = 60;
-const S = {farmer: "F001", farmers: [], state: "home", callT0: 0, rec: null, audio: null, pending: null, busy: false};
-const bi = (sw, en, cls = "") => `<div class="sw ${cls}">${esc(sw)}</div><div class="en">${esc(en)}</div>`;
+const S = {farmer: "F001", farmers: [], state: "home", callT0: 0, rec: null, audio: null, pending: null, busy: false,
+  call: null, lastResult: null, promptAudio: null};
+const bi = (sw, en, cls = "") => `<div class="sw ${cls}">${esc(sw)}</div>${en ? `<div class="en">${esc(en)}</div>` : ""}`;
+// English callers read English only; everyone else the local language with English below.
+const bil = (local, en, lang, cls = "") => lang === "en" ? bi(en || local, "", cls) : bi(local, en, cls);
 
 /* ---------- clocks ---------- */
 function tick() {
@@ -278,10 +289,11 @@ function endCall(silent) {
   stopAudio();
   const dur = S.callT0 ? Math.floor((Date.now() - S.callT0) / 1000) : 0;
   const was = inCall();
-  S.callT0 = 0; S.pending = null;
+  S.callT0 = 0; S.pending = null; S.call = null;
+  if (S.promptAudio) { S.promptAudio.pause(); S.promptAudio = null; }
   $("screen").classList.remove("calling");
   if (!was || silent) return homeView();
-  render(`<div class="grow"></div><div class="center">${bi("Simu imekatika", "Call ended · " + fmt(dur), "xl")}</div><div class="grow"></div>`);
+  render(`<div class="grow"></div><div class="center">${bi("Essimu ekomye", "Call ended · " + fmt(dur), "xl")}</div><div class="grow"></div>`);
   setTimeout(() => { if (!inCall() && S.state === "ended") homeView(); }, 1600);
   S.state = "ended";
 }
@@ -292,10 +304,10 @@ function homeView() {
   render(`
     <div class="home-logo">${icon("leaf")}</div>
     <div class="center"><div style="font-size:22px;font-weight:800">Kahawa</div>
-      <div class="small muted">Ushirika wa Kahawa wa Ondera<br>Coffee cooperative hotline</div></div>
+      <div class="small muted">Layini y'abalimi b'emmwanyi<br>Coffee farmers' hotline</div></div>
     <div class="grow"></div>
-    <button class="pbtn" id="callBtn">${icon("phone")}<span>Piga Kahawa<small>Call Kahawa · free</small></span></button>
-    <div class="smsrow" id="smsRow">${icon("msg")}<span>Ujumbe <span class="small muted" style="font-weight:500">· Messages</span></span><span class="count" id="homeCount" ${S.unread ? "" : "hidden"}>${S.unread || 0}</span></div>`,
+    <button class="pbtn" id="callBtn">${icon("phone")}<span>Kuba Kahawa<small>Call Kahawa · free</small></span></button>
+    <div class="smsrow" id="smsRow">${icon("msg")}<span>Obubaka <span class="small muted" style="font-weight:500">· Messages</span></span><span class="count" id="homeCount" ${S.unread ? "" : "hidden"}>${S.unread || 0}</span></div>`,
     {call: startCall});
   $("callBtn").onclick = startCall;
   $("smsRow").onclick = inboxView;
@@ -306,25 +318,78 @@ async function startCall() {
   startCallClock();
   S.state = "calling";
   render(`<div class="rings"><div class="core">${icon("phone")}</div></div>
-    <div class="center">${bi("Inapiga Kahawa…", "Calling Kahawa…", "xl")}</div>`, {end: () => endCall()});
-  const [st] = await Promise.all([api("GET", `/api/call/status/${encodeURIComponent(S.farmer)}`).catch(() => null), wait(1100)]);
+    <div class="center">${bi("Tukuba Kahawa…", "Calling Kahawa…", "xl")}</div>`, {end: () => endCall()});
+  const [v] = await Promise.all([api("POST", "/api/call/start", {farmer_id: S.farmer}).catch(e => ({error: e})), wait(1100)]);
   if (S.state !== "calling") return;
-  st && st.consented ? afterConsent() : consentView();
+  if (v.error) return errorView("Waliwo ekisobu.", v.error.message);
+  S.call = v;
+  stepView(v);
+}
+
+/* ---------- call flow: the server says which step we are in (app/callflow.py) ---------- */
+// Prompt text in the call's language; before the language is chosen, Luganda first with English below.
+function promptHtml(v) {
+  const p = v.prompt || {};
+  const long = ((p.lg || "") + (p.en || "")).length > 160;
+  return v.lang === "en" ? ivr(p.en, "", long ? "md" : "") : ivr(p.lg, p.en, long ? "md" : "");
+}
+function playPrompt(v) {
+  if (S.promptAudio) { S.promptAudio.pause(); S.promptAudio = null; }
+  if (!v.audio_url) return;
+  try { S.promptAudio = new Audio(v.audio_url); S.promptAudio.play().catch(() => {}); } catch {}
+}
+function stepView(v) {
+  S.call = {...(S.call || {}), ...v};
+  if (v.step === "record") return readyView(null, v);
+  if (v.step === "refused") return endedView(v, true);
+  if (v.step === "done") return doneView(v);
+  S.state = "step:" + v.step;
+  const lab = (o) => v.lang === "en" ? [o.en, ""] : [o.lg, o.en];
+  const opts = v.options || [];
+  const btns = opts.map((o, i) => { const [a, b] = lab(o);
+    return `<button class="pbtn ${i ? "grey" : ""}" data-key="${esc(o.key)}"><span class="k">${esc(o.key)}</span><span>${esc(a)}${b ? `<small>${esc(b)}</small>` : ""}</span></button>`; }).join("");
+  const keys = {end: () => endCall()};
+  opts.forEach(o => { keys[o.key] = () => pressKey(v.step, o.key); });
+  render(`${promptHtml(v)}
+    ${v.invalid ? `<div class="res err" style="padding:10px">${bi(v.lang === "en" ? v.invalid.en : v.invalid.lg, v.lang === "en" ? "" : v.invalid.en)}</div>` : ""}
+    <div class="grow"></div>
+    <div class="${opts.length === 2 ? "row2" : "clips"}" id="optBtns">${btns}</div>`, keys);
+  $("optBtns").onclick = (e) => { const b = e.target.closest("[data-key]"); if (b) pressKey(v.step, b.dataset.key); };
+  playPrompt(v);
+}
+async function pressKey(step, key) {
+  if (!S.call || S.state !== "step:" + step) return;
+  S.state = "pressing";
+  try { stepView(await api("POST", "/api/call/key", {call_id: S.call.call_id, step, key})); }
+  catch (e) { errorView("Waliwo ekisobu.", e.message); }
+}
+function endedView(v, refused) {
+  S.state = "declined";
+  const p = v.prompt || {};
+  render(`<div class="grow"></div><div class="center">${bi(p.lg, p.en, "xl")}</div><div class="grow"></div>`, {end: () => endCall(true)});
+  playPrompt(v);
+  setTimeout(() => { if (S.state === "declined") endCall(true); }, 3000);
+}
+function doneView(v) {
+  const r = S.lastResult;
+  if (!r) return endedView(v);
+  resultView(r, v);
+  playPrompt(v);
 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-function ivr(sw, en) {
-  return `<div class="ivr"><div class="who"><span class="wave"><i></i><i></i><i></i></span>Kahawa inaongea · speaking</div>${bi(sw, en)}</div>`;
+function ivr(sw, en, cls = "") {
+  return `<div class="ivr"><div class="who"><span class="wave"><i></i><i></i><i></i></span>Kahawa eyogera · speaking</div>${bi(sw, en, cls)}</div>`;
 }
 
 function consentView() {
   S.state = "consent";
-  render(`${ivr("Karibu Kahawa, huduma ya Ushirika wa Kahawa wa Ondera. Ujumbe wako utarekodiwa na kusikilizwa na afisa wa ugani. Jina lako halitaonyeshwa, kijiji tu. Bonyeza 1 kukubali.",
-      "Welcome to Kahawa, the Ondera Coffee Cooperative's voice service. Your message will be recorded and heard by an extension officer. Your name will not be shown, only your village. Press 1 to agree.")}
+  render(`${ivr("Tukusanyukidde ku Kahawa. Obubaka bwo bujja kukwatibwa era buwulirizibwe omukozi w'ebyobulimi. Erinnya lyo terijja kulagibwa, ekyalo kyokka. Nyiga 1 okukkiriza.",
+      "Welcome to Kahawa, the coffee farmers' voice service. Your message will be recorded and heard by an extension officer. Your name will not be shown, only your village. Press 1 to agree.")}
     <div class="grow"></div>
     <div class="row2">
-      <button class="pbtn" id="k1"><span class="k">1</span><span>Kubali<small>Agree</small></span></button>
-      <button class="pbtn grey" id="k2"><span class="k">2</span><span>Hapana<small>No</small></span></button>
+      <button class="pbtn" id="k1"><span class="k">1</span><span>Nzikiriza<small>Agree</small></span></button>
+      <button class="pbtn grey" id="k2"><span class="k">2</span><span>Nedda<small>No</small></span></button>
     </div>`, {"1": agree, "2": decline, end: () => endCall()});
   $("k1").onclick = agree; $("k2").onclick = decline;
 }
@@ -332,12 +397,12 @@ async function agree() {
   if (S.state !== "consent") return;
   S.state = "consenting";
   try { await api("POST", "/api/call/consent", {farmer_id: S.farmer}); }
-  catch (e) { return errorView("Idhini haikuhifadhiwa.", "Consent could not be saved: " + e.message); }
+  catch (e) { return errorView("Okukkiriza tekuterekeddwa.", "Consent could not be saved: " + e.message); }
   afterConsent();
 }
 function decline() {
   S.state = "declined";
-  render(`<div class="grow"></div><div class="center">${bi("Sawa. Hakuna kilichorekodiwa. Kwaheri.", "OK. Nothing was recorded. Goodbye.", "xl")}</div><div class="grow"></div>`, {end: () => endCall(true)});
+  render(`<div class="grow"></div><div class="center">${bi("Kale. Tewali kikwatiddwa. Weeraba.", "OK. Nothing was recorded. Goodbye.", "xl")}</div><div class="grow"></div>`, {end: () => endCall(true)});
   setTimeout(() => { if (S.state === "declined") endCall(true); }, 2500);
 }
 function afterConsent() {
@@ -348,12 +413,14 @@ function afterConsent() {
 function ringSvg() {
   return `<svg class="ring" viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="68"/><circle class="prog" id="prog" cx="75" cy="75" r="68" stroke-dasharray="427.3" stroke-dashoffset="427.3"/></svg>`;
 }
-function readyView(note) {
+function readyView(note, v) {
   S.state = "ready";
-  render(`${ivr("Eleza ulichoona shambani baada ya mlio. Bonyeza kurekodi.", "After the beep, describe what you saw on your farm. Press to record.")}
+  v = v || (S.call && S.call.step === "record" ? S.call : null);
+  if (v) playPrompt(v);
+  render(`${v ? promptHtml(v) : ivr("Oluvannyuma lw'eddoboozi, nnyonnyola ky'olabye ku mmwanyi zo.", "After the beep, describe what you see on your coffee.")}
     ${note ? `<div class="res err" style="padding:10px"><div class="small">${note}</div></div>` : ""}
-    <div class="recwrap">${ringSvg()}<button class="recbtn idle" id="recBtn">${icon("mic")}<span>Rekodi</span><span style="font-weight:500;font-size:11px;opacity:.85">Record</span></button></div>
-    <div class="center small muted">Up to 1 minute · Hadi dakika 1</div>`,
+    <div class="recwrap">${ringSvg()}<button class="recbtn idle" id="recBtn">${icon("mic")}<span>Kwata</span><span style="font-weight:500;font-size:11px;opacity:.85">Record</span></button></div>
+    <div class="center small muted">Up to 1 minute · Eddakiika emu</div>`,
     {call: startRecording, end: () => endCall()});
   $("recBtn").onclick = startRecording;
 }
@@ -392,12 +459,12 @@ async function startRecording() {
     const discard = S.rec?.discard; S.rec = null;
     if (discard) return;
     const blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
-    if (!blob.size) { S.state = "ready"; return readyView("Hakuna sauti iliyorekodiwa. / Nothing was recorded, try again."); }
+    if (!blob.size) { S.state = "ready"; return readyView("Tewali ddoboozi likwatiddwa. / Nothing was recorded, try again."); }
     reviewView(blob, (Date.now() - t0) / 1000);
   };
   S.state = "recording";
-  render(`<div class="center">${bi("Inarekodi… ongea sasa", "Recording… speak now")}</div>
-    <div class="recwrap">${ringSvg()}<button class="recbtn live" id="recBtn">${icon("stop")}<span>Simamisha</span><span style="font-weight:500;font-size:11px;opacity:.85">Stop</span></button></div>
+  render(`<div class="center">${bi("Tukwata… yogera kati", "Recording… speak now")}</div>
+    <div class="recwrap">${ringSvg()}<button class="recbtn live" id="recBtn">${icon("stop")}<span>Yimiriza</span><span style="font-weight:500;font-size:11px;opacity:.85">Stop</span></button></div>
     <div class="timer" id="timer">0:00 <small>/ 1:00</small></div>
     <div class="meter" id="meter">${"<i></i>".repeat(16)}</div>`,
     {call: () => stopRecording(false), end: () => endCall()});
@@ -439,11 +506,11 @@ function reviewView(blob, secs) {
   stopAudio();
   const url = URL.createObjectURL(blob), el = new Audio(url);
   S.audio = {el, url};
-  render(`<div class="center">${bi("Sikiliza au tuma", "Listen back, or send")}</div>
+  render(`<div class="center">${bi("Wuliriza oba weereza", "Listen back, or send")}</div>
     <div class="player"><button id="playBtn" aria-label="Play">${icon("play")}</button><div class="bar"><i id="pbar"></i></div><span class="small muted">${fmt(secs)}</span></div>
     <div class="grow"></div>
-    <button class="pbtn" id="sendBtn">${icon("send")}<span>Tuma<small>Send to the cooperative</small></span></button>
-    <button class="pbtn light" id="againBtn">${icon("mic")}<span>Rekodi tena<small>Record again</small></span></button>`,
+    <button class="pbtn" id="sendBtn">${icon("send")}<span>Weereza<small>Send to the cooperative</small></span></button>
+    <button class="pbtn light" id="againBtn">${icon("mic")}<span>Kwata nate<small>Record again</small></span></button>`,
     {call: doSend, end: () => endCall()});
   const play = () => { if (el.paused) { el.currentTime = el.ended ? 0 : el.currentTime; el.play(); } else el.pause(); };
   el.onplay = () => { $("playBtn") && ($("playBtn").innerHTML = icon("stop")); };
@@ -461,42 +528,45 @@ async function send(p) {
   if (!inCall()) startCallClock();
   S.busy = true; S.state = "processing";
   const isAudio = !!p.audio;
-  render(`<div class="center" style="margin-top:6px">${bi("Asante. Tafadhali subiri…", "Thank you. Please wait…")}</div>
+  render(`<div class="center" style="margin-top:6px">${bi("Webale. Lindako katono…", "Thank you. Please wait…")}</div>
     <ul class="steps">
-      <li class="done"><span class="st">${icon("check")}</span><span class="t">Ujumbe umepokelewa<small>Message received</small></span></li>
-      <li class="${isAudio ? "doing" : "done"}" id="s2"><span class="st">${isAudio ? '<span class="spin"></span>' : icon("check")}</span><span class="t">Tunasikiliza<small>${isAudio ? "Turning speech into text (offline)" : "Typed text, no speech step"}</small></span></li>
-      <li class="${isAudio ? "" : "doing"}" id="s3"><span class="st">${isAudio ? "" : '<span class="spin"></span>'}</span><span class="t">Tunaangalia majibu<small>Checking approved answers</small></span></li>
+      <li class="done"><span class="st">${icon("check")}</span><span class="t">Obubaka bufunyiddwa<small>Message received</small></span></li>
+      <li class="${isAudio ? "doing" : "done"}" id="s2"><span class="st">${isAudio ? '<span class="spin"></span>' : icon("check")}</span><span class="t">Tuwuliriza<small>${isAudio ? "Turning speech into text (offline)" : "Typed text, no speech step"}</small></span></li>
+      <li class="${isAudio ? "" : "doing"}" id="s3"><span class="st">${isAudio ? "" : '<span class="spin"></span>'}</span><span class="t">Tunoonya okuddamu<small>Checking approved answers</small></span></li>
     </ul>
     <div class="grow"></div><div class="center tiny muted" id="elapsed">0 s</div>`, {});
   const t0 = Date.now();
   const tm = setInterval(() => { $("elapsed") && ($("elapsed").textContent = Math.round((Date.now() - t0) / 1000) + " s"); }, 500);
   const fd = new FormData();
   fd.append("farmer_id", S.farmer);
+  if (S.call && S.call.step === "record") fd.append("call_id", S.call.call_id);
+  if (isAudio && $("plChk").checked) fd.append("phone_line", "true");
   if (isAudio) fd.append("audio", p.audio, p.filename || "note.webm"); else fd.append("text", p.text);
   try {
     const r = await api("POST", "/api/call/report", fd);
     if (isAudio) { stepDone("s2"); stepDoing("s3"); await wait(500); }
     stepDone("s3"); await wait(250);
     showLast(r);
-    resultView(r);
+    S.lastResult = r;
+    if (r.next && r.next.step !== "confirm") stepView(r.next); else resultView(r);
     pollSms();
   } catch (e) {
     if (e.status === 403) { S.pending = p; S.busy = false; clearInterval(tm); return consentView(); }
-    errorView("Samahani, kuna tatizo. Jaribu tena.", e.message);
+    errorView("Waliwo ekisobu. Gezaako nate.", e.message);
   } finally { clearInterval(tm); S.busy = false; }
 }
 function stepDone(id) { const li = $(id); if (li) { li.className = "done"; li.querySelector(".st").innerHTML = icon("check"); } }
 function stepDoing(id) { const li = $(id); if (li) { li.className = "doing"; li.querySelector(".st").innerHTML = '<span class="spin"></span>'; } }
 
-function resultView(r) {
+function resultView(r, doneV) {
   if (r.needs_confirmation && r.confirmation !== "yes" && r.confirmation !== "no") {
     S.state = "confirm";
     const ans = (yes) => confirmAnswer(r, yes);
-    render(`<div class="res q"><div class="tag">${icon("help")} Swali · Question</div>${bi(r.confirm_sw, r.confirm_en, "xl")}</div>
+    render(`<div class="res q"><div class="tag">${icon("help")} Ekibuuzo · Question</div>${bi(r.confirm_local, r.confirm_en, "xl")}</div>
       <div class="grow"></div>
       <div class="row2">
-        <button class="pbtn" id="k1"><span class="k">1</span><span>Ndiyo<small>Yes</small></span></button>
-        <button class="pbtn grey" id="k2"><span class="k">2</span><span>Hapana<small>No</small></span></button>
+        <button class="pbtn" id="k1"><span class="k">1</span><span>Yee<small>Yes</small></span></button>
+        <button class="pbtn grey" id="k2"><span class="k">2</span><span>Nedda<small>No</small></span></button>
       </div>`, {"1": () => ans(true), "2": () => ans(false), end: () => endCall()});
     $("k1").onclick = () => ans(true); $("k2").onclick = () => ans(false);
     return;
@@ -505,13 +575,15 @@ function resultView(r) {
   const fs = !!r.failsafe;
   render(`
     <div class="res ${fs ? "fs" : "ok"}">
-      <div class="tag">${fs ? icon("alert") + " Afisa atakupigia · Officer will call" : icon("check") + " Jibu lililothibitishwa · Checked answer"}</div>
-      ${bi(r.reply_sw, r.reply_en, fs ? "xl" : "md")}
+      <div class="tag">${fs ? icon("alert") + (r.lang === "en" ? " Officer will call" : " Omukozi ajja kukukubira · Officer will call")
+                            : icon("check") + (r.lang === "en" ? " Checked answer" : " Okuddamu okukakasiddwa · Checked answer")}</div>
+      ${bil(r.reply_local, r.reply_en, r.lang, fs ? "xl" : "md")}
     </div>
-    ${fs ? `<div class="small muted center">Ujumbe wako umehifadhiwa kwa afisa.<br>Your message is saved for the officer.</div>` : ""}
-    <div class="sent">${icon("msg")} Pia imetumwa kwa SMS · Also sent by SMS</div>
+    ${fs ? `<div class="small muted center">${r.lang === "en" ? "Your message is saved for the officer." : "Obubaka bwo buterekeddwa omukozi w'ebyobulimi.<br>Your message is saved for the officer."}</div>` : ""}
+    ${doneV ? `<div class="small center">${esc(doneV.lang === "en" ? doneV.prompt.en : doneV.prompt.lg)}</div>` : ""}
+    <div class="sent">${icon("msg")} Era kiweerezeddwa ku SMS · Also sent by SMS</div>
     <div class="grow"></div>
-    <button class="pbtn grey" id="endBtn"><span>Maliza simu<small>End call</small></span></button>`,
+    <button class="pbtn grey" id="endBtn"><span>Komya essimu<small>End call</small></span></button>`,
     {end: () => endCall(), call: () => endCall()});
   $("endBtn").onclick = () => endCall();
 }
@@ -522,40 +594,41 @@ async function confirmAnswer(r, yes) {
     const c = await api("POST", `/api/reports/${encodeURIComponent(r.report_id)}/confirm`, {yes});
     const merged = {...r, ...c, needs_confirmation: false};
     showLast(merged);
-    resultView(merged);
+    S.lastResult = merged;
+    if (c.next) stepView(c.next); else resultView(merged);
     pollSms();
-  } catch (e) { errorView("Samahani, kuna tatizo.", e.message); }
+  } catch (e) { errorView("Waliwo ekisobu.", e.message); }
 }
 function errorView(sw, detail) {
   S.state = "error";
-  render(`<div class="res err"><div class="tag">${icon("alert")} Tatizo · Problem</div>${bi(sw, "Something went wrong. Please try again.")}</div>
+  render(`<div class="res err"><div class="tag">${icon("alert")} Ekisobu · Problem</div>${bi(sw, "Something went wrong. Please try again.")}</div>
     <div class="small muted" style="word-break:break-word">${esc(detail)}</div>
     <div class="grow"></div>
-    <button class="pbtn" id="retryBtn"><span>Jaribu tena<small>Try again</small></span></button>
-    <button class="pbtn light" id="endBtn"><span>Maliza<small>End call</small></span></button>`,
+    <button class="pbtn" id="retryBtn"><span>Gezaako nate<small>Try again</small></span></button>
+    <button class="pbtn light" id="endBtn"><span>Komya<small>End call</small></span></button>`,
     {call: () => { S.state = "ready"; readyView(); }, end: () => endCall()});
   $("retryBtn").onclick = () => { S.state = "ready"; readyView(); };
   $("endBtn").onclick = () => endCall();
 }
 
 /* ---------- SMS inbox + notifications ---------- */
-const KIND = {answer: ["Jibu", "Answer"], failsafe: ["Afisa atakupigia", "Officer will call"], warning: ["Tahadhari", "Warning"], confirmation: ["Uthibitisho", "Confirmation"]};
+const KIND = {answer: ["Okuddamu", "Answer"], failsafe: ["Omukozi ajja kukukubira", "Officer will call"], warning: ["Okulabula", "Warning"], confirmation: ["Okukakasa", "Confirmation"]};
 S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set();
 function inboxView() {
   if (inCall()) return;
   S.state = "inbox"; S.unread = 0; updateCount();
-  render(`<div class="vtitle">${icon("msg")} Ujumbe <span class="small muted" style="font-weight:500">· Messages</span></div>
+  render(`<div class="vtitle">${icon("msg")} Obubaka <span class="small muted" style="font-weight:500">· Messages</span></div>
     <div class="inbox" id="inbox">${smsHtml()}</div>`, {end: homeView, sms: homeView});
   setTimeout(() => S.fresh.clear(), 4000);
 }
 function smsHtml() {
-  if (!S.sms.length) return `<div class="empty"><b>Hakuna ujumbe bado</b>No messages yet</div>`;
+  if (!S.sms.length) return `<div class="empty"><b>Tewali bubaka</b>No messages yet</div>`;
   return S.sms.map(m => {
     const k = KIND[m.kind] || ["SMS", "SMS"];
     const when = m.created_at ? FV.ago(m.created_at) : "";
     return `<div class="msg ${esc(m.kind)} ${S.fresh.has(m.id) ? "new" : ""}">
       <div class="meta"><span>${m.kind === "warning" ? "⚠ " : ""}${esc(k[0])} · ${esc(k[1])}</span><span>${esc(when)}</span></div>
-      ${bi(m.text_sw, m.text_en)}</div>`;
+      ${bil(m.text_local, m.text_en, m.lang)}</div>`;
   }).join("");
 }
 function updateCount() { const c = $("homeCount"); if (c) { c.hidden = !S.unread; c.textContent = S.unread; } }
@@ -563,7 +636,7 @@ let notifT;
 function notify(m) {
   const k = KIND[m.kind] || ["SMS", "SMS"];
   $("notifH").innerHTML = `${icon("msg")} SMS · Kahawa · ${esc(k[0])}`;
-  $("notifB").textContent = m.text_sw;
+  $("notifB").textContent = m.text_local;
   $("notif").classList.add("show");
   clearTimeout(notifT); notifT = setTimeout(() => $("notif").classList.remove("show"), 5000);
 }
@@ -592,13 +665,7 @@ setInterval(pollSms, 2500);
 
 /* ---------- presenter tools ---------- */
 // Outcomes measured with real offline ASR on these clips (rerun if the model or lexicon changes).
-const CLIPS = [
-  ["D5", "Leaf rust, Ondera Juu", "→ checked answer right away"],
-  ["D1", "Leaf rust, Noor speaking", "→ asks “Did you say…?” (press 1)"],
-  ["D2", "Holes in berries", "→ fail-safe, officer checks the match"],
-  ["D3", "Drought", "→ fail-safe, officer queue"],
-  ["D4", "Vague, unknown problem", "→ fail-safe, officer queue"],
-];
+const CLIPS = [];  // Luganda demo audio arrives in PLAN T4 (data/demo_audio/SYNTHETIC_LG_*.wav)
 $("clips").innerHTML = CLIPS.map(([id, t, o]) => `<button class="clip" data-clip="${id}"><b>${id}</b><span class="d">${esc(t)}<span>${esc(o)}</span></span>${icon("play")}</button>`).join("");
 $("clips").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-clip]"); if (!b) return;
@@ -610,10 +677,12 @@ $("clips").addEventListener("click", async (e) => {
   } catch (err) { toast("Could not load clip: " + esc(err.message), "err"); }
 });
 const SAMPLES = [
-  ["Leaf rust", "Jana nimeona kutu ya kahawa na madoa ya njano kwenye majani ya kahawa huko Ondera Juu."],
-  ["Near-match (asks 1/2)", "Kahawa yangu inakutu ye kahawa."],
-  ["Vague → fail-safe", "Shamba langu lina shida fulani, sijui ni nini."],
-  ["Berry borer", "Kuna mashimo kwenye matunda ya kahawa, na wadudu wadogo ndani."],
+  ["Twig borer (lg)", "Amatabi g'emmwanyi gakala e Kizinga, ndabye obutuli ku matabi."],
+  ["Leaf rust (lg)", "Ebikoola biriko obuwunga bwa kyenvu wansi, e Lukolo."],
+  ["Coffee wilt (lg)", "Omuti gwonna gukaze, ebikoola biwotoka. Emiti gifa."],
+  ["Near-match (asks 1/2)", "Ebikoola biriko obuwunga bwa kyeenvu."],
+  ["Vague → fail-safe", "Ennimiro yange erina ekizibu, simanyi kiki."],
+  ["Berry borer (en)", "There are small holes in the coffee berries and many fallen berries."],
 ];
 $("samples").innerHTML = SAMPLES.map(([l], i) => `<button data-s="${i}">${esc(l)}</button>`).join("");
 $("samples").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) $("txtIn").value = SAMPLES[+b.dataset.s][1]; };
@@ -631,11 +700,22 @@ $("fileSend").onclick = () => {
 async function presenterSend(p) {
   if (S.busy || ["processing", "consenting", "confirming"].includes(S.state)) { toast("Wait for the current call step to finish.", "warn"); return; }
   stopRecording(true); stopAudio();
-  if (!inCall()) startCallClock();
-  let consented = true;
-  try { consented = (await api("GET", `/api/call/status/${encodeURIComponent(S.farmer)}`)).consented; } catch {}
-  if (!consented) { S.pending = p; return consentView(); }
-  send(p);
+  if (S.call && S.call.step === "record") return send(p);
+  // Not at the voice-note step: start a call and press the keys for the presenter
+  // (consent 1, chosen language, phone type), then send. Same server flow as a farmer pressing keys.
+  try {
+    if (inCall()) endCall(true);
+    startCallClock(); S.state = "pressing";
+    let v = await api("POST", "/api/call/start", {farmer_id: S.farmer});
+    S.call = v;
+    const keyFor = {consent: "1", lang: $("langSel").value, phone_type: $("ptSel").value};
+    for (let i = 0; i < 5 && v.step !== "record"; i++) {
+      if (!keyFor[v.step]) throw new Error("unexpected step " + v.step);
+      v = await api("POST", "/api/call/key", {call_id: v.call_id, step: v.step, key: keyFor[v.step]});
+      S.call = {...S.call, ...v};
+    }
+    send(p);
+  } catch (e) { errorView("Waliwo ekisobu.", e.message); }
 }
 
 function showLast(r) {
@@ -665,7 +745,7 @@ async function loadFarmers() {
 function resetInbox() { S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set(); updateCount(); pollSms(); }
 $("farmerSel").onchange = (e) => { S.farmer = e.target.value; endCall(true); resetInbox(); };
 $("resetBtn").onclick = async () => {
-  const ok = await confirmDialog({title: "Reset demo data?", bodyHtml: "<p>Deletes all new reports and SMS, restores the synthetic seed reports, and Noor will be asked for consent again.</p>", ok: "Reset", kind: "danger"});
+  const ok = await confirmDialog({title: "Reset demo data?", bodyHtml: "<p>Deletes all new reports and SMS, restores the synthetic seed reports, and Nakato will be asked for consent again.</p>", ok: "Reset", kind: "danger"});
   if (!ok) return;
   try { await api("POST", "/api/admin/reset", {}); endCall(true); resetInbox(); $("lastSec").hidden = true; toast("Demo data reset.", "ok"); }
   catch (e) { toast("Reset failed: " + esc(e.message), "err"); }

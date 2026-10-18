@@ -14,6 +14,14 @@ import sys
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 os.environ["DO_NOT_TRACK"] = "1"
+# app/.env (gitignored) fills in config; real environment variables win. No network involved.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"), override=False)
+except ImportError:
+    pass
+
 # Defaulted only: scripts/setup.sh sets HF_HUB_OFFLINE=0 once to download Whisper.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
