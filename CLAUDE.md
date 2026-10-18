@@ -9,7 +9,8 @@ Sources for the core's scope: `app/docs/Handover…md` (team idea) and `app/docs
 
 ## Repo rules
 - 3xpp/kahawa = frozen hackathon submission (public, MIT, tag `hackathon-submission`). Never push to it or rewrite its history.
-- All new work happens in 3xpp/kahawa-platform (private).
+- All new work happens in arslan-sb/Kahawa-2 (`git@github.com:arslan-sb/Kahawa-2.git`), fresh history started from 3xpp/kahawa-platform@165e729.
+- 3xpp/kahawa-platform = previous repo, holds the old history. Don't push new work there.
 - The core lives in `app/`: a snapshot of 3xpp/kahawa@d020baf (MIT, see `app/LICENSE-MIT`). Run commands from `app/`.
 - The landing page (kahawa.site) lives in `landing/`.
 
