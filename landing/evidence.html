@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test evidence – Kahawa</title>
+<meta name="description" content="How we tested Kahawa: safety of answers, speech recognition, the language check and the offline proof, all on synthetic data, with limits stated.">
+<meta name="theme-color" content="#2E2019">
+<link rel="canonical" href="https://kahawa.site/evidence.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kahawa">
+<meta property="og:title" content="Test evidence – Kahawa">
+<meta property="og:description" content="How we tested Kahawa: safety of answers, speech recognition, the language check and the offline proof, all on synthetic data, with limits stated.">
+<meta property="og:url" content="https://kahawa.site/evidence.html">
+<meta property="og:image" content="https://kahawa.site/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustration: a coffee farmer calls her cooperative from a basic phone at dusk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='14' fill='%239E2F23'/%3E%3Cpath d='M16 3c-4 6-4 20 0 26' stroke='%23F7F0E3' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#F7F0E3; --parchment:#EDE3D0; --bean:#2E2019; --roast:#6E4428;
+  --leaf:#2E6B3F; --leaf-pale:#D3E6C9; --cherry:#9E2F23; --line:#D9CBB2; --tan:#C9A97E;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--bean);font:1.0625rem/1.6 var(--font)}
+a{color:var(--leaf);text-underline-offset:.18em}
+a:hover{color:var(--bean)}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:3px;border-radius:2px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 16px}
+.wrap.prose>*{max-width:40rem}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:8px;background:var(--bean);color:var(--cream);padding:8px 12px;z-index:3}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,7.5vw,3rem);font-weight:800}
+h2{font-size:clamp(1.4rem,4.5vw,1.9rem);font-weight:750}
+p{margin:0 0 1em}
+ul{padding-left:1.2rem;margin:0 0 1em}li{margin-bottom:.4rem}
+section{padding:2.8rem 0;border-top:1px solid var(--line)}
+.small{font-size:.9rem;color:var(--roast)}
+.prov{font-size:.85rem;color:var(--roast);margin:0 0 1.2rem;font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 1.6rem}
+.brand a{color:var(--bean);text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.brand span{font-weight:500;color:var(--roast)}
+header{padding:16px 0 2.4rem}
+.lede{font-size:clamp(1.05rem,3.4vw,1.2rem);line-height:1.5}
+.key{font-size:1.15rem;font-weight:650}
+.key strong{color:var(--leaf);font-size:1.6rem}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 1.2rem;max-width:48rem!important}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--parchment);font-weight:650}
+td.n,th.n{text-align:right;white-space:nowrap}
+footer{background:var(--bean);color:var(--cream);padding:2.5rem 0 3rem;font-size:.95rem}
+footer a{color:var(--leaf-pale)}
+footer a:hover{color:#fff}
+footer p{margin:0 0 .6rem;max-width:40rem}
+footer .links{display:flex;flex-wrap:wrap;gap:1.4rem;margin-bottom:1.2rem}
+footer .links a{min-height:44px;display:inline-flex;align-items:center}
+@media (min-width:900px){section{padding:3.5rem 0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap prose">
+    <p class="brand"><a href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="11" ry="14" fill="#9E2F23"/><path d="M16 3c-4 6-4 20 0 26" stroke="#F7F0E3" stroke-width="2.5" fill="none"/></svg>Kahawa,&nbsp;<span>powered by Field Voice</span></a></p>
+    <h1>Test evidence</h1>
+    <p class="lede">This page lists the tests behind the claims on our home page: whether a wrong answer can reach a farmer, how well speech recognition works, how the language check behaves, and whether the system really runs without internet. Each result names the date and the code version it came from, and the limits that apply.</p>
+    <p>All tests were run by the Kahawa team itself, not by an independent party.</p>
+    <p>All test data is synthetic.</p>
+  </div>
+</header>
+
+<main id="main">
+<section id="safety" aria-labelledby="h-safety">
+  <div class="wrap prose">
+    <h2 id="h-safety">1. Safety: no confident-wrong answers</h2>
+    <p class="prov">Tested: recorded in commit 4ebb116 on 2026-10-04 · Code: 3xpp/kahawa (hackathon core) 4ebb116</p>
+    <p class="key"><strong>0</strong> confident-wrong answers on 30 synthetic reports</p>
+    <p><b>Confident-wrong</b> means the word list found evidence words but picked the wrong problem. These are the only cases that could auto-send a wrong answer to a farmer. Every report the word list misses goes to the fail-safe message and the officer queue: a miss costs officer time, never a wrong answer.</p>
+    <p>The 30 reports were written by the team in Swahili and labelled with crop, problem and location. They were tested typed, and as synthetic voice (Meta MMS-TTS, then Whisper small). A synthetic voice is cleaner than a real phone call, so treat it as optimistic.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Input / mode</th><th class="n">Problem accuracy</th><th class="n">Found by word list</th><th class="n">Confident wrong</th><th class="n">Unknown → officer</th></tr></thead>
+      <tbody>
+        <tr><td>Typed / rules</td><td class="n">0.667</td><td class="n">17/27</td><td class="n"><b>0/17</b></td><td class="n">3/3</td></tr>
+        <tr><td>Typed / rules + Qwen</td><td class="n">0.667</td><td class="n">17/27</td><td class="n"><b>0/17</b></td><td class="n">3/3</td></tr>
+        <tr><td>Synthetic voice / rules</td><td class="n">0.567</td><td class="n">14/27</td><td class="n"><b>0/14</b></td><td class="n">3/3</td></tr>
+        <tr><td>Synthetic voice / rules + Qwen</td><td class="n">0.533</td><td class="n">14/27</td><td class="n"><b>0/14</b></td><td class="n">3/3</td></tr>
+      </tbody>
+    </table></div>
+    <p>In plain terms (rules only): of 30 typed reports, 17 were matched to the right problem and 13 went to the officer. Of 30 synthetic voice reports, 14 were matched and 16 went to the officer. The small Qwen model adds no problem accuracy, and by design its guesses never send an answer on their own.</p>
+  </div>
+</section>
+
+<section id="asr" aria-labelledby="h-asr">
+  <div class="wrap prose">
+    <h2 id="h-asr">2. Speech recognition baseline</h2>
+    <p class="prov">Tested: recorded in commit 4ebb116 on 2026-10-04 · Code: 3xpp/kahawa (hackathon core) 4ebb116</p>
+    <p><b>Read speech, not farm calls.</b> Whisper small (int8, on the laptop’s CPU) on the public FLEURS Swahili (Kenya) test set, <code>sw_ke</code>, 20 clips.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Measure</th><th class="n">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Word error rate (WER)</td><td class="n">76.8 %</td></tr>
+        <tr><td>Character error rate (CER)</td><td class="n">18.7 %</td></tr>
+        <tr><td>Real-time factor (processing time / audio length)</td><td class="n">0.41</td></tr>
+      </tbody>
+    </table></div>
+    <p>CER is the more telling number: most errors are word boundaries and spelling, so the sounds are mostly recognised but words are often split or joined wrongly. Exact whole-word matching on keywords will miss some cases; the fail-safe and officer review exist for this reason.</p>
+  </div>
+</section>
+
+<section id="language" aria-labelledby="h-lang">
+  <div class="wrap prose">
+    <h2 id="h-lang">3. Language check</h2>
+    <p class="prov">Tested: recorded in commit 2e68714 on 2026-10-04 · Code: 3xpp/kahawa (hackathon core) 2e68714</p>
+    <p>Before extraction, Whisper checks the language of the call. Only if the top language is Swahili and its probability is at least 0.7 does the Swahili word list run. Otherwise the farmer gets the fail-safe message and the officer sees the reason. 20 FLEURS clips per language, plus 35 synthetic Swahili clips.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>At threshold 0.7</th><th class="n">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Real Swahili rejected</td><td class="n">3/20</td></tr>
+        <tr><td>Synthetic Swahili rejected</td><td class="n">6/35</td></tr>
+        <tr><td>Dholuo accepted (a Kenyan home language Whisper does not support)</td><td class="n">6/20</td></tr>
+        <tr><td>English accepted</td><td class="n">0/20</td></tr>
+      </tbody>
+    </table></div>
+    <p>Both kinds of error end safely. A rejected Swahili call goes to the officer (cost: officer time). An accepted Dholuo call runs the Swahili word list, which finds no evidence words, so the farmer gets the fail-safe message. No wrong answer is sent either way.</p>
+  </div>
+</section>
+
+<section id="offline" aria-labelledby="h-off">
+  <div class="wrap prose">
+    <h2 id="h-off">4. Offline proof</h2>
+    <p class="prov">Tested: 2026-10-12 · Code: Kahawa platform (current version) f424a2c</p>
+    <p><b>What we found.</b> The system was not fully offline. onnxruntime version 1.29 and later, a library used for speech detection, contains Microsoft telemetry. After the first speech-detection run it sent about 2.3 KB to <code>mobile.events.data.microsoft.com</code>. We found it with a system-call trace.</p>
+    <p><b>The fix.</b> Telemetry is switched off before the library loads, and the library version is pinned below 1.29.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Run (full demo journey)</th><th>Outbound attempts</th></tr></thead>
+      <tbody>
+        <tr><td>Before the fix: Kahawa platform</td><td>1 TLS connect + 2 DNS queries</td></tr>
+        <tr><td>Before the fix: original hackathon code</td><td>2 TLS connects + 4 DNS queries</td></tr>
+        <tr><td>Before the fix: Docker, no network</td><td>34 failed attempts</td></tr>
+        <tr><td><b>After, native</b></td><td><b>0</b></td></tr>
+        <tr><td><b>After, Docker, no network</b></td><td><b>0</b></td></tr>
+      </tbody>
+    </table></div>
+    <p><b>How it is checked.</b> An automated check runs the full journey and counts every outbound connect, DNS lookup or addressed UDP send, failed attempts included. It fails on any one. Before each run, the check tests its own detector.</p>
+    <p>The hackathon version of the open-source core is affected; the fix is in the current version, which will be used for pilots.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="h-lim">
+  <div class="wrap prose">
+    <h2 id="h-lim">5. Limits</h2>
+    <ul>
+      <li>All test data is synthetic, written by non-native speakers. Nobody on our team speaks Swahili natively.</li>
+      <li>Speech tests use read speech and a synthetic voice, not 8 kHz phone audio, farm noise or code-switching between languages.</li>
+      <li>Home languages such as Kikuyu or Kimeru are untested, and Whisper small cannot reliably tell Dholuo from Swahili.</li>
+      <li>Samples are small: 20 speech clips and 30 reports.</li>
+      <li>The word list was widened once after we saw the overall recall, so the 30 reports are no longer fully untouched. A fresh held-out set is needed.</li>
+      <li>Review by native speakers and agronomists is still pending.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/3xpp/kahawa">Open-source core on GitHub</a>
+      <a href="mailto:support@kahawa.site">support@kahawa.site</a>
+      <a href="https://app.kahawa.site/demo">Live demo</a>
+    </div>
+    <p>Full test reports on request: <a href="mailto:support@kahawa.site">support@kahawa.site</a></p>
+    <p>All demo data is synthetic.</p>
+  </div>
+</footer>
+</body>
+</html>

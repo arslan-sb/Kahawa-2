@@ -1,0 +1,6 @@
+# Tiny TCP forwarder for compose.offline.yml: the only container with a port on the host.
+# socat is installed at BUILD time (needs internet once); at runtime it only forwards to the backend.
+FROM alpine:3.20
+RUN apk add --no-cache socat
+USER nobody
+ENTRYPOINT ["socat"]

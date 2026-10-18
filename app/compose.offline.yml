@@ -1,0 +1,55 @@
+# Cooperative laptop mode: the whole stack with NO route to the internet.
+#   docker compose -f compose.offline.yml up -d --build    (build once WITH internet)
+#   docker compose -f compose.offline.yml up -d            (afterwards: Wi-Fi may be off)
+# UI: http://127.0.0.1:8000/demo.html  (or /phone.html + /officer.html)
+#
+# backend + ollama sit only on "offline", an internal network: Docker gives it no gateway, so any
+# outbound connect fails with "network unreachable". Only the proxy also joins "outside", and only
+# to publish 127.0.0.1:8000 on this laptop; it forwards to backend:8080 and nothing else.
+name: kahawa-offline
+
+services:
+  backend:
+    build: .
+    image: kahawa:offline
+    environment:
+      HF_HUB_OFFLINE: "1"
+      ORT_DISABLE_TELEMETRY: "1"
+      USE_LLM: "1"                           # Qwen only fills missing fields for the officer
+      OLLAMA_URL: http://ollama:11434
+      RESET_DB: "0"                          # image default is 1; keep reports between restarts
+    volumes:
+      - kahawa-data:/app/data                # seeded from the image on first start, then persists
+    networks: [offline]
+    depends_on: [ollama]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NOPRUNE: "1"                    # never touch the read-only model store
+    volumes:
+      # Host model store (qwen2.5:1.5b already pulled there), read-only: nothing is ever pulled.
+      - /usr/share/ollama/.ollama/models:/root/.ollama/models:ro
+    networks: [offline]
+    restart: unless-stopped
+
+  proxy:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.proxy
+    image: kahawa-proxy:offline
+    command: ["TCP-LISTEN:8000,fork,reuseaddr", "TCP:backend:8080"]
+    ports:
+      - "127.0.0.1:8000:8000"                # this laptop only, not the LAN
+    networks: [offline, outside]
+    depends_on: [backend]
+    restart: unless-stopped
+
+networks:
+  offline:
+    internal: true
+  outside: {}
+
+volumes:
+  kahawa-data:

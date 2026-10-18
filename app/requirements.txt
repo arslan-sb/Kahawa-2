@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+faster-whisper
+onnxruntime<1.29  # 1.29+ ships Microsoft telemetry (docs/eval/egress_before.md)
+httpx
+jiwer
+rapidfuzz

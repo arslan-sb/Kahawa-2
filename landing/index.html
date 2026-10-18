@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahawa, powered by Field Voice</title>
+<meta name="description" content="Coffee farmers call from any basic phone, describe a problem in Swahili, and get a cooperative-checked answer by SMS. Processing runs on the cooperative's laptop without internet.">
+<meta name="theme-color" content="#2E2019">
+<link rel="canonical" href="https://kahawa.site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kahawa">
+<meta property="og:title" content="Kahawa, powered by Field Voice">
+<meta property="og:description" content="Coffee farmers call from any basic phone, describe a problem in Swahili, and get a cooperative-checked answer by SMS. Processing runs on the cooperative's laptop without internet.">
+<meta property="og:url" content="https://kahawa.site/">
+<meta property="og:image" content="https://kahawa.site/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustration: a coffee farmer calls her cooperative from a basic phone at dusk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='14' fill='%239E2F23'/%3E%3Cpath d='M16 3c-4 6-4 20 0 26' stroke='%23F7F0E3' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#F7F0E3; --parchment:#EDE3D0; --bean:#2E2019; --roast:#6E4428;
+  --leaf:#2E6B3F; --leaf-pale:#D3E6C9; --cherry:#9E2F23; --line:#D9CBB2; --tan:#C9A97E;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--bean);font:1.0625rem/1.6 var(--font)}
+a{color:var(--leaf);text-underline-offset:.18em}
+a:hover{color:var(--bean)}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:3px;border-radius:2px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 16px}
+.prose{max-width:40rem}
+.wrap.prose{max-width:68rem}.wrap.prose>*{max-width:40rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{line-height:1.2;margin:0 0 .6em;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:750}
+h3{font-size:1.1rem;font-weight:700;margin-bottom:.3em}
+p{margin:0 0 1em}
+ul.plain{list-style:none;padding:0;margin:0}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:8px;background:var(--bean);color:var(--cream);padding:8px 12px;z-index:3}
+.small{font-size:.9rem;color:var(--roast)}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;color:var(--roast);background:var(--parchment);border:1px solid var(--line);border-radius:999px;padding:2px 12px;margin:0 0 1.4rem}
+
+/* buttons */
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin:1.5rem 0 .8rem}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:650;text-decoration:none;border:2px solid var(--leaf)}
+.btn-main{background:var(--leaf);color:#fff}.btn-main:hover{background:var(--bean);border-color:var(--bean);color:#fff}
+.btn-alt{color:var(--leaf)}.btn-alt:hover{background:var(--leaf);color:#fff}
+
+/* hero: mobile first = image on top, text on cream */
+.hero{border:0;padding:16px 0 3rem;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 1rem}
+.brand span{font-weight:500;color:var(--roast)}
+.hero-media{position:relative;margin:0 0 1.6rem;border-radius:16px;overflow:hidden;background:var(--bean);aspect-ratio:16/9}
+.hero-media img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.hero-media::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgb(46 32 25 / .18),transparent 45%);z-index:1;pointer-events:none}
+.hero-media figcaption{position:absolute;right:10px;bottom:8px;z-index:2;font-size:.75rem;color:var(--cream);background:rgb(46 32 25 / .7);padding:1px 8px;border-radius:999px}
+.hero h1{font-size:clamp(2rem,7.5vw,3.3rem);font-weight:800;line-height:1.1;margin-bottom:.45em;max-width:16ch}
+.lede{font-size:clamp(1.1rem,3.6vw,1.3rem);line-height:1.5;max-width:34rem}
+.status{font-size:.95rem;font-weight:600;color:var(--roast);margin:0}
+
+/* problem: stat + unit chart (1 dot = 10 farmers, 20 per row) */
+.gap-grid{display:grid;gap:1.6rem;grid-template-areas:"stat" "chart" "text"}
+.gap-stat{grid-area:stat}.gap-chart{grid-area:chart;margin:0}.gap-text{grid-area:text;margin:0;max-width:40rem}
+.stat-pre{font-size:1.05rem;color:var(--roast);margin:0 0 .2rem}
+.stat-big{font-size:clamp(2.3rem,10vw,4.4rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 .6rem;font-variant-numeric:tabular-nums}
+.stat-fao{font-size:clamp(1.3rem,5vw,1.9rem);font-weight:750;color:var(--leaf);margin:0}
+.units{--cell:7px;display:flex;gap:16px}
+.panel{flex:1;min-width:0}
+.panel p{margin:0}
+.panel-t{font-weight:700;font-size:.95rem;margin-bottom:.4rem!important}
+.officer{display:block;width:36px;height:36px;margin-bottom:6px}
+.dots{width:calc(20 * var(--cell));height:calc(var(--rows) * var(--cell));background:radial-gradient(circle,var(--c) 0 calc(var(--cell) * .32),transparent calc(var(--cell) * .32 + .6px)) 0 0/var(--cell) var(--cell);forced-color-adjust:none}
+.dots-rec{--rows:2;--c:#2E6B3F}.dots-ke{--rows:25;--c:#6E4428}
+.panel-n{font-size:.9rem;margin-top:.6rem!important}
+.legend-u{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.85rem;color:var(--roast);margin:1rem 0 .4rem}
+.legend-u svg{vertical-align:-2px}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:0}
+.ld+.ld{margin-right:7px}
+.gap-chart .small{margin:0}
+.anim .units .dots{clip-path:inset(0 0 100% 0)}
+.anim .units.in .dots{animation-name:rows;animation-duration:1.2s;animation-fill-mode:forwards}
+.anim .units.in .dots-rec{animation-timing-function:steps(2,end)}
+.anim .units.in .dots-ke{animation-timing-function:steps(25,end)}
+
+/* scroll motion (only with html.anim: JS on, motion allowed). Default = final state. */
+.anim .example>li,.anim .flow>li,.anim .ev-top .bignum strong{opacity:0}
+.anim .example.in>li{animation:rise .45s ease-out both}
+.anim .example.in>li:nth-child(2){animation-delay:.25s}
+.anim .example.in>li:nth-child(3){animation-delay:.5s}
+.anim .said mark{background-color:transparent;color:inherit}
+.anim .example.in .said mark{animation:markin .4s ease-out .95s both}
+.anim .example.in .said mark:nth-of-type(2){animation-delay:1.1s}
+.anim .example.in .said mark:nth-of-type(3){animation-delay:1.25s}
+.anim .flow.in>li{animation:fadeup .4s ease-out both}
+.anim .flow.in>li:nth-child(2){animation-delay:.15s}
+.anim .flow.in>li:nth-child(3){animation-delay:.3s}
+.anim .flow.in>li:nth-child(4){animation:fadeup .4s ease-out .45s both,pulse .6s ease-in-out .9s forwards}
+.anim .flow.in>li:nth-child(5){animation-delay:.6s}
+.anim .flow>li::after{transform:scaleY(0);transform-origin:top}
+.anim .flow.in>li::after{animation:drawy .3s ease-out .2s both}
+.anim .flow.in>li:nth-child(2)::after{animation-delay:.35s}
+.anim .flow.in>li:nth-child(3)::after{animation-delay:.5s}
+.anim .flow.in>li:nth-child(4)::after{animation-delay:.65s}
+.flow .gate::before{content:"";position:absolute;inset:-2px;border-radius:18px;box-shadow:0 0 0 5px rgb(46 107 63 / .18),0 0 22px rgb(46 107 63 / .35);opacity:0;pointer-events:none}
+.anim .flow.in .gate::before{animation:glow .6s ease-in-out .9s}
+.anim .ev-top .sbar span{clip-path:inset(0 100% 0 0)}
+.anim .ev-top.in .sbar span{animation:wipe .45s ease-out both}
+.anim .ev-top.in .sbar .off{animation-duration:.4s;animation-delay:.4s}
+.anim .ev-top.in .run+.run .ok{animation-delay:.15s}
+.anim .ev-top.in .run+.run .off{animation-delay:.55s}
+.anim .ev-top.in .bignum strong{animation:fadeup .5s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes markin{from{background-color:transparent;color:var(--cream)}to{background-color:var(--leaf-pale);color:var(--bean)}}
+@keyframes drawy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes drawx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes glow{50%{opacity:1}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.count-print{display:none}
+@media print{.count{display:none}.count-print{display:inline}}
+@media print{.anim .example>li,.anim .flow>li,.anim .flow>li::after,.anim .ev-top .bignum strong,.anim .ev-top .sbar span,.anim .units .dots{opacity:1;transform:none;clip-path:none;animation:none}.anim .said mark{background-color:var(--leaf-pale);color:var(--bean)}}
+@keyframes rows{to{clip-path:inset(0)}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-text>*{animation:fadeup .45s ease-out both}
+  .hero-text>:nth-child(2){animation-delay:.08s}
+  .hero-text>:nth-child(3){animation-delay:.16s}
+  .hero-text>:nth-child(4){animation-delay:.24s}
+}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* one example */
+.example{display:grid;gap:28px;margin:0;padding:0;list-style:none}
+.example>li{position:relative;border-radius:18px;padding:20px}
+.example>li+li::before{content:"↓";position:absolute;top:-30px;left:50%;transform:translateX(-50%);color:var(--roast);font-weight:700;font-size:1.4rem;line-height:1}
+.example h3{font-size:.95rem;margin-bottom:.7rem}
+.p-say{background:var(--bean);color:var(--cream)}
+.p-say h3,.p-say .en{color:#D8C6AA}
+.said{font-size:1.15rem;line-height:1.55;margin:0 0 .6rem}
+.said mark{background:var(--leaf-pale);color:var(--bean);padding:0 .15em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.en{font-size:.9rem;margin:0}
+.p-ok{background:var(--parchment);border:2px solid var(--leaf)}
+.badge{display:inline-block;background:var(--leaf);color:#fff;font-size:.8rem;font-weight:700;border-radius:999px;padding:1px 10px;margin-bottom:.6rem}
+.p-ok p{margin:0 0 .6rem}.p-ok .small{margin:0}
+.p-sms{background:var(--cream);border:1px solid var(--line)}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:.95rem;line-height:1.5;margin:0}
+.bubble b{display:block;font-size:.8rem;color:var(--leaf);margin-bottom:4px}
+
+/* figures */
+.fig,.wrap.prose>.fig{margin:1.6rem 0 1.4rem;max-width:420px}
+.fig-title{font-weight:700;margin:0 0 .5rem}
+.fig svg{display:block;width:100%;height:auto;font-family:var(--font)}
+.fig figcaption{margin-top:.6rem}
+.fig figcaption p{margin:0 0 .3rem}
+.fig figcaption .small{margin:0}
+
+/* workflow with officer gate */
+ol.flow{list-style:none;padding:0;margin:1.6rem 0 2rem;display:grid;gap:22px;counter-reset:s}
+.flow>li{position:relative;padding-left:66px;min-height:52px}
+.flow>li:not(:last-child)::after{content:"";position:absolute;left:25px;top:56px;bottom:-20px;width:2px;background:var(--line)}
+.flow .ic{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:var(--parchment);display:grid;place-items:center}
+.flow svg{width:26px;height:26px;stroke:var(--bean);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flow p{margin:0}
+.flow .gate{background:var(--leaf-pale);border:2px solid var(--leaf);border-radius:16px;padding:16px 16px 16px 76px}
+.flow .gate .ic{left:12px;top:14px;background:var(--leaf)}
+.flow .gate svg{stroke:#fff}
+.flow .gate h3{color:var(--leaf)}
+.flow>li.gate:not(:last-child)::after{left:25px;top:100%;bottom:-22px}
+.gate-no{margin-top:.5rem!important;font-size:.9rem;font-weight:650;color:var(--cherry)}
+.failsafe{border-left:5px solid var(--cherry);background:var(--parchment);padding:16px 18px;border-radius:0 12px 12px 0;max-width:40rem}
+.failsafe h3{color:var(--cherry)}
+.failsafe q{font-style:italic;quotes:"“" "”"}
+.nearmatch{max-width:40rem;margin:1rem 0 0;padding-left:23px}
+
+/* evidence and limits */
+.ev-top{display:grid;gap:2rem;align-items:start}
+.bignum{display:flex;flex-direction:column;gap:6px;margin:0 0 .6rem}
+.bignum strong{font-size:clamp(4.5rem,18vw,6.5rem);line-height:.9;font-weight:800;color:var(--leaf)}
+.bignum span{font-size:1.5rem;font-weight:750;line-height:1.2}
+.runs{display:grid;gap:14px}
+.run p{margin:0 0 4px;font-size:.95rem}
+.sbar{display:flex;gap:2px;height:32px;font-size:.9rem;line-height:32px;white-space:nowrap}
+.sbar span{padding:0 10px;overflow:hidden}
+.sbar .ok{background:var(--leaf);color:#fff}
+.sbar .off{background:var(--tan);color:var(--bean);border-radius:0 4px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;color:var(--roast);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.matrix{display:grid;gap:16px;margin:2.6rem 0}
+.matrix>div{border-radius:16px;padding:18px 20px;background:var(--parchment);border-top:5px solid}
+.matrix .m-demo{border-color:var(--leaf)}.matrix .m-design{border-color:var(--roast)}.matrix .m-val{border-color:var(--cherry)}
+.matrix h3{margin:0}
+.matrix .def{font-size:.9rem;color:var(--roast);margin:0 0 .7rem}
+.matrix li{padding:6px 0;border-top:1px solid var(--line)}
+.matrix li small{display:block;color:var(--roast);font-size:.85rem;line-height:1.4}
+ol.timeline{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:14px}
+.timeline li{position:relative;padding-left:34px}
+.timeline li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;border:3px solid var(--roast);background:var(--cream)}
+.timeline li.done::before{background:var(--leaf);border-color:var(--leaf)}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:10px;top:24px;bottom:-12px;width:2px;background:var(--line)}
+.timeline small{display:block;color:var(--roast);font-size:.85rem}
+
+/* coop, pilot, next */
+.coop{background:var(--parchment)}
+.pilot{display:grid;gap:16px;margin-top:1.4rem}
+.pilot>div{border:2px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--cream)}
+.pilot>div:first-child{border-color:var(--leaf)}
+.pilot ul{margin:0;padding-left:1.2rem}
+.pilot li{margin-bottom:.35rem}
+.next ul{padding-left:1.2rem;margin:1rem 0 0}
+.next li{margin-bottom:.5rem}
+
+footer{background:var(--bean);color:var(--cream);padding:2.5rem 0 3rem;font-size:.95rem}
+footer a{color:var(--leaf-pale)}
+footer a:hover{color:#fff}
+footer p{margin:0 0 .6rem;max-width:40rem}
+footer .links{display:flex;flex-wrap:wrap;gap:1.4rem;margin-bottom:1.2rem}
+footer .links a{min-height:44px;display:inline-flex;align-items:center}
+
+@media (min-width:720px){
+  .matrix,.pilot{grid-template-columns:repeat(3,1fr)}
+  .pilot{grid-template-columns:1fr 1fr}
+  ol.timeline{grid-template-columns:repeat(4,1fr);gap:16px}
+  .timeline li{padding:30px 12px 0 0}
+  .timeline li::before{top:0}
+  .timeline li:not(:last-child)::after{left:22px;right:4px;top:10px;bottom:auto;width:auto;height:2px}
+}
+@media (min-width:900px){
+  section{padding:4.5rem 0}
+  /* hero: full-width bean band, image on the right, cream text on the left */
+  .hero{background:var(--bean);color:var(--cream);padding:0;min-height:600px;display:flex;align-items:center;overflow:hidden}
+  .hero .wrap{width:100%;padding-top:3rem;padding-bottom:3rem}
+  .brand,.hero-text{position:relative;z-index:2}
+  .brand{margin-bottom:2rem}
+  .hero-text{max-width:30rem}
+  .hero-media{position:absolute;top:0;right:0;bottom:0;width:72%;margin:0;border-radius:0;aspect-ratio:auto}
+  .hero-media img{object-position:70% 40%}
+  .hero-media::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bean) 0%,rgb(46 32 25 / .85) 25%,rgb(46 32 25 / 0) 65%);pointer-events:none}
+  .brand span,.status{color:#E3D3BA}
+  .hero .btn-alt{color:var(--cream);border-color:var(--cream)}
+  .hero .btn-alt:hover{background:var(--cream);color:var(--bean)}
+  .example{grid-template-columns:repeat(3,1fr);gap:36px}
+  .example>li+li::before{content:"→";top:50%;left:-26px;transform:translateY(-50%)}
+  ol.flow{grid-template-columns:1fr 1fr 1fr 1.3fr 1fr;gap:20px;align-items:start}
+  .flow>li{padding:66px 0 0}
+  .flow>li:not(:last-child)::after{left:60px;right:-14px;top:25px;bottom:auto;width:auto;height:2px}
+  .flow .gate{padding:80px 16px 16px;margin-top:-14px}
+  .flow .gate .ic{left:16px;top:14px}
+  .flow>li.gate:not(:last-child)::after{left:auto;right:-22px;width:20px;top:39px;bottom:auto;height:2px}
+  .ev-top{grid-template-columns:1fr 1.2fr;gap:3rem}
+  .gap-grid{grid-template-columns:5fr 6fr;grid-template-areas:"stat chart" "text chart";grid-template-rows:auto 1fr;column-gap:3rem;row-gap:2rem;align-items:start}
+  .units{--cell:11px;gap:28px}
+  .anim .flow>li::after{transform:scaleX(0);transform-origin:left}
+  .anim .flow.in>li::after{animation-name:drawx}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="11" ry="14" fill="#9E2F23"/><path d="M16 3c-4 6-4 20 0 26" stroke="#F7F0E3" stroke-width="2.5" fill="none"/></svg>Kahawa, <span>powered by Field Voice</span></p>
+    <figure class="hero-media">
+      <img src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero.webp 1600w" sizes="(min-width:900px) 70vw, calc(100vw - 32px)" width="1600" height="900" fetchpriority="high" alt="Illustration: a coffee farmer calls her cooperative from a basic phone at dusk.">
+      <figcaption>Illustration</figcaption>
+    </figure>
+    <div class="hero-text">
+      <h1>Coffee advice by phone. Reviewed by an extension officer.</h1>
+      <p class="lede">Farmers call from any basic phone, describe a problem in Swahili, and get a cooperative-checked answer by SMS.</p>
+      <p class="status">Early-stage prototype · Synthetic demo · Seeking pilot partners</p>
+      <div class="ctas">
+        <a class="btn btn-main" href="mailto:support@kahawa.site">Discuss a pilot</a>
+        <a class="btn btn-alt" href="https://app.kahawa.site/demo">See the live demo</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section id="gap" aria-labelledby="problem">
+  <div class="wrap">
+    <h2 id="problem">One officer, thousands of farmers</h2>
+    <div class="gap-grid">
+      <div class="gap-stat">
+        <p class="stat-pre">In parts of Kenya, up to</p>
+        <p class="stat-big"><span class="vh">1 officer for 5,000 farmers</span><span aria-hidden="true">1&nbsp;officer : <span class="count">5,000</span><span class="count-print">5,000</span>&nbsp;farmers</span></p>
+        <p class="stat-fao">FAO recommends 1&nbsp;:&nbsp;400</p>
+      </div>
+      <figure class="gap-chart">
+        <div class="units" data-anim role="img" aria-label="Unit chart, 1 dot = 10 farmers. Recommended by FAO: 1 extension officer for 400 farmers, 40 dots. Parts of Kenya: 1 officer for up to 5,000 farmers, 500 dots.">
+          <div class="panel" aria-hidden="true">
+            <p class="panel-t">Recommended</p>
+            <svg class="officer" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="10" r="6.5" fill="#2E2019"/><path d="M5 34c0-8 5.8-13 13-13s13 5 13 13z" fill="#2E2019"/></svg>
+            <div class="dots dots-rec"></div>
+            <p class="panel-n">1 officer · 400 farmers</p>
+          </div>
+          <div class="panel" aria-hidden="true">
+            <p class="panel-t">Parts of Kenya</p>
+            <svg class="officer" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="10" r="6.5" fill="#2E2019"/><path d="M5 34c0-8 5.8-13 13-13s13 5 13 13z" fill="#2E2019"/></svg>
+            <div class="dots dots-ke"></div>
+            <p class="panel-n">1 officer · up to 5,000 farmers</p>
+          </div>
+        </div>
+        <figcaption>
+          <p class="legend-u"><span><i class="ld" style="background:#2E6B3F"></i><i class="ld" style="background:#6E4428"></i>1 dot = 10 farmers</span><span><svg viewBox="0 0 36 36" width="14" height="14" aria-hidden="true"><circle cx="18" cy="10" r="6.5" fill="#2E2019"/><path d="M5 34c0-8 5.8-13 13-13s13 5 13 13z" fill="#2E2019"/></svg> = 1 extension officer</span></p>
+          <p class="small">Source: The Standard (Kenya), as cited in our team research. Figures as reported; our source does not state a year.</p>
+        </figcaption>
+      </figure>
+      <p class="gap-text">For a farmer like Noor, the nearest officer may visit twice a year at best. Her coffee yields slip and she cannot say why. And no officer can listen to hundreds of voice notes.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="example">
+  <div class="wrap">
+    <h2 id="example">One example</h2>
+    <p class="tag">Synthetic example, not a real farmer</p>
+    <ol class="example" data-anim>
+      <li class="p-say">
+        <h3>What the farmer says</h3>
+        <p class="said" lang="sw">“Majani ya kahawa yangu yana <mark>madoa ya njano</mark>, na chini kuna <mark>unga wa machungwa</mark>. Nadhani ni <mark>kutu ya kahawa</mark>.”</p>
+        <p class="en">My coffee leaves have yellow spots, and underneath there is orange powder. I think it is coffee leaf rust. <span class="vh">Marked words are the evidence words.</span></p>
+      </li>
+      <li class="p-ok">
+        <h3>What the officer approved</h3>
+        <span class="badge">Approved</span>
+        <p>Checked cooperative answer: Coffee leaf rust. Remove leaves with orange powder and bury them. Prune trees so air can pass. Check neighbours’ plots. Talk to the extension officer before buying or spraying any chemical.</p>
+        <p class="small">Approved once in the answer library, reused for every matching report.</p>
+      </li>
+      <li class="p-sms">
+        <h3>The SMS she receives</h3>
+        <p class="bubble" lang="sw"><b>SMS from the cooperative</b>Jibu lililokaguliwa na chama: Kutu ya kahawa. Ondoa majani yenye unga wa machungwa na uyazike. Pogoa mibuni ili hewa ipite. Angalia mashamba ya jirani. Ongea na afisa ugani kabla ya kununua au kunyunyizia dawa yoyote.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <div class="wrap">
+    <h2 id="how">How it works</h2>
+    <ol class="flow" data-anim>
+      <li><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 18.5h4M9.5 6h5v4h-5z"/></svg></div>
+        <h3>Call</h3><p>Noor calls from a basic phone and describes what she sees on her coffee, in Swahili. No app needed.</p></li>
+      <li><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20M8 10.5h1.5M11 9v3M13.5 8v5M16 10v1"/></svg></div>
+        <h3>Speech to text</h3><p>Whisper small turns the call into text on the cooperative’s laptop, without internet.</p></li>
+      <li><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h7M4 16h9"/><path d="M15 15l2.5 2.5L22 12"/></svg></div>
+        <h3>Evidence-word match</h3><p>A Swahili word list sorts the report into a fixed list of coffee problems and shows the exact words it matched, like <i lang="sw">kutu ya kahawa</i> (coffee leaf rust).</p></li>
+      <li class="gate"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+        <h3>Officer gate</h3><p>Only answers the extension officer has approved can pass. AI sorts the reports, a human decides. No chatbot writes advice.</p>
+        <p class="gate-no">Not sure? Fail-safe, see below.</p></li>
+      <li><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5l2.2 2.2 4.8-4.7"/></svg></div>
+        <h3>SMS to the farmer</h3><p>The approved answer goes out by SMS: right away for a typed report, after a short wait for a voice report, because speech recognition runs on the laptop’s CPU. The officer can also warn a whole village.</p></li>
+    </ol>
+    <div class="failsafe">
+      <h3>Not sure? The officer calls you.</h3>
+      <p style="margin:0">When anything is unclear (the language, a low-confidence transcript, an unknown problem, no approved answer yet), the farmer gets a fixed message: <q lang="sw">Hakuna jibu lililothibitishwa bado. Afisa atakupigia.</q> No checked answer yet, the officer will call you.</p>
+    </div>
+    <p class="nearmatch"><strong>Near match?</strong> The farmer confirms first: <i lang="sw">“Je, ulisema…?”</i> (Did you say…?) Only a “yes” gets the approved answer.</p>
+  </div>
+</section>
+
+<section aria-labelledby="evidence">
+  <div class="wrap">
+    <h2 id="evidence">Evidence and limits</h2>
+    <div class="ev-top" data-anim>
+      <div>
+        <p class="bignum"><strong>0</strong><span>confident-wrong answers</span></p>
+        <p style="font-weight:600;margin:0 0 .6rem">30 synthetic reports, typed and synthetic voice</p>
+        <p class="small" style="margin:0">Confident-wrong means the word list found evidence words but picked the wrong problem. It is the only case that could auto-send a wrong answer.</p>
+      </div>
+      <div>
+        <div class="runs">
+          <div class="run"><p>Typed reports</p>
+            <div class="sbar"><span class="ok" style="width:56.67%"><b>17</b> matched</span><span class="off" style="width:43.33%"><b>13</b> to officer</span></div></div>
+          <div class="run"><p>Synthetic voice (speech to text)</p>
+            <div class="sbar"><span class="ok" style="width:46.67%"><b>14</b> matched</span><span class="off" style="width:53.33%"><b>16</b> to officer</span></div></div>
+        </div>
+        <p class="legend"><span><i style="background:#2E6B3F"></i>Right problem, from evidence words</span><span><i style="background:#C9A97E"></i>Sent to the officer (missed or vague)</span></p>
+        <p class="small" style="margin:0">Source: <a href="evidence.html">test evidence</a>, extractor accuracy, rules only. 30 team-written synthetic reports. The synthetic voice is cleaner than a real phone call, so treat it as optimistic.</p>
+      </div>
+    </div>
+
+    <div class="matrix">
+      <div class="m-demo"><h3>Demonstrated</h3><p class="def">Shown in our tests, without internet</p>
+        <ul class="plain">
+          <li>Offline pipeline<small>Processing runs on the cooperative’s laptop without internet. An automated check counts zero outbound connections. <a href="evidence.html#offline">See the evidence</a></small></li>
+          <li>Fail-safe</li>
+          <li>Officer approval</li>
+        </ul></div>
+      <div class="m-design"><h3>Designed</h3><p class="def">Built into the prototype, not yet tested with users</p>
+        <ul class="plain"><li>Consent on the first call</li><li>Village-only dashboard, no farmer names</li><li>Group replies</li></ul></div>
+      <div class="m-val"><h3>To validate</h3><p class="def">Needs a field pilot</p>
+        <ul class="plain"><li>Real phone calls</li><li>Real accents and dialects</li><li>Farmer outcomes</li></ul></div>
+    </div>
+
+    <h3>Validation path</h3>
+    <ol class="timeline">
+      <li class="done">Technical tests<small>Done, see evidence</small></li>
+      <li>Swahili and agronomy review<small>Next</small></li>
+      <li>Field pilot<small>Next</small></li>
+      <li>Outcome evaluation<small>Next</small></li>
+    </ol>
+  </div>
+</section>
+
+<section class="coop" aria-labelledby="coop">
+  <div class="wrap prose">
+    <h2 id="coop">Their laptop, their officer, their data</h2>
+    <p>Kahawa runs on the cooperative’s own laptop, with their extension officer in charge. Processing runs on the cooperative’s laptop without internet. In the demo, calls and SMS are simulated; connecting a real phone gateway is part of the pilot.</p>
+    <p>Instead of hundreds of voice notes, the officer sees one dashboard: reports with their evidence words, early-warning triage signals, and one reply for a whole group of farmers.</p>
+    <p style="margin:0">Only answers the officer has approved are ever sent. The core offline pipeline is open source under the MIT licence.</p>
+  </div>
+</section>
+
+<section aria-labelledby="pilot">
+  <div class="wrap">
+    <h2 id="pilot">What a pilot looks like</h2>
+    <div class="pilot">
+      <div><h3>Kahawa provides</h3>
+        <ul><li>Local install on the cooperative’s laptop</li><li>Officer dashboard</li><li>Onboarding</li><li>Help measuring pilot results</li></ul></div>
+      <div><h3>Partner provides</h3>
+        <ul><li>An extension officer</li><li>A group of consenting farmers</li><li>A Swahili and agronomy reviewer</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="team">
+  <div class="wrap">
+    <div class="prose">
+      <h2 id="team">Where it comes from</h2>
+      <p>Started by a team of four at Hack-Nation 2026 in Dresden, in the World Bank “Small AI for Development” track.</p>
+      <p class="small">Kahawa is an independent project. It is not affiliated with or endorsed by the World Bank.</p>
+    </div>
+    <p class="small prose">Nobody on our team speaks Swahili natively. A pilot needs native speakers on board.</p>
+  </div>
+</section>
+
+<section class="next" aria-labelledby="next">
+  <div class="wrap prose">
+    <h2 id="next">Looking for pilot partners</h2>
+    <p>We want to test Kahawa with a real coffee cooperative. Next steps:</p>
+    <ul>
+      <li>A pilot with real, consented calls and a real extension officer.</li>
+      <li>Home languages beyond Swahili, such as Kikuyu or Kimeru, which have much less speech data today.</li>
+      <li>More crops beyond coffee.</li>
+      <li>A language-ID model for Kenyan home languages, so the officer knows which language to call back in.</li>
+    </ul>
+    <div class="ctas">
+      <a class="btn btn-main" href="mailto:support@kahawa.site">Discuss a pilot</a>
+      <a class="btn btn-alt" href="https://app.kahawa.site/demo">See the live demo</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/3xpp/kahawa">Open-source core on GitHub</a>
+      <a href="mailto:support@kahawa.site">support@kahawa.site</a>
+      <a href="https://app.kahawa.site/demo">Live demo</a>
+    </div>
+    <p>All demo data, including farmers, reports and voices, is synthetic. Demo voices were made with Meta MMS-TTS (CC-BY-NC 4.0). The hero picture is an illustration.</p>
+    <p>Kahawa, powered by Field Voice. The core offline pipeline is MIT-licensed.</p>
+  </div>
+</footer>
+<script>
+(function(){var d=document;if(!('IntersectionObserver'in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.documentElement.classList.add('anim');
+var c=d.querySelector('#gap .count');if(c)c.textContent='0';
+var o=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;o.unobserve(t);t.classList.add('in');
+if(c&&t.classList.contains('units')){var t0=performance.now();(function f(n){var p=Math.min(1,(n-t0)/1200);c.textContent=Math.round(5000*(1-Math.pow(1-p,3))).toLocaleString('en');if(p<1)requestAnimationFrame(f)})(t0)}})},{threshold:.3});
+d.querySelectorAll('[data-anim]').forEach(function(x){o.observe(x)})})();
+</script>
+</body>
+</html>

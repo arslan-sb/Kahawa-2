@@ -1,0 +1,1854 @@
+{
+ "summary": {
+  "typed / rules": {
+   "n": 30,
+   "problem_acc": 0.667,
+   "crop_acc": 1.0,
+   "location_acc": 1.0,
+   "fuzzy_wrong": "0/2",
+   "problem_found_by_lexicon": "17/27",
+   "confident_wrong": "0/17",
+   "unknown_sent_to_officer": "3/3"
+  },
+  "typed / rules+llm": {
+   "n": 30,
+   "problem_acc": 0.667,
+   "crop_acc": 0.967,
+   "location_acc": 1.0,
+   "fuzzy_wrong": "0/2",
+   "problem_found_by_lexicon": "17/27",
+   "confident_wrong": "0/17",
+   "unknown_sent_to_officer": "3/3"
+  },
+  "tts_asr / rules": {
+   "n": 30,
+   "problem_acc": 0.567,
+   "crop_acc": 0.5,
+   "location_acc": 0.833,
+   "fuzzy_wrong": "0/10",
+   "problem_found_by_lexicon": "14/27",
+   "confident_wrong": "0/14",
+   "unknown_sent_to_officer": "3/3"
+  },
+  "tts_asr / rules+llm": {
+   "n": 30,
+   "problem_acc": 0.533,
+   "crop_acc": 0.7,
+   "location_acc": 0.833,
+   "fuzzy_wrong": "0/10",
+   "problem_found_by_lexicon": "14/27",
+   "confident_wrong": "0/14",
+   "unknown_sent_to_officer": "3/3"
+  }
+ },
+ "rows": {
+  "typed / rules": [
+   {
+    "id": "E01",
+    "text": "Habari afisa, mimi niko Ondera Juu. Majani ya kahawa yangu yana vumbi la rangi ya chungwa chini yake, na sasa yanaanguka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E02",
+    "text": "Kahawa yangu ina ugonjwa, majani yana madoa ya manjano upande wa chini, kama unga. Shamba langu liko Kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E03",
+    "text": "Miti yangu ya kahawa imebaki bila majani karibu yote. Kabla ya kuanguka, majani yalikuwa na madoa ya rangi ya machungwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E04",
+    "text": "Hapa Nyakio kuna kutu kwenye kahawa. Ukigusa jani, unga wa njano unabaki kwenye vidole.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E05",
+    "text": "Matunda mabichi ya kahawa yana madoa meusi yaliyozama, kisha yanaoza na kudondoka. Niko Ondera Chini.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E06",
+    "text": "Cherries za kahawa zinageuka nyeusi zikiwa bado kijani, na nyingi zimeanguka chini ya mti.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E07",
+    "text": "Shambani kwangu Mto Safi, buni changa zina vidonda vya rangi ya kahawia iliyokolea, zinakauka kwenye tawi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E08",
+    "text": "Tangu mvua ianze, matunda ya kahawa yanapata madoa meusi na kuoza kabla ya kuiva.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E09",
+    "text": "Nimeona matundu madogo kwenye buni za kahawa, na nikifungua kuna mdudu mdogo mweusi ndani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E10",
+    "text": "Hapa Ondera Juu, cherries nyingi zina tundu dogo upande wa chini, na ndani maharagwe ya kahawa yameliwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E11",
+    "text": "Kuna wadudu wanaotoboa matunda ya kahawa. Kila tunda lina shimo dogo kama la sindano.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E12",
+    "text": "Mimi ni mkulima wa Kilimani. Nikivuna kahawa naona unga mweupe kwenye vitundu vya matunda, na funza wadogo ndani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E13",
+    "text": "Kuna wadudu wenye umbo kama ngao, rangi ya kahawia na madoa meupe, wanakaa kwenye matunda ya kahawa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E14",
+    "text": "Ninaishi Nyakio. Wadudu wananyonya buni za kahawa, na nikimenya, maharagwe ndani yameharibika na yana rangi nyeusi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "coffee",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E15",
+    "text": "Matunda ya kahawa yamepinda na kuwa na umbo baya, na kuna wadudu wananuka vibaya ukiwagusa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E16",
+    "text": "Mto Safi, kahawa yangu ina wadudu wengi kwenye vishada vya matunda, maua yananyauka na matunda hayakui vizuri.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E17",
+    "text": "Mvua haijanyesha kwa wiki sita sasa. Majani ya kahawa yamelegea mchana na matunda yanakauka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E18",
+    "text": "Huku Ondera Chini kuna jua kali sana na hakuna maji. Mahindi yangu yamejikunja majani na yanakauka.",
+    "gold": {
+     "crop": "maize",
+     "problem": "drought_stress",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "maize",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E19",
+    "text": "Kiangazi kimekuwa kirefu, udongo umepasuka, na miti ya kahawa inaonekana imechoka, majani yanageuka kahawia pembeni.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E20",
+    "text": "Maharagwe yangu ya Kilimani yananyauka kwa sababu mvua imekataa kunyesha, maua yanadondoka kabla ya kuzaa.",
+    "gold": {
+     "crop": "beans",
+     "problem": "drought_stress",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "beans",
+     "location": "Kilimani"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E21",
+    "text": "Baada ya mvua kubwa, maji yamesimama shambani kwa siku nyingi, na mizizi ya kahawa imeanza kuoza.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": null
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E22",
+    "text": "Shamba langu Mto Safi limejaa maji kama bwawa. Mahindi yamegeuka manjano chini na mashina yanaoza.",
+    "gold": {
+     "crop": "maize",
+     "problem": "waterlogging",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E23",
+    "text": "Mafuriko yamekuja Ondera Juu, kahawa iko kwenye matope, majani yananyauka ingawa kuna maji mengi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E24",
+    "text": "Majani yote ya kahawa yamepauka, yana rangi ya kijani hafifu karibu nyeupe, na miti haikui. Sijaweka mbolea mwaka huu.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E25",
+    "text": "Mahindi yangu ni mafupi na majani ya chini yamegeuka manjano kuanzia ncha. Sina pesa ya kununua samadi wala mbolea. Niko Nyakio.",
+    "gold": {
+     "crop": "maize",
+     "problem": "nutrient_deficiency",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "maize",
+     "location": "Nyakio"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E26",
+    "text": "Kahawa yangu ya Ondera Chini inazaa kidogo sana, majani ni madogo na ya njano kote, udongo umechoka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E27",
+    "text": "Maharagwe yamedumaa, majani yamepauka, hayana nguvu. Jirani yangu aliweka mbolea na yake ni mazuri.",
+    "gold": {
+     "crop": "beans",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E28",
+    "text": "Habari, nina shida na shamba langu, kitu hakiko sawa lakini sijui ni nini. Naomba msaada.",
+    "gold": {
+     "crop": "unknown",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E29",
+    "text": "Nauliza bei ya kahawa msimu huu itakuwa kiasi gani kule Kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "unknown_other",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E30",
+    "text": "Ng'ombe wa jirani aliingia shambani akakanyaga mimea yangu ya maharagwe.",
+    "gold": {
+     "crop": "beans",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "none"
+   }
+  ],
+  "typed / rules+llm": [
+   {
+    "id": "E01",
+    "text": "Habari afisa, mimi niko Ondera Juu. Majani ya kahawa yangu yana vumbi la rangi ya chungwa chini yake, na sasa yanaanguka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E02",
+    "text": "Kahawa yangu ina ugonjwa, majani yana madoa ya manjano upande wa chini, kama unga. Shamba langu liko Kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E03",
+    "text": "Miti yangu ya kahawa imebaki bila majani karibu yote. Kabla ya kuanguka, majani yalikuwa na madoa ya rangi ya machungwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E04",
+    "text": "Hapa Nyakio kuna kutu kwenye kahawa. Ukigusa jani, unga wa njano unabaki kwenye vidole.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E05",
+    "text": "Matunda mabichi ya kahawa yana madoa meusi yaliyozama, kisha yanaoza na kudondoka. Niko Ondera Chini.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E06",
+    "text": "Cherries za kahawa zinageuka nyeusi zikiwa bado kijani, na nyingi zimeanguka chini ya mti.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E07",
+    "text": "Shambani kwangu Mto Safi, buni changa zina vidonda vya rangi ya kahawia iliyokolea, zinakauka kwenye tawi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E08",
+    "text": "Tangu mvua ianze, matunda ya kahawa yanapata madoa meusi na kuoza kabla ya kuiva.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E09",
+    "text": "Nimeona matundu madogo kwenye buni za kahawa, na nikifungua kuna mdudu mdogo mweusi ndani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E10",
+    "text": "Hapa Ondera Juu, cherries nyingi zina tundu dogo upande wa chini, na ndani maharagwe ya kahawa yameliwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E11",
+    "text": "Kuna wadudu wanaotoboa matunda ya kahawa. Kila tunda lina shimo dogo kama la sindano.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E12",
+    "text": "Mimi ni mkulima wa Kilimani. Nikivuna kahawa naona unga mweupe kwenye vitundu vya matunda, na funza wadogo ndani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E13",
+    "text": "Kuna wadudu wenye umbo kama ngao, rangi ya kahawia na madoa meupe, wanakaa kwenye matunda ya kahawa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E14",
+    "text": "Ninaishi Nyakio. Wadudu wananyonya buni za kahawa, na nikimenya, maharagwe ndani yameharibika na yana rangi nyeusi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "coffee",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E15",
+    "text": "Matunda ya kahawa yamepinda na kuwa na umbo baya, na kuna wadudu wananuka vibaya ukiwagusa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E16",
+    "text": "Mto Safi, kahawa yangu ina wadudu wengi kwenye vishada vya matunda, maua yananyauka na matunda hayakui vizuri.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E17",
+    "text": "Mvua haijanyesha kwa wiki sita sasa. Majani ya kahawa yamelegea mchana na matunda yanakauka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E18",
+    "text": "Huku Ondera Chini kuna jua kali sana na hakuna maji. Mahindi yangu yamejikunja majani na yanakauka.",
+    "gold": {
+     "crop": "maize",
+     "problem": "drought_stress",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "maize",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E19",
+    "text": "Kiangazi kimekuwa kirefu, udongo umepasuka, na miti ya kahawa inaonekana imechoka, majani yanageuka kahawia pembeni.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E20",
+    "text": "Maharagwe yangu ya Kilimani yananyauka kwa sababu mvua imekataa kunyesha, maua yanadondoka kabla ya kuzaa.",
+    "gold": {
+     "crop": "beans",
+     "problem": "drought_stress",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "beans",
+     "location": "Kilimani"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E21",
+    "text": "Baada ya mvua kubwa, maji yamesimama shambani kwa siku nyingi, na mizizi ya kahawa imeanza kuoza.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": null
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E22",
+    "text": "Shamba langu Mto Safi limejaa maji kama bwawa. Mahindi yamegeuka manjano chini na mashina yanaoza.",
+    "gold": {
+     "crop": "maize",
+     "problem": "waterlogging",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E23",
+    "text": "Mafuriko yamekuja Ondera Juu, kahawa iko kwenye matope, majani yananyauka ingawa kuna maji mengi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E24",
+    "text": "Majani yote ya kahawa yamepauka, yana rangi ya kijani hafifu karibu nyeupe, na miti haikui. Sijaweka mbolea mwaka huu.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E25",
+    "text": "Mahindi yangu ni mafupi na majani ya chini yamegeuka manjano kuanzia ncha. Sina pesa ya kununua samadi wala mbolea. Niko Nyakio.",
+    "gold": {
+     "crop": "maize",
+     "problem": "nutrient_deficiency",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "maize",
+     "location": "Nyakio"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E26",
+    "text": "Kahawa yangu ya Ondera Chini inazaa kidogo sana, majani ni madogo na ya njano kote, udongo umechoka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E27",
+    "text": "Maharagwe yamedumaa, majani yamepauka, hayana nguvu. Jirani yangu aliweka mbolea na yake ni mazuri.",
+    "gold": {
+     "crop": "beans",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E28",
+    "text": "Habari, nina shida na shamba langu, kitu hakiko sawa lakini sijui ni nini. Naomba msaada.",
+    "gold": {
+     "crop": "unknown",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E29",
+    "text": "Nauliza bei ya kahawa msimu huu itakuwa kiasi gani kule Kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "unknown_other",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E30",
+    "text": "Ng'ombe wa jirani aliingia shambani akakanyaga mimea yangu ya maharagwe.",
+    "gold": {
+     "crop": "beans",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "none"
+   }
+  ],
+  "tts_asr / rules": [
+   {
+    "id": "E01",
+    "text": "Khabali Afisa, mimminiko onlelaju majanya kahawayangu yana. Vumbi larangi ya chungo chinia ke nasasa yana anguka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E02",
+    "text": "Hawa yaungu ina ubonchu wa majani ya na ma duwa ya manjano upanile wa chini kama unga shama nangu liku kiliman.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": "Kilimani"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E03",
+    "text": "Miti yungu yakahawa imibaki, bila majani kalibu yote kabla yaku amguka majani elikuwa namadoa yerangi yemachungwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E04",
+    "text": "Hapa niya kiwakuna kutu kunye kahawa uki gusa gyanni unga wanjamo una baki kunye viduli.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E05",
+    "text": "Matundama bichi ya kahawa ya namadua mehusi ya liuza ma kisha ya nauza na kudundoka niko, ondera chini.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E06",
+    "text": "Seoli eszaka hawa zina diuka, niyagusi zikiwa bado kiyani, eningizi mianguka chiniamti.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E07",
+    "text": "Shambani kwangu. Mtu safibuni chianga zina vidonda via rangi ya kahawea ili okulea zina kaoka kwenye tawi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E08",
+    "text": "Tango, mwa yanzi matunda ya kahawa ya na pata madoa meusi na kuoza kabla ya kuiva.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E09",
+    "text": "Nimeo na matundu ma dogo, kwenye buu niza kahawa na niki fungo wa kuna mdudu mu dogo, moyusinda ani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E10",
+    "text": "Hapa ponde adyuchi rei siningi zina tundo dogo upande wachini nandani. Maharagul ya kahawaya meliwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E11",
+    "text": "Unawadudu wana otuboa matunde ekahawa kila tumda lina shimo dogu, kamalasindano.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E12",
+    "text": "Mimi nimkulima wakilimani nikiwuna kahawa naona unga maipe. Kwenyevi tundu via matunda nafumza wadogo nani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E13",
+    "text": "Unawaludu niya kumbu kamankaw rangia kahawea na ma doa me upe wa nakakuni matunda ya kahawa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E14",
+    "text": "Ni naishin ya kiyo wadudu wana nyonya bunizakahawa nani kimenye maharagwet na niye meharibika na yana rendini usi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "beans",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E15",
+    "text": "matumbaya kahawaya mepinda na kua na umbo baia na kuna wadubu wa nanuka vibaya ukiwagusa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E16",
+    "text": "Muto safika hawayango. Inawa dudu wengi kunyevi siyada via matunda mawua yananyauka na matunda haia kui visuli.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E17",
+    "text": "Mfuwa hai janyesha kawiki sitya sasa majanya kahawa ya melidia mchana na matunda ya na kawuka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E18",
+    "text": "Huku underachini kuna jua kalesana na hakuna maji mahindi yangu iyamedi kunza majani nenakauka.",
+    "gold": {
+     "crop": "maize",
+     "problem": "drought_stress",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "maize",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E19",
+    "text": "Kiyanga ziki mekua kerefu, udongo, umepasuka, na milia kahawa inaonekana ime choka majani nageuka kahawea tembeni.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E20",
+    "text": "Maharabu yangu, yakilimani yananyauka kwa sababu mvua imekata kunyesha mawuwa yana dondoka kabla ya kusa.",
+    "gold": {
+     "crop": "beans",
+     "problem": "drought_stress",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "unknown",
+     "location": "Kilimani"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E21",
+    "text": "Bana amfu wa kubu maji, emesimama shambani kwa siku nyingi na mizizi ya kahawa imeanza kosa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": null
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E22",
+    "text": "Shambalangu, Mtu-Safi, imidia magika mabawa mahindi yamedi yoka, manjano chinina masina yana oza.",
+    "gold": {
+     "crop": "maize",
+     "problem": "waterlogging",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E23",
+    "text": "Mafuliko yamekuya onrera juu kahawa ikokunye matope majiani ananyahuka, inkawa kuna majimengi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E24",
+    "text": "Majani otia kahawaya me paoka, yana rangia ki jani hafifu karibunye upenamiti haiku isigawe kambulea makahu.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E25",
+    "text": "Mahindi yanguni mafupi namajani yachini yeme deuka, manjiamo ku anziya incha sinapesa yakununuwa samadi, walambu leya nikunyakiyo.",
+    "gold": {
+     "crop": "maize",
+     "problem": "nutrient_deficiency",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": "Nyakio"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E26",
+    "text": "khawayangu iaundera chini inazaki dogu sana majani nima dogu nayanjano kote udongo umechoka",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "unknown",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E27",
+    "text": "maharabe me duma majanya me paoka haianangu wuji lani ango aliwe kambole anayake ni mazuri.",
+    "gold": {
+     "crop": "beans",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E28",
+    "text": "Habali ni nashida nashamba lonango kitu haki kusawa, lakini si yuini ni ninaumba msaad.",
+    "gold": {
+     "crop": "unknown",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E29",
+    "text": "Naulizabia kahawam simuhu ita kua kiasidani kuli kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "unknown_other",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "unknown",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E30",
+    "text": "Mkombi wajirani alingia Shambani aka Kanada mimea ya mguya maharagwe.",
+    "gold": {
+     "crop": "beans",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "none"
+   }
+  ],
+  "tts_asr / rules+llm": [
+   {
+    "id": "E01",
+    "text": "Khabali Afisa, mimminiko onlelaju majanya kahawayangu yana. Vumbi larangi ya chungo chinia ke nasasa yana anguka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E02",
+    "text": "Hawa yaungu ina ubonchu wa majani ya na ma duwa ya manjano upanile wa chini kama unga shama nangu liku kiliman.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": "Kilimani"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E03",
+    "text": "Miti yungu yakahawa imibaki, bila majani kalibu yote kabla yaku amguka majani elikuwa namadoa yerangi yemachungwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E04",
+    "text": "Hapa niya kiwakuna kutu kunye kahawa uki gusa gyanni unga wanjamo una baki kunye viduli.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_leaf_rust",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "coffee_leaf_rust",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E05",
+    "text": "Matundama bichi ya kahawa ya namadua mehusi ya liuza ma kisha ya nauza na kudundoka niko, ondera chini.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Chini"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E06",
+    "text": "Seoli eszaka hawa zina diuka, niyagusi zikiwa bado kiyani, eningizi mianguka chiniamti.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E07",
+    "text": "Shambani kwangu. Mtu safibuni chianga zina vidonda via rangi ya kahawea ili okulea zina kaoka kwenye tawi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E08",
+    "text": "Tango, mwa yanzi matunda ya kahawa ya na pata madoa meusi na kuoza kabla ya kuiva.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_disease",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E09",
+    "text": "Nimeo na matundu ma dogo, kwenye buu niza kahawa na niki fungo wa kuna mdudu mu dogo, moyusinda ani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E10",
+    "text": "Hapa ponde adyuchi rei siningi zina tundo dogo upande wachini nandani. Maharagul ya kahawaya meliwa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E11",
+    "text": "Unawadudu wana otuboa matunde ekahawa kila tumda lina shimo dogu, kamalasindano.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E12",
+    "text": "Mimi nimkulima wakilimani nikiwuna kahawa naona unga maipe. Kwenyevi tundu via matunda nafumza wadogo nani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "coffee_berry_borer",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E13",
+    "text": "Unawaludu niya kumbu kamankaw rangia kahawea na ma doa me upe wa nakakuni matunda ya kahawa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E14",
+    "text": "Ni naishin ya kiyo wadudu wana nyonya bunizakahawa nani kimenye maharagwet na niye meharibika na yana rendini usi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "beans",
+     "location": "Nyakio"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E15",
+    "text": "matumbaya kahawaya mepinda na kua na umbo baia na kuna wadubu wa nanuka vibaya ukiwagusa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": null
+    },
+    "pred": {
+     "problem": "antestia_bug",
+     "crop": "unknown",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E16",
+    "text": "Muto safika hawayango. Inawa dudu wengi kunyevi siyada via matunda mawua yananyauka na matunda haia kui visuli.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "antestia_bug",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Mto Safi"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E17",
+    "text": "Mfuwa hai janyesha kawiki sitya sasa majanya kahawa ya melidia mchana na matunda ya na kawuka.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E18",
+    "text": "Huku underachini kuna jua kalesana na hakuna maji mahindi yangu iyamedi kunza majani nenakauka.",
+    "gold": {
+     "crop": "maize",
+     "problem": "drought_stress",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "maize",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E19",
+    "text": "Kiyanga ziki mekua kerefu, udongo, umepasuka, na milia kahawa inaonekana ime choka majani nageuka kahawea tembeni.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "drought_stress",
+     "location": null
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E20",
+    "text": "Maharabu yangu, yakilimani yananyauka kwa sababu mvua imekata kunyesha mawuwa yana dondoka kabla ya kusa.",
+    "gold": {
+     "crop": "beans",
+     "problem": "drought_stress",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "drought_stress",
+     "crop": "unknown",
+     "location": "Kilimani"
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E21",
+    "text": "Bana amfu wa kubu maji, emesimama shambani kwa siku nyingi na mizizi ya kahawa imeanza kosa.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": null
+    },
+    "pred": {
+     "problem": "waterlogging",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E22",
+    "text": "Shambalangu, Mtu-Safi, imidia magika mabawa mahindi yamedi yoka, manjano chinina masina yana oza.",
+    "gold": {
+     "crop": "maize",
+     "problem": "waterlogging",
+     "location": "Mto Safi"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E23",
+    "text": "Mafuliko yamekuya onrera juu kahawa ikokunye matope majiani ananyahuka, inkawa kuna majimengi.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "waterlogging",
+     "location": "Ondera Juu"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Ondera Juu"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E24",
+    "text": "Majani otia kahawaya me paoka, yana rangia ki jani hafifu karibunye upenamiti haiku isigawe kambulea makahu.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E25",
+    "text": "Mahindi yanguni mafupi namajani yachini yeme deuka, manjiamo ku anziya incha sinapesa yakununuwa samadi, walambu leya nikunyakiyo.",
+    "gold": {
+     "crop": "maize",
+     "problem": "nutrient_deficiency",
+     "location": "Nyakio"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "maize",
+     "location": "Nyakio"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E26",
+    "text": "khawayangu iaundera chini inazaki dogu sana majani nima dogu nayanjano kote udongo umechoka",
+    "gold": {
+     "crop": "coffee",
+     "problem": "nutrient_deficiency",
+     "location": "Ondera Chini"
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "unknown",
+     "location": "Ondera Chini"
+    },
+    "src": "lexicon"
+   },
+   {
+    "id": "E27",
+    "text": "maharabe me duma majanya me paoka haianangu wuji lani ango aliwe kambole anayake ni mazuri.",
+    "gold": {
+     "crop": "beans",
+     "problem": "nutrient_deficiency",
+     "location": null
+    },
+    "pred": {
+     "problem": "nutrient_deficiency",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "lexicon_fuzzy"
+   },
+   {
+    "id": "E28",
+    "text": "Habali ni nashida nashamba lonango kitu haki kusawa, lakini si yuini ni ninaumba msaad.",
+    "gold": {
+     "crop": "unknown",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": null
+    },
+    "src": "none"
+   },
+   {
+    "id": "E29",
+    "text": "Naulizabia kahawam simuhu ita kua kiasidani kuli kilimani.",
+    "gold": {
+     "crop": "coffee",
+     "problem": "unknown_other",
+     "location": "Kilimani"
+    },
+    "pred": {
+     "problem": "unknown_other",
+     "crop": "coffee",
+     "location": "Kilimani"
+    },
+    "src": "none"
+   },
+   {
+    "id": "E30",
+    "text": "Mkombi wajirani alingia Shambani aka Kanada mimea ya mguya maharagwe.",
+    "gold": {
+     "crop": "beans",
+     "problem": "unknown_other",
+     "location": null
+    },
+    "pred": {
+     "problem": "coffee_berry_borer",
+     "crop": "beans",
+     "location": null
+    },
+    "src": "llm"
+   }
+  ]
+ }
+}

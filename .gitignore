@@ -1,0 +1,9 @@
+# image sources (only the .webp exports are committed)
+landing/img/*.png
+fotos/
+.DS_Store
+node_modules/
+.venv/
+*.log
+.env*
+!.env.example

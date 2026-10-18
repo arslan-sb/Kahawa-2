@@ -1,0 +1,815 @@
+{
+ "rows": [
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "5952193592402663472.wav",
+   "language": "sw",
+   "language_prob": 0.966,
+   "sw_prob": 0.966
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "5244925374841357030.wav",
+   "language": "sw",
+   "language_prob": 0.871,
+   "sw_prob": 0.871
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "12530876620590353761.wav",
+   "language": "sw",
+   "language_prob": 0.673,
+   "sw_prob": 0.673
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "3404885957049972978.wav",
+   "language": "sw",
+   "language_prob": 0.867,
+   "sw_prob": 0.867
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "2128471129536729579.wav",
+   "language": "sw",
+   "language_prob": 0.937,
+   "sw_prob": 0.937
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "3529557967308706850.wav",
+   "language": "sw",
+   "language_prob": 0.964,
+   "sw_prob": 0.964
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "7233290098274301409.wav",
+   "language": "sw",
+   "language_prob": 0.961,
+   "sw_prob": 0.961
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "10861663501060449730.wav",
+   "language": "sw",
+   "language_prob": 0.976,
+   "sw_prob": 0.976
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "8474445060031648375.wav",
+   "language": "sw",
+   "language_prob": 0.931,
+   "sw_prob": 0.931
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "9731597919809055592.wav",
+   "language": "sw",
+   "language_prob": 0.864,
+   "sw_prob": 0.864
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "1305783249989953994.wav",
+   "language": "sw",
+   "language_prob": 0.946,
+   "sw_prob": 0.946
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "16321567358955430000.wav",
+   "language": "sw",
+   "language_prob": 0.87,
+   "sw_prob": 0.87
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "7026642609781843648.wav",
+   "language": "sw",
+   "language_prob": 0.675,
+   "sw_prob": 0.675
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "11870623500811894059.wav",
+   "language": "sw",
+   "language_prob": 0.981,
+   "sw_prob": 0.981
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "12712499437256350020.wav",
+   "language": "sw",
+   "language_prob": 0.989,
+   "sw_prob": 0.989
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "442121292481481285.wav",
+   "language": "sw",
+   "language_prob": 0.967,
+   "sw_prob": 0.967
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "14083462876020437788.wav",
+   "language": "sw",
+   "language_prob": 0.73,
+   "sw_prob": 0.73
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "9692868012931955898.wav",
+   "language": "sw",
+   "language_prob": 0.446,
+   "sw_prob": 0.446
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "8400164703204964924.wav",
+   "language": "sw",
+   "language_prob": 0.912,
+   "sw_prob": 0.912
+  },
+  {
+   "set": "Swahili – FLEURS sw_ke (real speakers)",
+   "truth": "sw",
+   "file": "16466308034633246650.wav",
+   "language": "sw",
+   "language_prob": 0.72,
+   "sw_prob": 0.72
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_D1.wav",
+   "language": "sw",
+   "language_prob": 0.895,
+   "sw_prob": 0.895
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_D2.wav",
+   "language": "sw",
+   "language_prob": 0.9,
+   "sw_prob": 0.9
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_D3.wav",
+   "language": "sw",
+   "language_prob": 0.859,
+   "sw_prob": 0.859
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_D4.wav",
+   "language": "sw",
+   "language_prob": 0.503,
+   "sw_prob": 0.503
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_D5.wav",
+   "language": "sw",
+   "language_prob": 0.82,
+   "sw_prob": 0.82
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E01.wav",
+   "language": "sw",
+   "language_prob": 0.589,
+   "sw_prob": 0.589
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E02.wav",
+   "language": "sw",
+   "language_prob": 0.634,
+   "sw_prob": 0.634
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E03.wav",
+   "language": "sw",
+   "language_prob": 0.856,
+   "sw_prob": 0.856
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E04.wav",
+   "language": "sw",
+   "language_prob": 0.971,
+   "sw_prob": 0.971
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E05.wav",
+   "language": "sw",
+   "language_prob": 0.94,
+   "sw_prob": 0.94
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E06.wav",
+   "language": "sw",
+   "language_prob": 0.645,
+   "sw_prob": 0.645
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E07.wav",
+   "language": "sw",
+   "language_prob": 0.907,
+   "sw_prob": 0.907
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E08.wav",
+   "language": "sw",
+   "language_prob": 0.939,
+   "sw_prob": 0.939
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E09.wav",
+   "language": "sw",
+   "language_prob": 0.957,
+   "sw_prob": 0.957
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E10.wav",
+   "language": "sw",
+   "language_prob": 0.602,
+   "sw_prob": 0.602
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E11.wav",
+   "language": "sw",
+   "language_prob": 0.898,
+   "sw_prob": 0.898
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E12.wav",
+   "language": "sw",
+   "language_prob": 0.941,
+   "sw_prob": 0.941
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E13.wav",
+   "language": "sw",
+   "language_prob": 0.719,
+   "sw_prob": 0.719
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E14.wav",
+   "language": "sw",
+   "language_prob": 0.907,
+   "sw_prob": 0.907
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E15.wav",
+   "language": "sw",
+   "language_prob": 0.847,
+   "sw_prob": 0.847
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E16.wav",
+   "language": "sw",
+   "language_prob": 0.945,
+   "sw_prob": 0.945
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E17.wav",
+   "language": "sw",
+   "language_prob": 0.943,
+   "sw_prob": 0.943
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E18.wav",
+   "language": "sw",
+   "language_prob": 0.929,
+   "sw_prob": 0.929
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E19.wav",
+   "language": "sw",
+   "language_prob": 0.935,
+   "sw_prob": 0.935
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E20.wav",
+   "language": "sw",
+   "language_prob": 0.941,
+   "sw_prob": 0.941
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E21.wav",
+   "language": "sw",
+   "language_prob": 0.883,
+   "sw_prob": 0.883
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E22.wav",
+   "language": "sw",
+   "language_prob": 0.836,
+   "sw_prob": 0.836
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E23.wav",
+   "language": "sw",
+   "language_prob": 0.824,
+   "sw_prob": 0.824
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E24.wav",
+   "language": "sw",
+   "language_prob": 0.889,
+   "sw_prob": 0.889
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E25.wav",
+   "language": "sw",
+   "language_prob": 0.979,
+   "sw_prob": 0.979
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E26.wav",
+   "language": "sw",
+   "language_prob": 0.91,
+   "sw_prob": 0.91
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E27.wav",
+   "language": "sw",
+   "language_prob": 0.729,
+   "sw_prob": 0.729
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E28.wav",
+   "language": "sw",
+   "language_prob": 0.926,
+   "sw_prob": 0.926
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E29.wav",
+   "language": "sw",
+   "language_prob": 0.846,
+   "sw_prob": 0.846
+  },
+  {
+   "set": "Swahili – SYNTHETIC MMS-TTS (D1-D5, E01-E30)",
+   "truth": "sw",
+   "file": "SYNTHETIC_E30.wav",
+   "language": "sw",
+   "language_prob": 0.431,
+   "sw_prob": 0.431
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10109213411423846547.wav",
+   "language": "sn",
+   "language_prob": 0.379,
+   "sw_prob": 0.338
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10932208039306345933.wav",
+   "language": "sw",
+   "language_prob": 0.711,
+   "sw_prob": 0.711
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10240790760128773575.wav",
+   "language": "sw",
+   "language_prob": 0.697,
+   "sw_prob": 0.697
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10967229932267680246.wav",
+   "language": "sw",
+   "language_prob": 0.832,
+   "sw_prob": 0.832
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10023062961427692621.wav",
+   "language": "sw",
+   "language_prob": 0.646,
+   "sw_prob": 0.646
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10456394718969734527.wav",
+   "language": "sn",
+   "language_prob": 0.407,
+   "sw_prob": 0.323
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10104270217476537864.wav",
+   "language": "sw",
+   "language_prob": 0.704,
+   "sw_prob": 0.704
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10632649120509486879.wav",
+   "language": "sw",
+   "language_prob": 0.606,
+   "sw_prob": 0.606
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10271530503844164339.wav",
+   "language": "sn",
+   "language_prob": 0.616,
+   "sw_prob": 0.168
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10573482883873560173.wav",
+   "language": "sw",
+   "language_prob": 0.347,
+   "sw_prob": 0.347
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10842080007009666699.wav",
+   "language": "sw",
+   "language_prob": 0.811,
+   "sw_prob": 0.811
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10708772581432407568.wav",
+   "language": "sw",
+   "language_prob": 0.363,
+   "sw_prob": 0.363
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "11038737317789887632.wav",
+   "language": "sn",
+   "language_prob": 0.446,
+   "sw_prob": 0.347
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10759107662614949744.wav",
+   "language": "sn",
+   "language_prob": 0.618,
+   "sw_prob": 0.293
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10788408006938272760.wav",
+   "language": "sw",
+   "language_prob": 0.852,
+   "sw_prob": 0.852
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10213191587560844797.wav",
+   "language": "sw",
+   "language_prob": 0.633,
+   "sw_prob": 0.633
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10268576842250439934.wav",
+   "language": "sw",
+   "language_prob": 0.415,
+   "sw_prob": 0.415
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10557452248730702392.wav",
+   "language": "sw",
+   "language_prob": 0.601,
+   "sw_prob": 0.601
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "10663462690655702554.wav",
+   "language": "sn",
+   "language_prob": 0.636,
+   "sw_prob": 0.318
+  },
+  {
+   "set": "Dholuo – FLEURS luo_ke (real speakers)",
+   "truth": "other",
+   "file": "1067040323834988456.wav",
+   "language": "sw",
+   "language_prob": 0.748,
+   "sw_prob": 0.748
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10335587906469246566.wav",
+   "language": "en",
+   "language_prob": 0.986,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10052240106321793346.wav",
+   "language": "en",
+   "language_prob": 0.992,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10197164397713068203.wav",
+   "language": "en",
+   "language_prob": 0.984,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10323357556845456822.wav",
+   "language": "en",
+   "language_prob": 0.973,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1042003289011443756.wav",
+   "language": "en",
+   "language_prob": 0.995,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1043394666292127188.wav",
+   "language": "en",
+   "language_prob": 0.987,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10167324587744183095.wav",
+   "language": "en",
+   "language_prob": 0.963,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1003119935936341070.wav",
+   "language": "en",
+   "language_prob": 0.972,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1038214857203833067.wav",
+   "language": "en",
+   "language_prob": 0.963,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1046653381869710616.wav",
+   "language": "en",
+   "language_prob": 0.946,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10235738076911595987.wav",
+   "language": "en",
+   "language_prob": 0.998,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10411016628242228511.wav",
+   "language": "en",
+   "language_prob": 0.977,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1045619486290403122.wav",
+   "language": "en",
+   "language_prob": 0.952,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "1036771894648013441.wav",
+   "language": "en",
+   "language_prob": 0.981,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10383288285905292158.wav",
+   "language": "en",
+   "language_prob": 0.976,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10233995782544396174.wav",
+   "language": "en",
+   "language_prob": 0.964,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10344335557154974057.wav",
+   "language": "en",
+   "language_prob": 0.999,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10405958125670257178.wav",
+   "language": "en",
+   "language_prob": 0.971,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10471564175308895403.wav",
+   "language": "en",
+   "language_prob": 0.921,
+   "sw_prob": 0.0
+  },
+  {
+   "set": "English – FLEURS en_us (real speakers)",
+   "truth": "other",
+   "file": "10481451226514948764.wav",
+   "language": "en",
+   "language_prob": 0.977,
+   "sw_prob": 0.0
+  }
+ ],
+ "table": [
+  [
+   0.3,
+   "0/20",
+   "0/35",
+   "14/20",
+   "0/20"
+  ],
+  [
+   0.4,
+   "0/20",
+   "0/35",
+   "12/20",
+   "0/20"
+  ],
+  [
+   0.5,
+   "1/20",
+   "1/35",
+   "11/20",
+   "0/20"
+  ],
+  [
+   0.6,
+   "1/20",
+   "3/35",
+   "11/20",
+   "0/20"
+  ],
+  [
+   0.7,
+   "3/20",
+   "6/35",
+   "6/20",
+   "0/20"
+  ],
+  [
+   0.8,
+   "5/20",
+   "8/35",
+   "3/20",
+   "0/20"
+  ],
+  [
+   0.9,
+   "9/20",
+   "19/35",
+   "0/20",
+   "0/20"
+  ]
+ ]
+}

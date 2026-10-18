@@ -1,0 +1,11 @@
+.git/
+.venv/
+.venv-tts/
+.env
+.claude/
+__pycache__/
+*.db
+data/fleurs/
+data/uploads/
+web/
+docs/

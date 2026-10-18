@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Officer Dashboard · Kahawa</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body{min-height:100vh}
+header.top{background:var(--brand);color:#fff}
+.bar{max-width:1440px;margin:0 auto;padding:14px 24px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.brand .mark svg{width:20px;height:20px}
+.brand h1{font-size:17px;font-weight:700}
+.brand .co{font-size:12.5px;opacity:.8}
+.hitl{font-size:13px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.spacer{flex:1}
+.live{font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:6px}
+.live .dot{background:#7ee2a2;box-shadow:0 0 0 3px rgba(126,226,162,.25)}
+.live.bad .dot{background:#ff9b8f;box-shadow:0 0 0 3px rgba(255,155,143,.25)}
+nav.tabs{max-width:1440px;margin:0 auto;padding:10px 24px 0;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{font:600 14.5px/1 var(--font);color:rgba(255,255,255,.8);background:transparent;border:0;padding:12px 16px 14px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+nav.tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav.tabs button.on{background:var(--bg);color:var(--ink)}
+nav.tabs .n{font-size:12px;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:3px 8px;min-width:22px;text-align:center}
+nav.tabs button.on .n{background:var(--brand);color:#fff}
+nav.tabs .n.alert{background:#e8590c;color:#fff}
+
+main{max-width:1440px;margin:0 auto;padding:20px 24px 40px}
+.view[hidden]{display:none}
+.vhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h2{font-size:20px}
+.vhead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:600 13px/1 var(--font);padding:8px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips button .c{opacity:.65;margin-left:4px}
+
+.sigbanner{display:flex;align-items:center;gap:12px;background:var(--amber-bg);border:1px solid var(--amber-line);color:#5c3a00;border-radius:12px;padding:10px 14px;margin-bottom:14px;cursor:pointer}
+.sigbanner:hover{border-color:var(--amber)}
+.sigbanner svg{color:var(--amber);width:20px;height:20px}
+.sigbanner b{color:#3d2700}
+
+/* inbox */
+.split{display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px;align-items:start}
+.list{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 230px);overflow:auto;padding:2px 4px 2px 2px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit;width:100%}
+.rcard:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+.rcard.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft),var(--shadow)}
+.rcard .l1{display:flex;align-items:center;gap:8px}
+.rcard .l1 .pchip{font-size:15px}
+.rcard .when{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.rcard .l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.rcard .snip{font-size:13px;color:#4b544f;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+.detail{padding:0;overflow:hidden}
+.dtop{padding:18px 22px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.dtop h3{font-size:21px;display:flex;align-items:center;gap:10px}
+.dtop .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.dbody{padding:4px 22px 22px}
+.blk{padding:16px 0;border-bottom:1px dashed var(--line)}
+.blk:last-child{border-bottom:0}
+.blk h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.why{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;border:1px solid}
+.why svg{width:20px;height:20px;flex:none;margin-top:1px}
+.why.amber{background:var(--amber-bg);border-color:var(--amber-line);color:#4d3000}.why.amber svg{color:var(--amber)}
+.why.red{background:var(--red-bg);border-color:var(--red-line);color:#5c140e}.why.red svg{color:var(--red)}
+.why.green{background:#e9f5ec;border-color:#b6dbc1;color:#123d28}.why.green svg{color:var(--brand)}
+.why.blue{background:var(--blue-bg);border-color:var(--blue-line);color:#0f3260}.why.blue svg{color:var(--blue)}
+.why.violet{background:var(--violet-bg);border-color:var(--violet-line);color:#36206e}.why.violet svg{color:var(--violet)}
+.why b{display:block;margin-bottom:2px}
+.why .tech{font-size:12px;opacity:.75;margin-top:4px;font-family:ui-monospace,monospace;word-break:break-word}
+.transcript{font-size:16.5px;line-height:1.85;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+mark{border-radius:4px;padding:1px 3px;color:inherit}
+mark.f-problem{background:var(--hl-problem)}mark.f-symptom{background:var(--hl-symptom)}mark.f-crop{background:var(--hl-crop)}
+mark.f-location{background:var(--hl-location)}mark.f-date{background:var(--hl-date)}mark.f-other{background:#e5e5e5}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.fld{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.fld .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fld .v{font-weight:700;margin:3px 0 6px;font-size:15px;word-break:break-word}
+.fld .ev{font-size:12px;color:var(--muted);margin-top:5px}
+.told{display:flex;gap:10px;align-items:flex-start}
+.told .quote{flex:1;margin:0}
+
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--surface)}
+.opt:hover{border-color:var(--line-2)}
+.opt.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft);background:#fbfefc}
+.opt.off{cursor:not-allowed;opacity:.7;background:var(--surface-2)}
+.opt input{margin-top:4px;accent-color:var(--brand);width:17px;height:17px;flex:none}
+.opt .t{flex:1;min-width:0}
+.opt .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+.opt .sw{font-weight:600}
+.opt .en{color:var(--muted);font-size:13.5px;margin-top:3px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--brand);padding:6px 0}
+.backbtn{display:none}
+
+/* signals */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+.sig{padding:18px;display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--amber)}
+.sig .top{display:flex;gap:14px;align-items:flex-start}
+.sig .num{font:800 34px/1 var(--font);color:var(--amber);min-width:48px}
+.sig .num small{display:block;font:600 11px/1.2 var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.sig h3{font-size:18px}
+.sig .where{color:var(--muted);font-size:13.5px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sig .reps{display:flex;flex-wrap:wrap;gap:6px}
+.sig .reps button{font:600 12.5px/1 var(--font);border:1px solid var(--line-2);background:var(--surface-2);border-radius:999px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.sig .reps button:hover{border-color:var(--brand);color:var(--brand)}
+.sig .sent{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:600;font-size:13.5px}
+.explain{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted);margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+.explain svg{color:var(--amber);width:18px;height:18px;margin-top:1px}
+
+/* library */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.ans{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ans.draft{border-style:dashed;border-color:var(--line-2);background:#fdfcf9}
+.ans .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ans .h .pchip{font-size:15px}
+.ans .sw{font-weight:600;line-height:1.45}
+.ans .en{color:var(--muted);font-size:13.5px;line-height:1.45}
+.ans .src{font-size:12px;color:var(--faint)}
+.ans textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:10px;padding:9px 10px;min-height:84px;resize:vertical}
+.ans label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em}
+.ans .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+
+footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);font-size:12.5px}
+
+@media (max-width:980px){
+  .split{grid-template-columns:1fr}
+  .list{max-height:none}
+  .split.has-sel .list{display:none}
+  .split:not(.has-sel) .detail{display:none}
+  .backbtn{display:inline-flex}
+  .bar,nav.tabs,main,footer{padding-left:16px;padding-right:16px}
+  .hitl{display:none}
+  .sgrid,.lgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><div class="mark" id="mark"></div><div><h1>Kahawa · Officer</h1><div class="co">Ondera Coffee Cooperative · extension desk</div></div></div>
+    <span class="hitl" id="hitl"></span>
+    <span class="spacer"></span>
+    <span class="live" id="live"><span class="dot"></span><span id="liveTxt">Connecting…</span></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="inbox" class="on"><span id="tiInbox"></span>Inbox <span class="n" id="nInbox">0</span></button>
+    <button role="tab" data-tab="signals"><span id="tiSig"></span>Triage signals <span class="n" id="nSig">0</span></button>
+    <button role="tab" data-tab="library"><span id="tiLib"></span>Answer library <span class="n" id="nLib">0</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- INBOX -->
+  <section class="view" id="v-inbox">
+    <div id="sigBanner"></div>
+    <div class="vhead">
+      <div><h2>Farmer reports</h2><p>Village only, never names. Reports in “Needs you” got the fail-safe or are waiting for a decision.</p></div>
+      <span class="spacer"></span>
+      <div class="chips" id="filters">
+        <button data-f="needs" class="on">Needs you <span class="c" id="cNeeds"></span></button>
+        <button data-f="done">Answered <span class="c" id="cDone"></span></button>
+        <button data-f="all">All <span class="c" id="cAll"></span></button>
+      </div>
+    </div>
+    <div class="split" id="split">
+      <div class="list" id="list"></div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </section>
+
+  <!-- SIGNALS -->
+  <section class="view" id="v-signals" hidden>
+    <div class="vhead"><div><h2>Early-warning triage signals</h2><p>3 or more reports of the same problem, in the same village, in the same week.</p></div></div>
+    <div class="explain" id="sigExplain"></div>
+    <div class="sgrid" id="sgrid"></div>
+    <div class="vhead" style="margin-top:28px"><div><h2>Stacked reply</h2><p>Answer many open reports of one problem at once. Only reports with exact evidence words or a farmer's "yes" can be ticked; everything else stays with you, with the reason shown. Idea: Minkho-cc.</p></div></div>
+    <div id="stacks"></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library" hidden>
+    <div class="vhead">
+      <div><h2>Answer library</h2><p>The only texts Kahawa can ever send to farmers. Nothing is generated. Drafts are never sent.</p></div>
+      <span class="spacer"></span>
+      <div class="chips" id="libFilters">
+        <button data-l="all" class="on">All</button>
+        <button data-l="draft">Drafts <span class="c" id="cDraft"></span></button>
+        <button data-l="approved">Approved <span class="c" id="cAppr"></span></button>
+      </div>
+    </div>
+    <div class="lgrid" id="lgrid"></div>
+  </section>
+</main>
+<footer>Seed reports and demo voices are <b style="color:var(--violet)">SYNTHETIC</b>. Triage signals are prompts for the officer to check, not outbreak detection or a diagnosis.</footer>
+
+<script src="common.js"></script>
+<script>
+"use strict";
+const {$, esc, icon, api, toast, confirmDialog, problem, pchip} = FV;
+$("mark").innerHTML = icon("leaf");
+$("hitl").innerHTML = icon("users") + " AI sorts and flags. Only you release answers.";
+$("tiInbox").innerHTML = icon("inbox"); $("tiSig").innerHTML = icon("signal"); $("tiLib").innerHTML = icon("book");
+$("sigExplain").innerHTML = icon("alert") + "<div>These are <b>signals for you to check</b>, not a diagnosis and not outbreak detection. Open the reports, call a farmer or visit before warning a village. Only approved warnings from the library can be sent.</div>";
+
+const S = {stacks: [], untick: new Set(), reports: [], answers: [], patterns: [], farmers: [], tab: "inbox", filter: "needs", libFilter: "all",
+  sel: null, choice: {}, editing: new Set(), warned: {}, keys: {}, loaded: false};
+
+/* ---------- helpers ---------- */
+const ansById = (id) => S.answers.find(a => String(a.id) === String(id));
+const isNeeds = (r) => r.status === "needs_officer";
+const INPUT = {audio: "Voice note", typed: "Typed", seed: "Seed report"};
+const synTag = (r) => r.synthetic ? '<span class="pill violet" title="Synthetic demo data">SYNTHETIC</span>' : "";
+
+// Language gate (ported from master 2e68714): audio that is not clearly Swahili skips extraction and goes to the officer.
+function langBadge(r){
+  const a = r.asr || {};
+  if (a.lang_ok !== false) return "";
+  const label = a.language === "sw" ? `language unclear (Swahili p=${Number(a.sw_prob ?? 0).toFixed(2)})`
+                                    : `other language: ${a.language_name || a.language || "?"}`;
+  return ` <span class="pill red" title="Swahili probability ${esc(a.sw_prob)}">${esc(label)}</span>`;
+}
+function langLine(r){
+  const a = r.asr || {};
+  if (a.lang_ok === undefined) return "";
+  const top = (a.top_languages || []).map(([l, p]) => `${esc(l)} ${Number(p).toFixed(2)}`).join(", ");
+  return ` · language: ${esc(a.language_name || a.language)} (Swahili p=${Number(a.sw_prob ?? 0).toFixed(2)}${top ? "; top: " + top : ""})`;
+}
+// Plain-language reason for the officer. r.reason (technical) is shown in small print below.
+function why(r) {
+  const reason = r.reason || "";
+  if (r.confirmation === "no") return {c: "red", i: "alert", t: "Farmer said “no” to our guess", d: "We asked “Did you say …?” and the farmer pressed 2. The fail-safe was sent. Please call."};
+  if (r.confirmation === "pending") return {c: "blue", i: "help", t: "Waiting for the farmer to press 1 or 2", d: "We asked the farmer to confirm a close word match. If the call ended, nothing was sent yet. Check and answer."};
+  if (r.status === "answered") return {c: "green", i: "check", t: "You sent an answer", d: "An officer-approved answer was released to this farmer by SMS."};
+  if (r.status === "auto_answered") return r.confirmation === "yes"
+    ? {c: "green", i: "check", t: "Answered automatically, farmer confirmed", d: "Close word match, the farmer pressed 1, then the approved answer was sent."}
+    : {c: "green", i: "check", t: "Answered automatically", d: "Exact problem words found and an approved answer exists, so it was sent right away."};
+  if (r.asr && r.asr.lang_ok === false) return {c: "red", i: "alert", t: r.asr.language === "sw" ? "Language unclear" : "Other language", d: "The voice note was not clearly Swahili, so no words were matched. The fail-safe was sent. Please call."};
+  if (/^Low speech/i.test(reason)) return {c: "amber", i: "alert", t: "Audio was unclear", d: "Speech recognition was not confident. The fail-safe was sent. Please call."};
+  if (!r.problem || r.problem === "unknown_other") return {c: "amber", i: "help", t: "Problem not recognised", d: "No known problem words in the message. The fail-safe was sent. Please call."};
+  if (/AI guess/i.test(reason)) return {c: "violet", i: "help", t: "AI guess: please check", d: "The local AI model suggested the problem, but no evidence words were found. Not sent automatically."};
+  if (/weak near-match/i.test(reason)) return {c: "amber", i: "help", t: "Unsure word match", d: "The words were only roughly similar to a known problem. Not sent automatically."};
+  if (/No officer-approved/i.test(reason)) return {c: "amber", i: "book", t: "No approved answer yet", d: `We recognised “${problem(r.problem).en}”, but its answer is still a draft. Approve it in the library, then send.`};
+  return {c: "amber", i: "alert", t: "Needs your check", d: ""};
+}
+function chipFor(r) {
+  const w = why(r);
+  const cls = {amber: "amber", red: "red", green: "green", blue: "blue", violet: "violet"}[w.c];
+  return `<span class="pill ${cls}">${esc(w.t)}</span>`;
+}
+
+function highlight(text, spans) {
+  text = String(text || "");
+  const ok = (spans || []).filter(s => Number.isInteger(s.start) && Number.isInteger(s.end) && s.start >= 0 && s.end <= text.length && s.end > s.start)
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  let out = "", pos = 0;
+  for (const s of ok) {
+    if (s.start < pos) continue;
+    out += esc(text.slice(pos, s.start)) + `<mark class="f-${fcls(s.field)}" title="${esc(s.field)}: ${esc(s.value)}">${esc(text.slice(s.start, s.end))}</mark>`;
+    pos = s.end;
+  }
+  return out + esc(text.slice(pos));
+}
+function fcls(f) { f = String(f || "").toLowerCase(); if (f.startsWith("symptom")) return "symptom"; if (f === "village" || f === "location") return "location"; return ["problem", "crop", "date"].includes(f) ? f : "other"; }
+function srcPill(s) {
+  return {lexicon: '<span class="pill green">Exact words</span>', lexicon_fuzzy: '<span class="pill amber">Close word match</span>',
+    llm: '<span class="pill violet">AI guess</span>', registry: '<span class="pill blue">Farmer’s registered village</span>'}[s] || '<span class="pill outline">Not found</span>';
+}
+function fmtDate(d) { if (!d) return "–"; const x = new Date(d); return isNaN(x) ? d : x.toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"}); }
+
+/* ---------- data ---------- */
+async function load() {
+  const [rep, ans, pat, far] = await Promise.allSettled([api("GET", "/api/reports"), api("GET", "/api/answers"), api("GET", "/api/patterns"),
+    S.farmers.length ? Promise.resolve(S.farmers) : api("GET", "/api/farmers")]);
+  const ok = rep.status === "fulfilled" && ans.status === "fulfilled" && pat.status === "fulfilled";
+  if (rep.status === "fulfilled") S.reports = rep.value || [];
+  if (ans.status === "fulfilled") S.answers = ans.value || [];
+  if (pat.status === "fulfilled") S.patterns = pat.value || [];
+  if (far.status === "fulfilled") S.farmers = far.value || [];
+  try { S.stacks = await api("GET", "/api/stacks"); } catch { S.stacks = []; }
+  $("live").classList.toggle("bad", !ok);
+  $("liveTxt").textContent = ok ? "Live · updated " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"})
+    : "Server not reachable, retrying…";
+  S.loaded = true;
+  renderAll();
+}
+function changed(name, data) { const k = JSON.stringify(data); if (S.keys[name] === k) return false; S.keys[name] = k; return true; }
+function renderAll() {
+  if (FV.dialogOpen) return;
+  renderCounts();
+  if (changed("list", [S.reports, S.filter, S.sel])) renderList();
+  if (changed("detail", [S.reports.find(r => r.id === S.sel), S.answers, S.sel])) renderDetail();
+  if (changed("signals", [S.patterns, S.answers, S.warned, S.farmers.length])) renderSignals();
+  if (changed("stacks", [S.stacks, S.answers, [...S.untick]])) renderStacks();
+  if (!S.editing.size && changed("lib", [S.answers, S.libFilter])) renderLibrary();
+}
+
+/* ---------- tabs ---------- */
+function setTab(t) {
+  S.tab = t;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  ["inbox", "signals", "library"].forEach(v => $("v-" + v).hidden = v !== t);
+  history.replaceState(null, "", "#" + t);
+}
+document.querySelector("nav.tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); };
+function renderCounts() {
+  const needs = S.reports.filter(isNeeds).length, drafts = S.answers.filter(a => a.status !== "approved").length;
+  $("nInbox").textContent = needs; $("nInbox").classList.toggle("alert", needs > 0);
+  $("nSig").textContent = S.patterns.length; $("nSig").classList.toggle("alert", S.patterns.length > 0);
+  $("nLib").textContent = drafts ? drafts + " draft" + (drafts > 1 ? "s" : "") : S.answers.length;
+  $("cNeeds").textContent = needs; $("cDone").textContent = S.reports.length - needs; $("cAll").textContent = S.reports.length;
+  $("cDraft").textContent = drafts; $("cAppr").textContent = S.answers.length - drafts;
+  $("sigBanner").innerHTML = S.patterns.length ? `<div class="sigbanner" id="sigGo">${icon("signal")}<div><b>${S.patterns.length} early-warning triage signal${S.patterns.length > 1 ? "s" : ""}:</b> ${
+    S.patterns.slice(0, 3).map(p => `${esc(problem(p.problem).en)} in ${esc(p.village)} (${p.count} reports)`).join(" · ")}</div><span class="spacer"></span><span class="small" style="font-weight:600">Review →</span></div>` : "";
+  const g = $("sigGo"); if (g) g.onclick = () => setTab("signals");
+}
+
+/* ---------- inbox list ---------- */
+$("filters").onclick = (e) => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  S.filter = b.dataset.f;
+  $("filters").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  renderList();
+};
+function visible() {
+  return S.reports.filter(r => S.filter === "all" || (S.filter === "needs" ? isNeeds(r) : !isNeeds(r)))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+}
+function renderList() {
+  const list = visible();
+  if (!list.length) {
+    $("list").innerHTML = S.filter === "needs"
+      ? `<div class="card empty"><b>All caught up</b>No report is waiting for you.</div>`
+      : `<div class="card empty"><b>No reports yet</b>Reports appear here when farmers call.</div>`;
+    return;
+  }
+  $("list").innerHTML = list.map(r => `<button class="rcard ${r.id === S.sel ? "sel" : ""}" data-id="${esc(r.id)}">
+    <div class="l1">${pchip(r.problem)}<span class="when">${FV.ago(r.created_at)}</span></div>
+    <div class="l2">${icon("leaf")}${esc(r.village || "Unknown village")} · #${esc(r.id)} ${synTag(r)}</div>
+    <div class="snip">“${esc(r.transcript || "")}”</div>
+    <div>${chipFor(r)}${langBadge(r)}</div></button>`).join("");
+}
+$("list").onclick = (e) => { const c = e.target.closest("[data-id]"); if (c) select(c.dataset.id); };
+function select(id) {
+  S.sel = id;
+  $("split").classList.toggle("has-sel", !!id);
+  renderAll();
+  document.querySelectorAll(".rcard").forEach(c => c.classList.toggle("sel", c.dataset.id === id));
+}
+function openReport(id) {
+  setTab("inbox");
+  const r = S.reports.find(x => x.id === id);
+  if (r && S.filter !== "all" && (S.filter === "needs") !== isNeeds(r)) { S.filter = "all"; $("filters").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.f === "all")); S.keys.list = ""; }
+  select(id);
+  setTimeout(() => document.querySelector(`.rcard[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block: "nearest"}), 50);
+}
+
+/* ---------- inbox detail ---------- */
+function renderDetail() {
+  const r = S.reports.find(x => x.id === S.sel);
+  const box = $("detail");
+  if (!r) {
+    box.innerHTML = `<div class="empty" style="padding:70px 20px">${icon("inbox")}<b style="margin-top:8px">Pick a report</b>See what the farmer said, what we understood, and send a checked answer.</div>`;
+    return;
+  }
+  const w = why(r), src = r.source || {}, spans = r.evidence_spans || [];
+  const ev = (f) => { const t = spans.filter(s => fcls(s.field) === f).map(s => `“${esc(s.text)}”`); return t.length ? `<div class="ev">Heard: ${t.join(", ")}</div>` : ""; };
+  const syms = Array.isArray(r.symptom_tags) ? r.symptom_tags : [];
+  const fld = (k, v, s, f) => `<div class="fld"><div class="k">${k}</div><div class="v">${v}</div>${s}${ev(f)}</div>`;
+  const used = r.answer_id ? ansById(r.answer_id) : null;
+  let told;
+  if (r.confirmation === "pending") told = `<div class="small muted">Asked: “Did you say: ${esc(problem(r.problem).sw)}? Press 1 yes / 2 no.” No answer sent yet.</div>`;
+  else if (r.failsafe) told = FV.bilingual("Hakuna jibu lililothibitishwa bado. Afisa atakupigia.", "No checked answer yet. The officer will call you.");
+  else if (used) told = FV.bilingual(used.text_sw, used.text_en);
+  else told = `<div class="small muted">Nothing sent yet.</div>`;
+  const tech = [r.reason, r.asr && r.asr.avg_logprob != null ? `ASR avg_logprob ${Number(r.asr.avg_logprob).toFixed(2)}` : ""].filter(Boolean).join(" · ");
+
+  box.innerHTML = `
+    <div class="dtop">
+      <button class="btn sm ghost backbtn" id="backBtn">${icon("back")} Back</button>
+      <div style="flex:1;min-width:240px">
+        <h3>${pchip(r.problem)}</h3>
+        <div class="meta">${icon("leaf")} <b style="color:var(--ink)">${esc(r.village || "Unknown village")}</b> · ${FV.ago(r.created_at)} · ${esc(INPUT[r.input] || r.input || "–")}${langLine(r)} · report #${esc(r.id)} ${synTag(r)}${langBadge(r)}</div>
+      </div>
+    </div>
+    <div class="dbody">
+      <div class="blk"><div class="why ${w.c}">${icon(w.i)}<div><b>${esc(w.t)}</b>${esc(w.d)}${tech ? `<div class="tech">${esc(tech)}</div>` : ""}</div></div></div>
+      <div class="blk"><h4>What the farmer said</h4>
+        <div class="transcript">${highlight(r.transcript_norm || r.transcript, spans) || '<span class="muted">(empty)</span>'}</div>
+        <div class="legend"><span><i style="background:var(--hl-problem)"></i>problem</span><span><i style="background:var(--hl-symptom)"></i>symptom</span><span><i style="background:var(--hl-crop)"></i>crop</span><span><i style="background:var(--hl-location)"></i>village</span><span><i style="background:var(--hl-date)"></i>date</span><span>· Lower-case, normalised text; highlights are the exact evidence words.</span></div>
+      </div>
+      <div class="blk"><h4>What we understood</h4>
+        <div class="fields">
+          ${fld("Problem", esc(problem(r.problem).en), srcPill(src.problem), "problem")}
+          ${fld("Village", esc(r.village || "–"), srcPill(src.location), "location")}
+          ${fld("Crop", esc(r.crop && r.crop !== "unknown" ? r.crop : "–"), srcPill(src.crop), "crop")}
+          ${fld("Seen on", esc(fmtDate(r.obs_date)), src.date ? srcPill(src.date) : '<span class="pill outline">Call date</span>', "date")}
+          ${fld("Symptoms", esc(syms.map(s => String(s).replace(/_/g, " ")).join(", ") || "–"), syms.length ? srcPill("lexicon") : srcPill(null), "symptom")}
+        </div>
+      </div>
+      <div class="blk"><h4>What the farmer has been told</h4>${told}</div>
+      <div class="blk" id="sendBlk">${sendBlock(r)}</div>
+    </div>`;
+  bindDetail(r);
+}
+function sendBlock(r) {
+  const done = !isNeeds(r);
+  const advice = S.answers.filter(a => a.kind !== "warning");  // warnings go to a whole village, from the Signals tab
+  const same = advice.filter(a => a.problem === r.problem);
+  const others = advice.filter(a => a.problem !== r.problem && a.status === "approved");
+  const selectable = [...same, ...others].filter(a => a.status === "approved");
+  let ch = S.choice[r.id];
+  if (!selectable.some(a => a.id === ch)) ch = (same.find(a => a.status === "approved") || {}).id || null;
+  S.choice[r.id] = ch;
+  const opt = (a) => {
+    const off = a.status !== "approved";
+    return `<label class="opt ${a.id === ch ? "on" : ""} ${off ? "off" : ""}">
+      <input type="radio" name="ans" value="${esc(a.id)}" ${a.id === ch ? "checked" : ""} ${off ? "disabled" : ""}>
+      <div class="t"><div class="h">${pchip(a.problem)}<span class="pill outline">${a.kind === "warning" ? "Village warning" : "Advice"}</span>${off ? '<span class="pill">Draft: approve in library first</span>' : '<span class="pill green">Approved</span>'}</div>
+      <div class="sw"><span class="lang">SW</span>${esc(a.text_sw)}</div><div class="en"><span class="lang">EN</span>${esc(a.text_en)}</div></div></label>`;
+  };
+  const head = done ? `<h4>Send another answer (optional)</h4>` : `<h4>Send a checked answer</h4>`;
+  const sameHtml = same.length ? `<div class="opts">${same.map(opt).join("")}</div>`
+    : `<div class="small muted" style="margin-bottom:8px">No library answer for “${esc(problem(r.problem).en)}”. Call the farmer, or pick another approved answer below.</div>`;
+  const draftOnly = same.length && !same.some(a => a.status === "approved");
+  const body = `${sameHtml}
+    ${draftOnly ? `<div class="small" style="margin-top:8px"><a href="#library" id="goLib">Open the answer library to review and approve it →</a></div>` : ""}
+    ${others.length ? `<details class="more" ${same.length && !draftOnly ? "" : "open"}><summary>Other approved answers (${others.length})</summary><div class="opts" style="margin-top:8px">${others.map(opt).join("")}</div></details>` : ""}
+    <div class="actions">
+      <button class="btn" id="sendBtn" ${ch ? "" : "disabled"}>${icon("send")} Send to farmer by SMS</button>
+      <span class="small muted">${ch ? `To the farmer of report #${esc(r.id)} in ${esc(r.village || "unknown village")}. Name stays hidden.` : "Select an approved answer."}</span>
+    </div>`;
+  return head + (done ? `<details class="more"><summary>Show answers</summary><div style="margin-top:8px">${body}</div></details>` : body);
+}
+function bindDetail(r) {
+  $("backBtn").onclick = () => select(null);
+  const g = $("goLib"); if (g) g.onclick = (e) => { e.preventDefault(); setTab("library"); };
+  $("sendBlk").addEventListener("change", (e) => {
+    if (e.target.name !== "ans") return;
+    S.choice[r.id] = e.target.value;
+    $("sendBlk").querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.querySelector("input").checked));
+    const b = $("sendBtn"); b.disabled = false;
+  });
+  const b = $("sendBtn");
+  if (b) b.onclick = async () => {
+    const a = ansById(S.choice[r.id]); if (!a) return;
+    const ok = await confirmDialog({title: "Send this answer?", ok: "Send SMS",
+      bodyHtml: `<p class="small muted" style="margin:0">To the farmer of report #${esc(r.id)} in <b>${esc(r.village || "unknown village")}</b>.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+    if (!ok) return;
+    b.disabled = true; b.innerHTML = '<span class="spin"></span> Sending…';
+    try {
+      await api("POST", `/api/reports/${encodeURIComponent(r.id)}/release`, {answer_id: a.id});
+      toast(`Answer sent by SMS to the farmer in ${esc(r.village || "the village")}.`, "ok");
+      S.keys = {}; await load();
+    } catch (e) { toast("Could not send: " + esc(e.message), "err"); b.disabled = false; b.innerHTML = icon("send") + " Send to farmer by SMS"; }
+  };
+}
+
+/* ---------- signals ---------- */
+const warningFor = (p) => S.answers.find(a => a.kind === "warning" && a.problem === p && a.status === "approved");
+/* ---------- stacked reply (safe version of PR #2 broadcast) ---------- */
+function renderStacks() {
+  const list = (S.stacks || []).filter(st => st.items.length);
+  if (!list.length) { $("stacks").innerHTML = `<div class="card empty"><b>No open reports to stack</b>Open reports with a known problem appear here.</div>`; return; }
+  $("stacks").innerHTML = list.map((st, i) => {
+    const a = S.answers.find(x => x.id === st.approved_answer_id);
+    const picked = st.items.filter(it => it.eligible && !S.untick.has(it.id));
+    const farms = new Set(picked.map(it => it.farm)).size;
+    const rows = st.items.map(it => `<label class="small" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);${it.eligible ? "" : "opacity:.6"}">
+        <input type="checkbox" data-stk="${esc(it.id)}" ${it.eligible ? "" : "disabled"} ${it.eligible && !S.untick.has(it.id) ? "checked" : ""}>
+        <span><b>#${esc(it.id)}</b> · ${esc(it.village || "–")} · ${it.eligible ? "✅" : "⛔"} ${esc(it.reason)}
+        ${it.evidence.length ? `<br><span class="muted">evidence: “${it.evidence.map(esc).join("”, “")}”</span>` : ""}</span></label>`).join("");
+    const btn = a ? `<button class="btn primary" data-stksend="${i}" ${picked.length ? "" : "disabled"}>${icon("send")} Send to ${farms} farmer${farms === 1 ? "" : "s"}</button>`
+                  : `<button class="btn" disabled>No approved answer – approve one in the library first</button>`;
+    return `<div class="card" style="margin-bottom:12px;padding:14px 16px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(problem(st.problem).en)}</b>
+      <span class="small muted">${st.items.length} open report${st.items.length === 1 ? "" : "s"} · ${st.farms} farm${st.farms === 1 ? "" : "s"} · ${st.eligible} eligible</span><span class="spacer"></span>${btn}</div>
+      ${a ? `<div class="small muted" style="margin:6px 0">Answer: ${esc(a.id)} (approved)</div>` : ""}${rows}</div>`;
+  }).join("");
+}
+document.addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.stk; if (!id) return;
+  e.target.checked ? S.untick.delete(id) : S.untick.add(id); renderStacks();
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-stksend]"); if (!b) return;
+  const st = S.stacks.filter(x => x.items.length)[+b.dataset.stksend]; if (!st) return;
+  const a = S.answers.find(x => x.id === st.approved_answer_id); if (!a) return;
+  const picked = st.items.filter(it => it.eligible && !S.untick.has(it.id));
+  const farms = new Set(picked.map(it => it.farm)).size;
+  const ok = await confirmDialog({title: `Send ${a.id} to ${farms} farmer${farms === 1 ? "" : "s"}?`, ok: "Send SMS",
+    bodyHtml: `<p class="small muted" style="margin:0">${picked.length} report${picked.length === 1 ? "" : "s"} (${picked.map(it => "#" + esc(it.id)).join(", ")}). Each farmer gets their own SMS; excluded reports stay in your inbox.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+  if (!ok) return;
+  b.disabled = true;
+  try {
+    const r = await api("POST", "/api/stacks/send", {answer_id: a.id, report_ids: picked.map(it => it.id)});
+    toast(`Sent to ${r.sent_farmers} farmer${r.sent_farmers === 1 ? "" : "s"}${r.skipped.length ? `, ${r.skipped.length} skipped` : ""}.`, "ok");
+    load();
+  } catch (err) { toast("Could not send: " + esc(err.message), "err"); b.disabled = false; }
+});
+
+function renderSignals() {
+  if (!S.patterns.length) {
+    $("sgrid").innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>No signals this week</b>A signal appears when 3 or more reports share a problem and a village in the same week.</div>`;
+    return;
+  }
+  const thisWeek = FV.isoWeek();
+  $("sgrid").innerHTML = S.patterns.map((p, i) => {
+    const w = warningFor(p.problem), key = `${p.problem}|${p.village}|${p.week}`;
+    const farms = S.farmers.filter(f => f.village === p.village).length;
+    const sent = S.warned[key];
+    return `<div class="card sig">
+      <div class="top"><div class="num">${p.count}<small>reports</small></div>
+        <div><h3>${pchip(p.problem)}</h3><div class="where">${icon("leaf")} <b style="color:var(--ink)">${esc(p.village)}</b> · ${p.week === thisWeek ? "this week" : "week " + esc(p.week)} <span class="pill amber">triage signal, not a diagnosis</span></div></div></div>
+      <div><div class="tiny muted" style="margin-bottom:6px">Check the reports</div><div class="reps">${(p.report_ids || []).map(id => {
+        const r = S.reports.find(x => x.id === id);
+        return `<button data-open="${esc(id)}">#${esc(id)}${r && r.synthetic ? " · synthetic" : ""}</button>`; }).join("")}</div></div>
+      ${w ? `<div><div class="tiny muted">Approved village warning</div>${FV.bilingual(w.text_sw, w.text_en)}</div>` : `<div class="why amber">${icon("book")}<div><b>No approved warning for this problem</b>Write and approve one in the answer library first.</div></div>`}
+      <div class="actions" style="margin-top:0">
+        ${sent ? `<span class="sent">${icon("check")} Warning sent to ${sent.n} farm${sent.n === 1 ? "" : "s"} at ${esc(sent.at)}</span>` : ""}
+        ${w ? `<button class="btn ${sent ? "ghost" : "warn"}" data-warn="${i}">${icon("send")} ${sent ? "Send again" : `Warn ${farms || "all"} farm${farms === 1 ? "" : "s"} in ${esc(p.village)}`}</button>` : ""}
+      </div></div>`;
+  }).join("");
+}
+$("sgrid").onclick = async (e) => {
+  const o = e.target.closest("[data-open]"); if (o) return openReport(o.dataset.open);
+  const b = e.target.closest("[data-warn]"); if (!b) return;
+  const p = S.patterns[+b.dataset.warn], w = p && warningFor(p.problem); if (!w) return;
+  const farms = S.farmers.filter(f => f.village === p.village).length;
+  const ok = await confirmDialog({title: `Warn all farms in ${p.village}?`, ok: `Send to ${farms || "all"} farms`, kind: "warn",
+    bodyHtml: `<p class="small muted" style="margin:0">Every registered farm in <b>${esc(p.village)}</b> gets this SMS. Only send after you have checked the reports.</p>${FV.bilingual(w.text_sw, w.text_en)}`});
+  if (!ok) return;
+  b.disabled = true;
+  try {
+    const r = await api("POST", "/api/warnings", {problem: p.problem, village: p.village, answer_id: w.id});
+    S.warned[`${p.problem}|${p.village}|${p.week}`] = {n: r.sent, at: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})};
+    toast(`Warning sent to ${r.sent} farm${r.sent === 1 ? "" : "s"} in ${esc(p.village)}.`, "ok");
+    S.keys.signals = ""; renderSignals();
+  } catch (err) { toast("Could not send warning: " + esc(err.message), "err"); b.disabled = false; }
+};
+
+/* ---------- library ---------- */
+$("libFilters").onclick = (e) => {
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  S.libFilter = b.dataset.l;
+  $("libFilters").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  renderLibrary();
+};
+function renderLibrary() {
+  const order = Object.keys(FV.PROBLEMS);
+  const list = S.answers.filter(a => S.libFilter === "all" || (S.libFilter === "approved" ? a.status === "approved" : a.status !== "approved"))
+    .sort((a, b) => (a.status === "approved") - (b.status === "approved") || order.indexOf(a.problem) - order.indexOf(b.problem) || String(a.kind).localeCompare(b.kind));
+  if (!list.length) { $("lgrid").innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>Nothing here</b>No answers match this filter.</div>`; return; }
+  $("lgrid").innerHTML = list.map(ansCard).join("");
+}
+function ansCard(a) {
+  const appr = a.status === "approved", ed = S.editing.has(a.id);
+  const head = `<div class="h">${pchip(a.problem)}<span class="pill outline">${a.kind === "warning" ? "Village warning" : "Advice"}</span>
+    ${appr ? '<span class="pill green">' + icon("check") + ' Approved</span>' : '<span class="pill">Draft: never sent</span>'}${a.edited ? '<span class="pill blue">Edited by officer</span>' : ""}</div>`;
+  if (ed) return `<div class="card ans" data-aid="${esc(a.id)}">${head}
+    <label>SWAHILI · SENT TO FARMERS</label><textarea data-f="sw">${esc(a.text_sw)}</textarea>
+    <label>ENGLISH · FOR THE OFFICER</label><textarea data-f="en">${esc(a.text_en)}</textarea>
+    <div class="acts"><button class="btn sm" data-act="save">${icon("check")} Save</button><button class="btn sm ghost" data-act="cancel">Cancel</button>
+    ${appr ? '<span class="tiny muted" style="align-self:center">Stays approved after saving.</span>' : ""}</div></div>`;
+  return `<div class="card ans ${appr ? "" : "draft"}" data-aid="${esc(a.id)}">${head}
+    <div class="sw"><span class="lang">SW</span>${esc(a.text_sw)}</div>
+    <div class="en"><span class="lang">EN</span>${esc(a.text_en)}</div>
+    ${a.source ? `<div class="src">Source: ${esc(a.source)}</div>` : ""}
+    <div class="acts">
+      ${appr ? "" : `<button class="btn sm" data-act="approve">${icon("check")} Approve</button>`}
+      <button class="btn sm ghost" data-act="edit">${icon("edit")} Edit</button>
+      ${appr ? `<button class="btn sm ghost" data-act="draft">Move back to draft</button>` : ""}
+    </div></div>`;
+}
+$("lgrid").onclick = async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const card = b.closest("[data-aid]"), id = card.dataset.aid, a = ansById(id), act = b.dataset.act;
+  if (act === "edit") { S.editing.add(id); card.outerHTML = ansCard(a); document.querySelector(`[data-aid="${CSS.escape(id)}"] textarea`)?.focus(); return; }
+  if (act === "cancel") { S.editing.delete(id); S.keys.lib = ""; renderLibrary(); return; }
+  try {
+    if (act === "save") {
+      const sw = card.querySelector('[data-f="sw"]').value.trim(), en = card.querySelector('[data-f="en"]').value.trim();
+      if (!sw) { toast("The Swahili text cannot be empty.", "warn"); return; }
+      b.disabled = true;
+      await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {text_sw: sw, text_en: en});
+      S.editing.delete(id); toast("Answer saved.", "ok");
+    } else if (act === "approve") {
+      const ok = await confirmDialog({title: "Approve this answer?", ok: "Approve",
+        bodyHtml: `<p class="small muted" style="margin:0">After approval, Kahawa may send it <b>automatically</b> to farmers who clearly report “${esc(problem(a.problem).en)}”.</p>${FV.bilingual(a.text_sw, a.text_en)}`});
+      if (!ok) return;
+      await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {status: "approved"});
+      toast("Approved. It can now be sent to farmers.", "ok");
+    } else if (act === "draft") {
+      const ok = await confirmDialog({title: "Move back to draft?", ok: "Move to draft", kind: "danger",
+        bodyHtml: `<p style="margin:0">Kahawa will stop sending this answer. Farmers reporting “${esc(problem(a.problem).en)}” will get the fail-safe and go to your inbox.</p>`});
+      if (!ok) return;
+      await api("PUT", `/api/answers/${encodeURIComponent(id)}`, {status: "draft"});
+      toast("Moved to draft. It will not be sent.", "ok");
+    }
+    S.keys = {}; await load();
+  } catch (err) { toast("Could not save: " + esc(err.message), "err"); b.disabled = false; }
+};
+
+/* ---------- start ---------- */
+const start = (location.hash || "").slice(1);
+if (["inbox", "signals", "library"].includes(start)) setTab(start);
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["inbox", "signals", "library"].includes(t) && t !== S.tab) setTab(t); });
+renderDetail();
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

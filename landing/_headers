@@ -1,0 +1,38 @@
+# Kahawa landing page - response headers.
+# Read by Cloudflare Pages and Netlify; ignored by other hosts (nginx equivalent: see DEPLOY.md).
+# Cloudflare Pages MERGES all matching rules and joins duplicate headers with ", ".
+# So Cache-Control is set on explicit, non-overlapping paths only - never on /*.
+# Pages redirects /evidence.html -> /evidence, so both forms are listed.
+
+# Security headers: every response.
+# CSP: inline <style> and one inline <script> in index.html, images from self + the data: favicon.
+# script-src can be tightened from 'unsafe-inline' to 'sha256-...' (see DEPLOY.md).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+# Images: long cache. If an image changes, give it a NEW file name and update the HTML.
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pages, robots, sitemap: short cache, so edits show up within 5 minutes.
+/
+  Cache-Control: public, max-age=300, must-revalidate
+/index.html
+  Cache-Control: public, max-age=300, must-revalidate
+/evidence
+  Cache-Control: public, max-age=300, must-revalidate
+/evidence.html
+  Cache-Control: public, max-age=300, must-revalidate
+/404.html
+  Cache-Control: public, max-age=300, must-revalidate
+/robots.txt
+  Cache-Control: public, max-age=300, must-revalidate
+/sitemap.xml
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Internal handover notes: harmless if public (no secrets), but keep them out of search results.
+/DEPLOY.md
+  X-Robots-Tag: noindex

@@ -1,0 +1,393 @@
+{
+ "_note": "Aliases are hand-written by the Field Voice team (no native Swahili speaker) from general knowledge of how East African coffee farmers describe problems, NOT taken from a dataset and NOT tuned on the eval set. Problem aliases = phrases specific enough on their own; ambiguous phrases are symptoms (>=2 votes needed). Matching is whole-word on lowercased, punctuation-stripped text. Needs review by a Swahili-speaking extension officer.",
+ "problems": {
+  "coffee_leaf_rust": {
+   "aliases": [
+    "kutu ya majani ya kahawa",
+    "kutu ya kahawa",
+    "kutu ya majani",
+    "kutu ya mibuni",
+    "ugonjwa wa kutu",
+    "kutu",
+    "leaf rust",
+    "rust",
+    "unga wa rangi ya machungwa",
+    "unga wa machungwa",
+    "unga wa rangi ya chungwa",
+    "unga wa chungwa",
+    "unga wa njano chini ya majani",
+    "unga wa njano",
+    "unga chini ya majani",
+    "majani yana unga",
+    "vumbi la machungwa",
+    "vumbi la njano",
+    "madoa ya machungwa",
+    "madoa ya chungwa",
+    "madoa ya rangi ya machungwa",
+    "madoa ya njano chini ya majani",
+    "madoa ya njano",
+    "madoa ya manjano",
+    "vidoa vya njano"
+   ]
+  },
+  "coffee_berry_disease": {
+   "aliases": [
+    "ugonjwa wa matunda ya kahawa",
+    "ugonjwa wa matunda",
+    "ugonjwa wa buni",
+    "coffee berry disease",
+    "cbd",
+    "matunda yanakuwa meusi",
+    "matunda yamekuwa meusi",
+    "matunda yanageuka meusi",
+    "matunda meusi",
+    "buni zinakuwa nyeusi",
+    "buni zimekuwa nyeusi",
+    "buni zinageuka nyeusi",
+    "buni nyeusi",
+    "cherries nyeusi",
+    "cherries zinakuwa nyeusi",
+    "berries nyeusi",
+    "madoa meusi kwenye matunda",
+    "madoa meusi kwenye buni",
+    "madoa meusi kwenye cherries",
+    "matunda yanaoza",
+    "matunda yameoza",
+    "matunda mabichi yanaoza",
+    "buni zinaoza",
+    "buni zimeoza",
+    "cherries zinaoza"
+   ]
+  },
+  "coffee_berry_borer": {
+   "aliases": [
+    "coffee berry borer",
+    "berry borer",
+    "kipekecha",
+    "vipekecha",
+    "mashimo kwenye matunda",
+    "mashimo madogo kwenye matunda",
+    "matunda yana mashimo",
+    "mashimo kwenye buni",
+    "buni zina mashimo",
+    "mashimo kwenye cherries",
+    "mashimo kwenye berries",
+    "matundu kwenye matunda",
+    "matundu madogo kwenye buni",
+    "matundu kwenye buni",
+    "tundu kwenye buni",
+    "tundu kwenye cherries",
+    "tundu kwenye matunda",
+    "matunda yametobolewa",
+    "buni zimetobolewa",
+    "mdudu anatoboa matunda",
+    "wadudu wanatoboa matunda",
+    "wadudu wanatoboa buni",
+    "mdudu wa matunda",
+    "wadudu ndani ya matunda",
+    "mdudu ndani ya matunda",
+    "wadudu ndani ya buni",
+    "mdudu ndani ya buni"
+   ]
+  },
+  "antestia_bug": {
+   "aliases": [
+    "antestia",
+    "kunguni wa kahawa",
+    "kunguni wa kijani",
+    "kunguni",
+    "stink bug",
+    "wadudu wa kijani wenye harufu",
+    "wadudu wa kijani",
+    "mdudu wa kijani",
+    "wadudu wenye harufu mbaya",
+    "wadudu wenye harufu",
+    "wadudu wananuka",
+    "mdudu anayenuka",
+    "wadudu wa kunuka",
+    "wadudu wananyonya matunda",
+    "wadudu wananyonya buni",
+    "wadudu wananyonya",
+    "wadudu wanaonyonya"
+   ]
+  },
+  "drought_stress": {
+   "aliases": [
+    "ukame",
+    "kiangazi kirefu",
+    "kiangazi",
+    "hakuna mvua",
+    "bila mvua",
+    "ukosefu wa mvua",
+    "upungufu wa mvua",
+    "mvua haijanyesha",
+    "mvua hainyeshi",
+    "mvua imechelewa",
+    "mvua imekataa",
+    "jua kali sana",
+    "jua kali",
+    "joto kali",
+    "jua limechoma",
+    "udongo umekauka",
+    "udongo umepasuka",
+    "ardhi imekauka",
+    "ardhi imepasuka",
+    "shamba limekauka"
+   ]
+  },
+  "waterlogging": {
+   "aliases": [
+    "shamba limejaa maji",
+    "maji yamejaa shambani",
+    "maji yamejaa",
+    "maji yamesimama",
+    "maji yanasimama",
+    "maji yanatuama",
+    "maji yametuama",
+    "maji mengi shambani",
+    "maji hayaondoki",
+    "maji hayatoki",
+    "mafuriko",
+    "shamba limefurika",
+    "maji yamefurika",
+    "mvua nyingi sana",
+    "mvua nyingi mno",
+    "mizizi inaoza",
+    "mizizi imeoza",
+    "udongo umelowa sana"
+   ]
+  },
+  "nutrient_deficiency": {
+   "aliases": [
+    "upungufu wa mbolea",
+    "ukosefu wa mbolea",
+    "hakuna mbolea",
+    "sijaweka mbolea",
+    "sikuweka mbolea",
+    "bila mbolea",
+    "mbolea haitoshi",
+    "upungufu wa virutubisho",
+    "udongo hauna rutuba",
+    "udongo umechoka",
+    "rutuba imepungua",
+    "majani yamepauka",
+    "majani yanapauka",
+    "majani yamefifia",
+    "majani yote yamekuwa ya njano",
+    "majani yote ni ya njano",
+    "mimea imedumaa",
+    "miti imedumaa",
+    "mibuni imedumaa",
+    "kahawa imedumaa"
+   ]
+  }
+ },
+ "symptoms": {
+  "yellow_spots": {
+   "aliases": [
+    "madoa ya njano",
+    "madoa ya manjano",
+    "vidoa vya njano"
+   ],
+   "suggests": "coffee_leaf_rust"
+  },
+  "orange_powder": {
+   "aliases": [
+    "unga wa rangi ya machungwa",
+    "unga wa machungwa",
+    "unga wa rangi ya chungwa",
+    "unga wa chungwa",
+    "unga wa njano",
+    "vumbi la machungwa"
+   ],
+   "suggests": "coffee_leaf_rust"
+  },
+  "leaf_drop": {
+   "aliases": [
+    "majani yanaanguka",
+    "majani yanapukutika",
+    "majani yamepukutika",
+    "majani yamedondoka",
+    "majani yanadondoka"
+   ],
+   "suggests": "coffee_leaf_rust"
+  },
+  "berries_drying": {
+   "aliases": [
+    "matunda yanakauka",
+    "matunda yamekauka",
+    "buni zinakauka",
+    "cherries zinakauka"
+   ],
+   "suggests": null
+  },
+  "black_berries": {
+   "aliases": [
+    "matunda meusi",
+    "matunda yanakuwa meusi",
+    "buni nyeusi",
+    "buni zinakuwa nyeusi",
+    "cherries nyeusi",
+    "madoa meusi kwenye matunda"
+   ],
+   "suggests": "coffee_berry_disease"
+  },
+  "holes_in_berries": {
+   "aliases": [
+    "mashimo kwenye matunda",
+    "matunda yana mashimo",
+    "mashimo kwenye buni",
+    "matundu kwenye buni",
+    "mashimo madogo"
+   ],
+   "suggests": "coffee_berry_borer"
+  },
+  "berries_falling": {
+   "aliases": [
+    "matunda yanaanguka",
+    "matunda yanadondoka",
+    "buni zinaanguka",
+    "cherries zinaanguka"
+   ],
+   "suggests": null
+  },
+  "insects_on_berries": {
+   "aliases": [
+    "wadudu ndani ya matunda",
+    "mdudu ndani ya matunda",
+    "wadudu kwenye matunda"
+   ],
+   "suggests": null
+  },
+  "green_bugs": {
+   "aliases": [
+    "wadudu wa kijani",
+    "mdudu wa kijani",
+    "kunguni"
+   ],
+   "suggests": "antestia_bug"
+  },
+  "bad_smell_bugs": {
+   "aliases": [
+    "wadudu wananuka",
+    "wananuka vibaya",
+    "harufu mbaya"
+   ],
+   "suggests": "antestia_bug"
+  },
+  "wilting": {
+   "aliases": [
+    "majani yananyauka",
+    "majani yamenyauka",
+    "mimea inanyauka",
+    "miti inanyauka"
+   ],
+   "suggests": "drought_stress"
+  },
+  "dry_soil": {
+   "aliases": [
+    "udongo umekauka",
+    "udongo umepasuka",
+    "ardhi imekauka",
+    "ardhi kavu"
+   ],
+   "suggests": "drought_stress"
+  },
+  "yellowing_leaves": {
+   "aliases": [
+    "majani yanageuka njano",
+    "majani yanageuka manjano",
+    "majani yamekuwa ya njano",
+    "majani ya njano"
+   ],
+   "suggests": "nutrient_deficiency"
+  },
+  "standing_water": {
+   "aliases": [
+    "maji yamesimama",
+    "maji yanatuama",
+    "maji yamejaa",
+    "shamba limejaa maji"
+   ],
+   "suggests": "waterlogging"
+  },
+  "root_rot": {
+   "aliases": [
+    "mizizi inaoza",
+    "mizizi imeoza"
+   ],
+   "suggests": "waterlogging"
+  },
+  "weak_growth": {
+   "aliases": [
+    "mimea ni dhaifu",
+    "miti ni dhaifu",
+    "ukuaji duni",
+    "haikui vizuri",
+    "haikui",
+    "majani madogo"
+   ],
+   "suggests": "nutrient_deficiency"
+  }
+ },
+ "crops": {
+  "coffee": [
+   "miche ya kahawa",
+   "kahawa",
+   "mibuni",
+   "mbuni",
+   "buni",
+   "coffee"
+  ],
+  "maize": [
+   "mahindi",
+   "mihindi"
+  ],
+  "beans": [
+   "maharagwe",
+   "maharage"
+  ]
+ },
+ "villages": {
+  "Ondera Juu": [
+   "ondera juu",
+   "onderajuu",
+   "ondera ya juu"
+  ],
+  "Ondera Chini": [
+   "ondera chini",
+   "onderachini",
+   "ondera ya chini"
+  ],
+  "Kilimani": [
+   "kilimani"
+  ],
+  "Mto Safi": [
+   "mto safi",
+   "mtosafi"
+  ],
+  "Nyakio": [
+   "nyakio"
+  ]
+ },
+ "dates": {
+  "7": [
+   "wiki iliyopita"
+  ],
+  "3": [
+   "siku tatu zilizopita"
+  ],
+  "2": [
+   "juzi",
+   "siku mbili zilizopita"
+  ],
+  "1": [
+   "jana"
+  ],
+  "0": [
+   "leo",
+   "asubuhi hii",
+   "wiki hii"
+  ]
+ }
+}

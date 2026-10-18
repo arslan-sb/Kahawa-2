@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kahawa</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main{max-width:760px;margin:0 auto;padding:48px 20px 40px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;margin-bottom:16px}
+.logo svg{width:30px;height:30px}
+h1{font-size:32px;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--muted);margin:8px 0 22px;max-width:600px}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.links{display:grid;gap:12px}
+a.go{display:flex;gap:16px;align-items:center;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .1s}
+a.go:hover{border-color:var(--brand);transform:translateY(-1px)}
+a.go .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--brand-soft);color:var(--brand)}
+a.go .ic svg{width:22px;height:22px}
+a.go b{font-size:16.5px;display:block}
+a.go span.d{color:var(--muted);font-size:14px}
+a.go .arr{margin-left:auto;color:var(--faint);font-size:20px}
+a.go.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+a.go.primary .ic{background:rgba(255,255,255,.16);color:#fff}
+a.go.primary span.d,a.go.primary .arr{color:rgba(255,255,255,.8)}
+.note{margin-top:26px;font-size:13px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" id="logo"></div>
+  <h1>Kahawa</h1>
+  <p style="margin:2px 0 0;color:var(--muted);font-size:14px">powered by Field Voice</p>
+  <p class="lead">Coffee farmers call with any basic phone, describe a problem in Swahili, and get a cooperative-checked answer by SMS. Anything uncertain goes to the extension officer.</p>
+  <div class="facts" id="facts"></div>
+  <div class="links">
+    <a class="card go primary" href="demo.html"><span class="ic" id="i0"></span><span><b>Full demo</b><span class="d">Farmer phone and officer dashboard side by side</span></span><span class="arr">→</span></a>
+    <a class="card go" href="phone.html"><span class="ic" id="i1"></span><span><b>Noor's phone</b><span class="d">Simulated call: consent, voice note, checked answer or fail-safe, SMS</span></span><span class="arr">→</span></a>
+    <a class="card go" href="officer.html"><span class="ic" id="i2"></span><span><b>Officer dashboard</b><span class="d">Inbox with evidence words, triage signals, answer library</span></span><span class="arr">→</span></a>
+  </div>
+  <p class="note">All seed reports, farmers and demo voices are <b style="color:var(--violet)">SYNTHETIC</b>. The phone call is a simulation of a normal GSM call + SMS.
+    Speech recognition (faster-whisper small) and extraction run on this laptop with no internet.</p>
+</main>
+<script src="common.js"></script>
+<script>
+const {$, icon} = FV;
+$("logo").innerHTML = icon("leaf");
+$("i0").innerHTML = icon("play"); $("i1").innerHTML = icon("phone"); $("i2").innerHTML = icon("users");
+$("facts").innerHTML = [["wifiOff", "Fully offline"], ["phone", "Any basic phone"], ["check", "Only officer-approved answers"], ["alert", "Fail-safe when unsure"]]
+  .map(([i, t]) => `<span class="pill green">${icon(i)} ${t}</span>`).join("");
+</script>
+</body>
+</html>

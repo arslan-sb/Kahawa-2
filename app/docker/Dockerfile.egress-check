@@ -1,0 +1,8 @@
+# Test-only image for ./scripts/no_egress_check.sh --docker.
+# It is the normal app image (built from ../Dockerfile and tagged kahawa:offline) plus strace and curl,
+# so the egress check can trace every connect() inside a container that runs with --network none.
+# apt-get needs internet at BUILD time only; nothing here runs at app runtime.
+FROM kahawa:offline
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends strace curl \
+ && rm -rf /var/lib/apt/lists/*

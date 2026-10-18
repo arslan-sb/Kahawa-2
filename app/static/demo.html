@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kahawa Demo</title>
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#1c2620;color:#fff;font-size:13px;flex-wrap:wrap}
+.top b{font-size:14px}
+.top .pill{background:rgba(255,255,255,.12);color:#fff;border-color:transparent}
+.top .spacer{flex:1}
+.top a{color:#cfe8d8}
+.panes{flex:1;display:grid;grid-template-columns:420px minmax(0,1fr);min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.pane .lbl{font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center}
+iframe{flex:1;border:0;width:100%;min-height:0;background:var(--bg)}
+@media (max-width:900px){body{overflow:auto}.panes{grid-template-columns:1fr}.pane{height:100vh}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>Kahawa: full journey</b>
+  <span class="pill">Runs offline on one laptop</span>
+  <span class="pill">Seed data and voices are SYNTHETIC</span>
+  <span class="spacer"></span>
+  <a href="phone.html" target="_blank">Phone only ↗</a>
+  <a href="officer.html" target="_blank">Officer only ↗</a>
+</div>
+<div class="panes">
+  <div class="pane"><div class="lbl" id="l1"></div><iframe src="phone.html?embed=1" title="Noor's phone (simulated)" allow="microphone; autoplay"></iframe></div>
+  <div class="pane"><div class="lbl" id="l2"></div><iframe src="officer.html" title="Officer dashboard"></iframe></div>
+</div>
+<script src="common.js"></script>
+<script>
+FV.$("l1").innerHTML = FV.icon("phone") + " Farmer · Noor's basic phone (simulated call + SMS)";
+FV.$("l2").innerHTML = FV.icon("users") + " Extension officer · cooperative laptop";
+</script>
+</body>
+</html>

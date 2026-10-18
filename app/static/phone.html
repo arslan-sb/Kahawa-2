@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noor's Phone · Kahawa</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body{min-height:100vh}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;max-width:1080px;margin:0 auto;padding:24px 20px 40px;align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.simnote{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.simnote b{color:var(--ink)}
+
+/* ---------- the phone (basic GSM handset) ---------- */
+.phone{width:356px;max-width:100%;background:linear-gradient(160deg,#3a4240,#1d2221 60%);border-radius:44px 44px 56px 56px;padding:20px 18px 26px;
+  box-shadow:0 30px 60px rgba(20,28,24,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.earpiece{width:64px;height:6px;border-radius:3px;background:#0d1110;margin:0 auto 12px;box-shadow:inset 0 1px 2px #000}
+.screen{position:relative;background:#f9f7f1;border-radius:14px;height:440px;overflow:hidden;border:4px solid #0d1110;display:flex;flex-direction:column}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;font:600 12px/1 var(--font);color:#37403b;background:#ece8dc;border-bottom:1px solid #ddd7c8;font-variant-numeric:tabular-nums}
+.sbar .bars{display:flex;gap:2px;align-items:flex-end;height:11px}.sbar .bars i{width:3px;background:#37403b;border-radius:1px}
+.sbar .incall{color:var(--brand);display:none}.screen.calling .sbar .incall{display:inline}
+.view{flex:1;overflow:auto;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.sw{font-size:18px;font-weight:700;line-height:1.3}
+.sw.xl{font-size:21px}
+.sw.md{font-size:16px;font-weight:600;line-height:1.4}
+.en{font-size:13px;color:var(--muted);margin-top:3px}
+.center{text-align:center}
+.grow{flex:1}
+
+.home-logo{margin:26px auto 4px;width:64px;height:64px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(31,92,63,.35)}
+.home-logo svg{width:34px;height:34px}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:0;font:700 17px/1.15 var(--font);color:#fff;background:var(--brand);cursor:pointer;padding:10px 14px;text-align:left}
+.pbtn:hover{background:var(--brand-2)}
+.pbtn small{display:block;font-weight:500;font-size:12.5px;opacity:.85}
+.pbtn.grey{background:#59625d}.pbtn.grey:hover{background:#49514d}
+.pbtn.light{background:#fff;color:var(--ink);border:1px solid var(--line-2)}.pbtn.light:hover{background:var(--surface-2)}
+.pbtn .k{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.2);font-size:17px;flex:none}
+.pbtn.light .k{background:#eee9dc}
+.pbtn:disabled{opacity:.5;cursor:default}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smsrow{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;font-weight:600}
+.smsrow .count{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:2px 8px}
+.smsrow .count[hidden]{display:none}
+
+.ivr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:relative}
+.ivr .who{display:flex;align-items:center;gap:6px;font:600 11px/1 var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--brand);margin-bottom:8px}
+.ivr .who .wave{display:inline-flex;gap:2px;align-items:center;height:10px}
+.ivr .who .wave i{width:2px;background:var(--brand);border-radius:1px;animation:wv 1s ease-in-out infinite}
+.ivr .who .wave i:nth-child(2){animation-delay:.15s}.ivr .who .wave i:nth-child(3){animation-delay:.3s}
+@keyframes wv{0%,100%{height:3px}50%{height:10px}}
+
+.rings{position:relative;width:110px;height:110px;margin:30px auto 10px;display:grid;place-items:center}
+.rings::before,.rings::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand);animation:ring 1.6s ease-out infinite;opacity:0}
+.rings::after{animation-delay:.8s}
+@keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.2);opacity:0}}
+.rings .core{width:70px;height:70px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.rings .core svg{width:30px;height:30px}
+
+.recwrap{position:relative;width:150px;height:150px;margin:4px auto 0}
+.recwrap svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.recwrap .track{stroke:#e5e0d3;stroke-width:8;fill:none}
+.recwrap .prog{stroke:var(--red);stroke-width:8;fill:none;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.recbtn{position:absolute;inset:16px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 14px/1.1 var(--font);box-shadow:0 8px 18px rgba(180,35,24,.35)}
+.recbtn svg{width:34px;height:34px}
+.recbtn.idle{background:var(--brand);box-shadow:0 8px 18px rgba(31,92,63,.35)}
+.recbtn.live{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(180,35,24,.12),0 8px 18px rgba(180,35,24,.35)}}
+.timer{font:700 26px/1 var(--font);text-align:center;font-variant-numeric:tabular-nums}
+.timer small{font-size:13px;color:var(--muted);font-weight:500}
+.meter{display:flex;gap:3px;justify-content:center;align-items:center;height:26px}
+.meter i{width:4px;border-radius:2px;background:var(--red);height:4px;transition:height .08s}
+
+.player{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.player button{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.player .bar{flex:1;height:6px;border-radius:3px;background:#e5e0d3;overflow:hidden}
+.player .bar i{display:block;height:100%;width:0;background:var(--brand)}
+
+.steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;color:var(--faint)}
+.steps li .st{width:26px;height:26px;border-radius:50%;border:2px solid #d8d2c3;display:grid;place-items:center;flex:none;color:var(--brand)}
+.steps li.doing{color:var(--ink)}.steps li.doing .st{border-color:var(--brand)}
+.steps li.done{color:var(--ink)}.steps li.done .st{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps li .t{font-weight:700;font-size:15px}.steps li .t small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+
+.res{border-radius:16px;padding:14px;border:1px solid}
+.res .tag{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--font);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.res.ok{background:#e9f5ec;border-color:#b6dbc1}.res.ok .tag{color:var(--brand)}
+.res.fs{background:var(--amber-bg);border-color:var(--amber-line)}.res.fs .tag{color:var(--amber)}
+.res.q{background:var(--blue-bg);border-color:var(--blue-line)}.res.q .tag{color:var(--blue)}
+.res.err{background:var(--red-bg);border-color:var(--red-line)}.res.err .tag{color:var(--red)}
+.sent{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);justify-content:center}
+
+.inbox{display:flex;flex-direction:column;gap:10px}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-left:5px solid var(--blue)}
+.msg.answer{border-left-color:var(--brand)}.msg.failsafe{border-left-color:#d08a00}.msg.warning{border-left-color:var(--red);background:#fff7f6}
+.msg .meta{display:flex;justify-content:space-between;font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.msg .sw{font-size:15px;font-weight:600}
+.msg.new{animation:flash 1.6s ease-out 2}
+@keyframes flash{0%{background:#fff3b0}}
+.vtitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+
+.notif{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:#1c2620;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;transform:translateY(-130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.notif.show{transform:none}
+.notif .h{display:flex;align-items:center;gap:6px;font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:5px}
+.notif .b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* keypad */
+.keypad{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.key{height:40px;border-radius:12px;border:0;background:#2c3432;color:#d9dfdc;font:700 16px/1 var(--font);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);transition:background .15s,box-shadow .15s}
+.key small{font:600 9px/1 var(--font);letter-spacing:.08em;opacity:.55;margin-top:2px}
+.key:active{transform:translateY(1px)}
+.key.call{background:#1f7a46;color:#fff}.key.end{background:#a3271d;color:#fff}.key.nav{background:#3a4341;font-size:12px}
+.key.live{box-shadow:0 0 0 3px #f5c542,inset 0 -2px 0 rgba(0,0,0,.4);background:#3f4a47;color:#fff}
+.key.call.live{background:#22914f}.key.end.live{background:#c22f22}
+.key svg{width:18px;height:18px}
+
+/* presenter panel */
+.panel{position:sticky;top:20px}
+.panel .card{padding:18px}
+.panel h2{font-size:15px;display:flex;align-items:center;gap:8px}
+.panel .sub{font-size:12.5px;color:var(--muted);margin:2px 0 12px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.field{display:flex;flex-direction:column;gap:6px}
+select,textarea,input[type=file]{font:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.clips{display:flex;flex-direction:column;gap:6px}
+.clip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+.clip:hover{border-color:var(--brand);background:#fff}
+.clip b{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-size:13px;flex:none}
+.clip .d{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.clip .d span{display:block;color:var(--muted);font-size:12px}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.samples button{font:600 12px/1 var(--font);padding:6px 9px;border-radius:999px;border:1px solid var(--line-2);background:#fff;cursor:pointer;color:var(--ink)}
+.samples button:hover{border-color:var(--brand);color:var(--brand)}
+.inline{display:flex;gap:8px;align-items:center}
+.last{font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.last dt{color:var(--muted)}.last dd{margin:0;word-break:break-word}
+
+body.embed .page{grid-template-columns:1fr;padding:12px 8px 20px;gap:12px}
+body.embed .panel{position:static}
+body.embed .panel .card{padding:12px 14px}
+body.embed .panel details>summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+body:not(.embed) .panel details>summary{display:none}
+@media (max-width:860px){.page{grid-template-columns:1fr}.panel{position:static}}
+@media (max-width:400px){.page{padding:12px 6px}.phone{padding:16px 12px 22px;border-radius:36px 36px 46px 46px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="stage">
+    <div class="simnote"><span id="simIcon"></span><span><b>Simulated basic-phone call.</b> In reality: a normal voice call + SMS, no internet.</span></div>
+    <div class="phone" aria-label="Noor's basic phone">
+      <div class="earpiece"></div>
+      <div class="screen" id="screen">
+        <div class="sbar"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
+          <span class="incall" id="callClock">00:00</span><span id="clock">--:--</span><span>▮▮▮▯</span></div>
+        <div class="notif" id="notif" role="alert"><div class="h" id="notifH"></div><div class="b" id="notifB"></div></div>
+        <div class="view" id="view"></div>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key call" data-k="call" aria-label="Call / OK"></button>
+        <button class="key nav" data-k="sms" aria-label="Messages"></button>
+        <button class="key end" data-k="end" aria-label="End call"></button>
+        <button class="key" data-k="1">1<small>&nbsp;</small></button><button class="key" data-k="2">2<small>ABC</small></button><button class="key" data-k="3">3<small>DEF</small></button>
+        <button class="key" data-k="4">4<small>GHI</small></button><button class="key" data-k="5">5<small>JKL</small></button><button class="key" data-k="6">6<small>MNO</small></button>
+        <button class="key" data-k="7">7<small>PQRS</small></button><button class="key" data-k="8">8<small>TUV</small></button><button class="key" data-k="9">9<small>WXYZ</small></button>
+        <button class="key" data-k="*">*</button><button class="key" data-k="0">0<small>+</small></button><button class="key" data-k="#">#</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="card">
+      <details id="tools" open>
+        <summary></summary>
+        <h2 id="toolsTitle"></h2>
+        <div class="sub">Not part of Noor's phone. Use these to drive the demo or if the microphone fails.</div>
+
+        <div class="field">
+          <label class="small muted" for="farmerSel">Whose phone is this?</label>
+          <select id="farmerSel"><option value="F001">Noor · Ondera Juu</option></select>
+        </div>
+
+        <div class="sec">
+          <h3>Play a synthetic voice clip</h3>
+          <div class="clips" id="clips"></div>
+          <div class="synth-note" style="margin-top:6px">SYNTHETIC voices (Meta MMS-TTS). Not real farmers.</div>
+        </div>
+
+        <div class="sec">
+          <h3>Type what the farmer says</h3>
+          <div class="samples" id="samples"></div>
+          <textarea id="txtIn" placeholder="Kahawa yangu ina kutu ya kahawa, majani yana madoa ya njano…"></textarea>
+          <button class="btn sm block" id="txtSend" style="margin-top:8px"></button>
+        </div>
+
+        <div class="sec">
+          <h3>Upload an audio file</h3>
+          <div class="inline"><input type="file" id="fileIn" accept="audio/*"><button class="btn sm ghost" id="fileSend">Send</button></div>
+        </div>
+
+        <div class="sec" id="lastSec" hidden>
+          <h3>Last report (what the officer sees)</h3>
+          <dl class="last" id="last"></dl>
+          <a class="small" href="officer.html" target="_blank" rel="noopener">Open officer dashboard →</a>
+        </div>
+
+        <div class="sec">
+          <button class="btn sm ghost" id="resetBtn"></button>
+        </div>
+      </details>
+    </div>
+  </aside>
+</div>
+
+<script src="common.js"></script>
+<script>
+"use strict";
+const {$, esc, icon, api, toast, confirmDialog} = FV;
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) { document.body.classList.add("embed"); $("tools").open = false; }
+
+// fill icon placeholders in static markup
+$("simIcon").innerHTML = icon("wifiOff");
+document.querySelector("#tools summary").innerHTML = icon("tool") + " Presenter tools";
+$("toolsTitle").innerHTML = icon("tool") + " Presenter tools";
+if (EMBED) $("toolsTitle").hidden = true;
+$("txtSend").innerHTML = icon("send") + " Send as a call";
+$("resetBtn").innerHTML = icon("refresh") + " Reset demo data";
+document.querySelector('[data-k=call]').innerHTML = icon("phone");
+document.querySelector('[data-k=sms]').innerHTML = icon("msg");
+document.querySelector('[data-k=end]').innerHTML = icon("phone").replace('class="i ', 'style="transform:rotate(135deg)" class="i ');
+
+const MAX_SEC = 60;
+const S = {farmer: "F001", farmers: [], state: "home", callT0: 0, rec: null, audio: null, pending: null, busy: false};
+const bi = (sw, en, cls = "") => `<div class="sw ${cls}">${esc(sw)}</div><div class="en">${esc(en)}</div>`;
+
+/* ---------- clocks ---------- */
+function tick() {
+  $("clock").textContent = new Date().toTimeString().slice(0, 5);
+  if (S.callT0) { const s = Math.floor((Date.now() - S.callT0) / 1000); $("callClock").textContent = "☎ " + fmt(s); }
+}
+setInterval(tick, 1000); tick();
+const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+/* ---------- keypad: each view declares what the live keys do ---------- */
+let KEYS = {};
+function setKeys(map) {
+  KEYS = map;
+  document.querySelectorAll(".key").forEach(k => k.classList.toggle("live", !!map[k.dataset.k] && k.dataset.k !== "sms"));
+}
+$("keypad").addEventListener("click", (e) => {
+  const k = e.target.closest(".key"); if (!k) return;
+  const kk = k.dataset.k;
+  if (kk === "sms" && !KEYS.sms) { if (!inCall()) return inboxView(); return; }
+  KEYS[kk]?.();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("textarea,input,select") || FV.dialogOpen) return;
+  const map = {Enter: "call", Escape: "end"};
+  const kk = map[e.key] || (/^[0-9*#]$/.test(e.key) ? e.key : null);
+  if (kk && KEYS[kk]) { e.preventDefault(); KEYS[kk](); }
+});
+
+const inCall = () => !!S.callT0;
+function render(html, keys = {}) {
+  $("view").innerHTML = html;
+  $("view").style.animation = "none"; void $("view").offsetWidth; $("view").style.animation = "";
+  $("screen").classList.toggle("calling", inCall());
+  setKeys(keys);
+}
+function startCallClock() { S.callT0 = Date.now(); tick(); }
+function endCall(silent) {
+  stopRecording(true);
+  stopAudio();
+  const dur = S.callT0 ? Math.floor((Date.now() - S.callT0) / 1000) : 0;
+  const was = inCall();
+  S.callT0 = 0; S.pending = null;
+  $("screen").classList.remove("calling");
+  if (!was || silent) return homeView();
+  render(`<div class="grow"></div><div class="center">${bi("Simu imekatika", "Call ended · " + fmt(dur), "xl")}</div><div class="grow"></div>`);
+  setTimeout(() => { if (!inCall() && S.state === "ended") homeView(); }, 1600);
+  S.state = "ended";
+}
+
+/* ---------- views ---------- */
+function homeView() {
+  S.state = "home";
+  render(`
+    <div class="home-logo">${icon("leaf")}</div>
+    <div class="center"><div style="font-size:22px;font-weight:800">Kahawa</div>
+      <div class="small muted">Ushirika wa Kahawa wa Ondera<br>Coffee cooperative hotline</div></div>
+    <div class="grow"></div>
+    <button class="pbtn" id="callBtn">${icon("phone")}<span>Piga Kahawa<small>Call Kahawa · free</small></span></button>
+    <div class="smsrow" id="smsRow">${icon("msg")}<span>Ujumbe <span class="small muted" style="font-weight:500">· Messages</span></span><span class="count" id="homeCount" ${S.unread ? "" : "hidden"}>${S.unread || 0}</span></div>`,
+    {call: startCall});
+  $("callBtn").onclick = startCall;
+  $("smsRow").onclick = inboxView;
+}
+
+async function startCall() {
+  if (inCall()) return;
+  startCallClock();
+  S.state = "calling";
+  render(`<div class="rings"><div class="core">${icon("phone")}</div></div>
+    <div class="center">${bi("Inapiga Kahawa…", "Calling Kahawa…", "xl")}</div>`, {end: () => endCall()});
+  const [st] = await Promise.all([api("GET", `/api/call/status/${encodeURIComponent(S.farmer)}`).catch(() => null), wait(1100)]);
+  if (S.state !== "calling") return;
+  st && st.consented ? afterConsent() : consentView();
+}
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+function ivr(sw, en) {
+  return `<div class="ivr"><div class="who"><span class="wave"><i></i><i></i><i></i></span>Kahawa inaongea · speaking</div>${bi(sw, en)}</div>`;
+}
+
+function consentView() {
+  S.state = "consent";
+  render(`${ivr("Karibu Kahawa, huduma ya Ushirika wa Kahawa wa Ondera. Ujumbe wako utarekodiwa na kusikilizwa na afisa wa ugani. Jina lako halitaonyeshwa, kijiji tu. Bonyeza 1 kukubali.",
+      "Welcome to Kahawa, the Ondera Coffee Cooperative's voice service. Your message will be recorded and heard by an extension officer. Your name will not be shown, only your village. Press 1 to agree.")}
+    <div class="grow"></div>
+    <div class="row2">
+      <button class="pbtn" id="k1"><span class="k">1</span><span>Kubali<small>Agree</small></span></button>
+      <button class="pbtn grey" id="k2"><span class="k">2</span><span>Hapana<small>No</small></span></button>
+    </div>`, {"1": agree, "2": decline, end: () => endCall()});
+  $("k1").onclick = agree; $("k2").onclick = decline;
+}
+async function agree() {
+  if (S.state !== "consent") return;
+  S.state = "consenting";
+  try { await api("POST", "/api/call/consent", {farmer_id: S.farmer}); }
+  catch (e) { return errorView("Idhini haikuhifadhiwa.", "Consent could not be saved: " + e.message); }
+  afterConsent();
+}
+function decline() {
+  S.state = "declined";
+  render(`<div class="grow"></div><div class="center">${bi("Sawa. Hakuna kilichorekodiwa. Kwaheri.", "OK. Nothing was recorded. Goodbye.", "xl")}</div><div class="grow"></div>`, {end: () => endCall(true)});
+  setTimeout(() => { if (S.state === "declined") endCall(true); }, 2500);
+}
+function afterConsent() {
+  if (S.pending) { const p = S.pending; S.pending = null; return send(p); }
+  readyView();
+}
+
+function ringSvg() {
+  return `<svg class="ring" viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="68"/><circle class="prog" id="prog" cx="75" cy="75" r="68" stroke-dasharray="427.3" stroke-dashoffset="427.3"/></svg>`;
+}
+function readyView(note) {
+  S.state = "ready";
+  render(`${ivr("Eleza ulichoona shambani baada ya mlio. Bonyeza kurekodi.", "After the beep, describe what you saw on your farm. Press to record.")}
+    ${note ? `<div class="res err" style="padding:10px"><div class="small">${note}</div></div>` : ""}
+    <div class="recwrap">${ringSvg()}<button class="recbtn idle" id="recBtn">${icon("mic")}<span>Rekodi</span><span style="font-weight:500;font-size:11px;opacity:.85">Record</span></button></div>
+    <div class="center small muted">Up to 1 minute · Hadi dakika 1</div>`,
+    {call: startRecording, end: () => endCall()});
+  $("recBtn").onclick = startRecording;
+}
+
+function beep() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);
+    return wait(450).then(() => ac.close());
+  } catch { return Promise.resolve(); }
+}
+
+async function startRecording() {
+  if (S.state !== "ready") return;
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    return micProblem("This browser cannot record here (needs localhost or https).");
+  }
+  S.state = "arming";
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { S.state = "ready"; return micProblem("The microphone is blocked or missing."); }
+  if (S.state !== "arming") { stream.getTracks().forEach(t => t.stop()); return; }
+  await beep();
+  let opts = {};
+  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]) if (MediaRecorder.isTypeSupported?.(m)) { opts = {mimeType: m}; break; }
+  const mr = new MediaRecorder(stream, opts), chunks = [];
+  let ac, an, raf;
+  try { ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an); } catch {}
+  S.rec = {mr, stream, discard: false};
+  mr.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+  mr.onstop = () => {
+    cancelAnimationFrame(raf); clearInterval(S.recTimer);
+    stream.getTracks().forEach(t => t.stop()); ac?.close();
+    const discard = S.rec?.discard; S.rec = null;
+    if (discard) return;
+    const blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
+    if (!blob.size) { S.state = "ready"; return readyView("Hakuna sauti iliyorekodiwa. / Nothing was recorded, try again."); }
+    reviewView(blob, (Date.now() - t0) / 1000);
+  };
+  S.state = "recording";
+  render(`<div class="center">${bi("Inarekodi… ongea sasa", "Recording… speak now")}</div>
+    <div class="recwrap">${ringSvg()}<button class="recbtn live" id="recBtn">${icon("stop")}<span>Simamisha</span><span style="font-weight:500;font-size:11px;opacity:.85">Stop</span></button></div>
+    <div class="timer" id="timer">0:00 <small>/ 1:00</small></div>
+    <div class="meter" id="meter">${"<i></i>".repeat(16)}</div>`,
+    {call: () => stopRecording(false), end: () => endCall()});
+  $("recBtn").onclick = () => stopRecording(false);
+  const t0 = Date.now();
+  mr.start();
+  const bars = [...$("meter").children], buf = an ? new Uint8Array(an.frequencyBinCount) : null;
+  const draw = () => {
+    if (an && $("meter")) {
+      an.getByteFrequencyData(buf);
+      bars.forEach((b, i) => { const v = buf[2 + i * 3] / 255; b.style.height = Math.max(4, v * 26) + "px"; });
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  draw();
+  S.recTimer = setInterval(() => {
+    const s = (Date.now() - t0) / 1000;
+    if ($("timer")) $("timer").innerHTML = `${fmt(s)} <small>/ 1:00</small>`;
+    if ($("prog")) $("prog").style.strokeDashoffset = 427.3 * (1 - Math.min(s / MAX_SEC, 1));
+    if (s >= MAX_SEC) stopRecording(false);
+  }, 200);
+}
+function stopRecording(discard) {
+  clearInterval(S.recTimer);
+  if (!S.rec) return;
+  S.rec.discard = discard;
+  if (S.rec.mr.state !== "inactive") S.rec.mr.stop();
+}
+function micProblem(why) {
+  S.state = "ready";
+  readyView(`${esc(why)} Use the <b>presenter tools</b> → voice clip or typed text.`);
+  $("tools").open = true;
+  toast("Microphone not available. Use a voice clip or typed text in Presenter tools.", "warn");
+}
+
+function stopAudio() { if (S.audio) { S.audio.el.pause(); URL.revokeObjectURL(S.audio.url); S.audio = null; } }
+function reviewView(blob, secs) {
+  S.state = "review";
+  stopAudio();
+  const url = URL.createObjectURL(blob), el = new Audio(url);
+  S.audio = {el, url};
+  render(`<div class="center">${bi("Sikiliza au tuma", "Listen back, or send")}</div>
+    <div class="player"><button id="playBtn" aria-label="Play">${icon("play")}</button><div class="bar"><i id="pbar"></i></div><span class="small muted">${fmt(secs)}</span></div>
+    <div class="grow"></div>
+    <button class="pbtn" id="sendBtn">${icon("send")}<span>Tuma<small>Send to the cooperative</small></span></button>
+    <button class="pbtn light" id="againBtn">${icon("mic")}<span>Rekodi tena<small>Record again</small></span></button>`,
+    {call: doSend, end: () => endCall()});
+  const play = () => { if (el.paused) { el.currentTime = el.ended ? 0 : el.currentTime; el.play(); } else el.pause(); };
+  el.onplay = () => { $("playBtn") && ($("playBtn").innerHTML = icon("stop")); };
+  el.onpause = el.onended = () => { $("playBtn") && ($("playBtn").innerHTML = icon("play")); };
+  el.ontimeupdate = () => { if ($("pbar") && el.duration && isFinite(el.duration)) $("pbar").style.width = (100 * el.currentTime / el.duration) + "%"; };
+  $("playBtn").onclick = play;
+  $("againBtn").onclick = () => { stopAudio(); S.state = "ready"; readyView(); };
+  function doSend() { if (S.state !== "review") return; stopAudio(); send({audio: blob, filename: "note.webm"}); }
+  $("sendBtn").onclick = doSend;
+}
+
+/* ---------- send + result ---------- */
+async function send(p) {
+  if (S.busy) return;
+  if (!inCall()) startCallClock();
+  S.busy = true; S.state = "processing";
+  const isAudio = !!p.audio;
+  render(`<div class="center" style="margin-top:6px">${bi("Asante. Tafadhali subiri…", "Thank you. Please wait…")}</div>
+    <ul class="steps">
+      <li class="done"><span class="st">${icon("check")}</span><span class="t">Ujumbe umepokelewa<small>Message received</small></span></li>
+      <li class="${isAudio ? "doing" : "done"}" id="s2"><span class="st">${isAudio ? '<span class="spin"></span>' : icon("check")}</span><span class="t">Tunasikiliza<small>${isAudio ? "Turning speech into text (offline)" : "Typed text, no speech step"}</small></span></li>
+      <li class="${isAudio ? "" : "doing"}" id="s3"><span class="st">${isAudio ? "" : '<span class="spin"></span>'}</span><span class="t">Tunaangalia majibu<small>Checking approved answers</small></span></li>
+    </ul>
+    <div class="grow"></div><div class="center tiny muted" id="elapsed">0 s</div>`, {});
+  const t0 = Date.now();
+  const tm = setInterval(() => { $("elapsed") && ($("elapsed").textContent = Math.round((Date.now() - t0) / 1000) + " s"); }, 500);
+  const fd = new FormData();
+  fd.append("farmer_id", S.farmer);
+  if (isAudio) fd.append("audio", p.audio, p.filename || "note.webm"); else fd.append("text", p.text);
+  try {
+    const r = await api("POST", "/api/call/report", fd);
+    if (isAudio) { stepDone("s2"); stepDoing("s3"); await wait(500); }
+    stepDone("s3"); await wait(250);
+    showLast(r);
+    resultView(r);
+    pollSms();
+  } catch (e) {
+    if (e.status === 403) { S.pending = p; S.busy = false; clearInterval(tm); return consentView(); }
+    errorView("Samahani, kuna tatizo. Jaribu tena.", e.message);
+  } finally { clearInterval(tm); S.busy = false; }
+}
+function stepDone(id) { const li = $(id); if (li) { li.className = "done"; li.querySelector(".st").innerHTML = icon("check"); } }
+function stepDoing(id) { const li = $(id); if (li) { li.className = "doing"; li.querySelector(".st").innerHTML = '<span class="spin"></span>'; } }
+
+function resultView(r) {
+  if (r.needs_confirmation && r.confirmation !== "yes" && r.confirmation !== "no") {
+    S.state = "confirm";
+    const ans = (yes) => confirmAnswer(r, yes);
+    render(`<div class="res q"><div class="tag">${icon("help")} Swali · Question</div>${bi(r.confirm_sw, r.confirm_en, "xl")}</div>
+      <div class="grow"></div>
+      <div class="row2">
+        <button class="pbtn" id="k1"><span class="k">1</span><span>Ndiyo<small>Yes</small></span></button>
+        <button class="pbtn grey" id="k2"><span class="k">2</span><span>Hapana<small>No</small></span></button>
+      </div>`, {"1": () => ans(true), "2": () => ans(false), end: () => endCall()});
+    $("k1").onclick = () => ans(true); $("k2").onclick = () => ans(false);
+    return;
+  }
+  S.state = "result";
+  const fs = !!r.failsafe;
+  render(`
+    <div class="res ${fs ? "fs" : "ok"}">
+      <div class="tag">${fs ? icon("alert") + " Afisa atakupigia · Officer will call" : icon("check") + " Jibu lililothibitishwa · Checked answer"}</div>
+      ${bi(r.reply_sw, r.reply_en, fs ? "xl" : "md")}
+    </div>
+    ${fs ? `<div class="small muted center">Ujumbe wako umehifadhiwa kwa afisa.<br>Your message is saved for the officer.</div>` : ""}
+    <div class="sent">${icon("msg")} Pia imetumwa kwa SMS · Also sent by SMS</div>
+    <div class="grow"></div>
+    <button class="pbtn grey" id="endBtn"><span>Maliza simu<small>End call</small></span></button>`,
+    {end: () => endCall(), call: () => endCall()});
+  $("endBtn").onclick = () => endCall();
+}
+async function confirmAnswer(r, yes) {
+  if (S.state !== "confirm") return;
+  S.state = "confirming";
+  try {
+    const c = await api("POST", `/api/reports/${encodeURIComponent(r.report_id)}/confirm`, {yes});
+    const merged = {...r, ...c, needs_confirmation: false};
+    showLast(merged);
+    resultView(merged);
+    pollSms();
+  } catch (e) { errorView("Samahani, kuna tatizo.", e.message); }
+}
+function errorView(sw, detail) {
+  S.state = "error";
+  render(`<div class="res err"><div class="tag">${icon("alert")} Tatizo · Problem</div>${bi(sw, "Something went wrong. Please try again.")}</div>
+    <div class="small muted" style="word-break:break-word">${esc(detail)}</div>
+    <div class="grow"></div>
+    <button class="pbtn" id="retryBtn"><span>Jaribu tena<small>Try again</small></span></button>
+    <button class="pbtn light" id="endBtn"><span>Maliza<small>End call</small></span></button>`,
+    {call: () => { S.state = "ready"; readyView(); }, end: () => endCall()});
+  $("retryBtn").onclick = () => { S.state = "ready"; readyView(); };
+  $("endBtn").onclick = () => endCall();
+}
+
+/* ---------- SMS inbox + notifications ---------- */
+const KIND = {answer: ["Jibu", "Answer"], failsafe: ["Afisa atakupigia", "Officer will call"], warning: ["Tahadhari", "Warning"], confirmation: ["Uthibitisho", "Confirmation"]};
+S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set();
+function inboxView() {
+  if (inCall()) return;
+  S.state = "inbox"; S.unread = 0; updateCount();
+  render(`<div class="vtitle">${icon("msg")} Ujumbe <span class="small muted" style="font-weight:500">· Messages</span></div>
+    <div class="inbox" id="inbox">${smsHtml()}</div>`, {end: homeView, sms: homeView});
+  setTimeout(() => S.fresh.clear(), 4000);
+}
+function smsHtml() {
+  if (!S.sms.length) return `<div class="empty"><b>Hakuna ujumbe bado</b>No messages yet</div>`;
+  return S.sms.map(m => {
+    const k = KIND[m.kind] || ["SMS", "SMS"];
+    const when = m.created_at ? FV.ago(m.created_at) : "";
+    return `<div class="msg ${esc(m.kind)} ${S.fresh.has(m.id) ? "new" : ""}">
+      <div class="meta"><span>${m.kind === "warning" ? "⚠ " : ""}${esc(k[0])} · ${esc(k[1])}</span><span>${esc(when)}</span></div>
+      ${bi(m.text_sw, m.text_en)}</div>`;
+  }).join("");
+}
+function updateCount() { const c = $("homeCount"); if (c) { c.hidden = !S.unread; c.textContent = S.unread; } }
+let notifT;
+function notify(m) {
+  const k = KIND[m.kind] || ["SMS", "SMS"];
+  $("notifH").innerHTML = `${icon("msg")} SMS · Kahawa · ${esc(k[0])}`;
+  $("notifB").textContent = m.text_sw;
+  $("notif").classList.add("show");
+  clearTimeout(notifT); notifT = setTimeout(() => $("notif").classList.remove("show"), 5000);
+}
+$("notif").onclick = () => { $("notif").classList.remove("show"); if (inCall()) endCall(true); inboxView(); };
+
+let polling = false;
+async function pollSms() {
+  if (polling) return; polling = true;
+  const fid = S.farmer;
+  try {
+    const list = await api("GET", `/api/sms/${encodeURIComponent(fid)}`);
+    if (fid !== S.farmer || !Array.isArray(list)) return;
+    const fresh = list.filter(m => !S.seen.has(m.id));
+    fresh.forEach(m => S.seen.add(m.id));
+    S.sms = list;
+    if (!S.first && fresh.length) {
+      fresh.forEach(m => S.fresh.add(m.id));
+      if (S.state !== "inbox") { S.unread += fresh.length; updateCount(); }
+      notify(fresh[0]);
+    }
+    S.first = false;
+    if (S.state === "inbox") $("inbox").innerHTML = smsHtml();
+  } catch {} finally { polling = false; }
+}
+setInterval(pollSms, 2500);
+
+/* ---------- presenter tools ---------- */
+// Outcomes measured with real offline ASR on these clips (rerun if the model or lexicon changes).
+const CLIPS = [
+  ["D5", "Leaf rust, Ondera Juu", "→ checked answer right away"],
+  ["D1", "Leaf rust, Noor speaking", "→ asks “Did you say…?” (press 1)"],
+  ["D2", "Holes in berries", "→ fail-safe, officer checks the match"],
+  ["D3", "Drought", "→ fail-safe, officer queue"],
+  ["D4", "Vague, unknown problem", "→ fail-safe, officer queue"],
+];
+$("clips").innerHTML = CLIPS.map(([id, t, o]) => `<button class="clip" data-clip="${id}"><b>${id}</b><span class="d">${esc(t)}<span>${esc(o)}</span></span>${icon("play")}</button>`).join("");
+$("clips").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-clip]"); if (!b) return;
+  const name = `SYNTHETIC_${b.dataset.clip}.wav`;
+  try {
+    const r = await fetch(`/data/demo_audio/${name}`);
+    if (!r.ok) throw new Error(`clip ${name} not found (${r.status})`);
+    presenterSend({audio: await r.blob(), filename: name});
+  } catch (err) { toast("Could not load clip: " + esc(err.message), "err"); }
+});
+const SAMPLES = [
+  ["Leaf rust", "Jana nimeona kutu ya kahawa na madoa ya njano kwenye majani ya kahawa huko Ondera Juu."],
+  ["Near-match (asks 1/2)", "Kahawa yangu inakutu ye kahawa."],
+  ["Vague → fail-safe", "Shamba langu lina shida fulani, sijui ni nini."],
+  ["Berry borer", "Kuna mashimo kwenye matunda ya kahawa, na wadudu wadogo ndani."],
+];
+$("samples").innerHTML = SAMPLES.map(([l], i) => `<button data-s="${i}">${esc(l)}</button>`).join("");
+$("samples").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) $("txtIn").value = SAMPLES[+b.dataset.s][1]; };
+$("txtSend").onclick = () => {
+  const t = $("txtIn").value.trim();
+  if (!t) { toast("Type what the farmer says first, or pick a sample.", "warn"); return; }
+  presenterSend({text: t});
+};
+$("fileSend").onclick = () => {
+  const f = $("fileIn").files[0];
+  if (!f) { toast("Choose an audio file first.", "warn"); return; }
+  presenterSend({audio: f, filename: f.name});
+};
+// Presenter input = what the farmer says during a call. Goes through consent if needed.
+async function presenterSend(p) {
+  if (S.busy || ["processing", "consenting", "confirming"].includes(S.state)) { toast("Wait for the current call step to finish.", "warn"); return; }
+  stopRecording(true); stopAudio();
+  if (!inCall()) startCallClock();
+  let consented = true;
+  try { consented = (await api("GET", `/api/call/status/${encodeURIComponent(S.farmer)}`)).consented; } catch {}
+  if (!consented) { S.pending = p; return consentView(); }
+  send(p);
+}
+
+function showLast(r) {
+  $("lastSec").hidden = false;
+  const f = r.fields || {};
+  const rows = [
+    ["Report", r.report_id],
+    ["Heard", (r.asr && r.asr.transcript) || r.transcript || r.transcript_norm || "–"],
+    ["Problem", f.problem ? FV.problem(f.problem).en : "–"],
+    ["Village", f.location || "–"],
+    ["Outcome", r.needs_confirmation && !r.confirmation ? "asked farmer to confirm" : r.failsafe ? "fail-safe → officer queue" : "checked answer sent"],
+    ["Why", r.reason || "–"],
+  ];
+  $("last").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+}
+
+/* ---------- farmer + reset ---------- */
+async function loadFarmers() {
+  try {
+    const list = await api("GET", "/api/farmers");
+    if (!Array.isArray(list) || !list.length) return;
+    S.farmers = list;
+    $("farmerSel").innerHTML = list.map(f => `<option value="${esc(f.farmer_id)}">${esc(f.name)} · ${esc(f.village)}${f.farmer_id === "F001" ? " (demo)" : ""}</option>`).join("");
+    $("farmerSel").value = list.some(f => f.farmer_id === S.farmer) ? S.farmer : list[0].farmer_id;
+  } catch {}
+}
+function resetInbox() { S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set(); updateCount(); pollSms(); }
+$("farmerSel").onchange = (e) => { S.farmer = e.target.value; endCall(true); resetInbox(); };
+$("resetBtn").onclick = async () => {
+  const ok = await confirmDialog({title: "Reset demo data?", bodyHtml: "<p>Deletes all new reports and SMS, restores the synthetic seed reports, and Noor will be asked for consent again.</p>", ok: "Reset", kind: "danger"});
+  if (!ok) return;
+  try { await api("POST", "/api/admin/reset", {}); endCall(true); resetInbox(); $("lastSec").hidden = true; toast("Demo data reset.", "ok"); }
+  catch (e) { toast("Reset failed: " + esc(e.message), "err"); }
+};
+
+homeView();
+loadFarmers().then(resetInbox);
+</script>
+</body>
+</html>

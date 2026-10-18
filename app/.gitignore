@@ -1,0 +1,39 @@
+# secrets / local config
+.env
+*.env.local
+
+# virtual environments
+.venv/
+.venv-tts/
+
+# python
+__pycache__/
+*.pyc
+
+# runtime data (rebuilt from data/*.json)
+*.db
+data/uploads/
+
+# big downloads: FLEURS benchmark audio, model caches (models live in ~/.cache, never in the repo)
+data/fleurs/
+models/
+.cache/
+*.bin
+*.safetensors
+*.gguf
+
+# local logs
+docs/eval/offline_check.log
+*.log
+
+# editor
+*~
+.vscode/
+.idea/
+.DS_Store
+
+# official brief, marked Official Use Only - keep local, never publish
+docs/agri.pdf
+
+# Claude Code agent worktrees
+.claude/
