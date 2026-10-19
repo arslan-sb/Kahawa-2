@@ -247,6 +247,7 @@ function langBadge(r){
 function langLine(r){
   const a = r.asr || {};
   const bits = [];
+  if (a.lang_switched) bits.push(`<b>speech was ${esc(LANG[a.speech_lang] || a.speech_lang)}</b> (farmer pressed ${esc(LANG[a.lang] || a.lang)}; P(English) ${esc(a.p_en)})`);
   if (a.asr_model) bits.push(`speech model: ${esc(a.asr_model)}`);
   if (a.phone_line) bits.push("8 kHz phone-line copy");
   if (a.avg_logprob !== undefined && a.input === "audio") bits.push(`confidence ${Number(a.avg_logprob).toFixed(2)}`);

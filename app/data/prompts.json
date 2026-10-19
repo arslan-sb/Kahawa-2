@@ -10,7 +10,7 @@
     "lang": {
       "lg": "Ku Luganda nyiga 1. For English, press 2.",
       "en": "Ku Luganda nyiga 1. For English, press 2.",
-      "options": [{"key": "1", "value": "lg", "lg": "Luganda", "en": "Luganda"}, {"key": "2", "value": "en", "lg": "Lungereza", "en": "English"}]
+      "options": [{"key": "1", "value": "lg", "lg": "Luganda", "en": "Luganda"}, {"key": "2", "value": "en", "lg": "English", "en": "English"}]
     },
     "phone_type": {
       "lg": "Essimu yo esobola okulaga ebifaananyi n'okuggulawo linka? Nyiga 1 bw'eba esobola, 2 bw'eba tesobola.",

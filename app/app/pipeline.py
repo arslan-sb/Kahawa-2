@@ -177,11 +177,16 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
     else:
         # USE_LLM=0 (e.g. the cloud image without Ollama): lexicon only, missing fields -> "unknown"
         use_llm = use_llm and os.getenv("USE_LLM", "1") == "1"
-        ex = extract.extract(asr_info["transcript"], use_llm=use_llm, lang=lang)
+        # word list of the language actually spoken (the language check may differ from the key pressed)
+        ex = extract.extract(asr_info["transcript"], use_llm=use_llm, lang=asr_info.get("speech_lang") or lang)
     f, src = ex["fields"], ex["source"]
     if not f["location"] and farmer["village"]:
         f["location"], src["location"] = farmer["village"], "registry"
     d = decide(asr_info, ex, lang)
+    if asr_info.get("lang_switched"):
+        names = {"lg": "Luganda", "en": "English"}
+        d["reason"] += (f" | speech sounded {names.get(asr_info['speech_lang'])} (P(English)={asr_info.get('p_en')}) although the farmer"
+                        f" pressed {names.get(lang)}: transcribed as {names.get(asr_info['speech_lang'])}, SMS in {names.get(lang)}")
     # Coffee wilt etc.: always a high-priority officer task, even when an approved interim answer was sent.
     if extract.escalate_always(f["problem"], lang) and d["status"] == "auto_answered":
         d["status"] = "needs_officer"

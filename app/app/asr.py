@@ -69,10 +69,39 @@ def decode(path: str) -> np.ndarray:
     return au.decode(path, 16000)
 
 
-def transcribe(path: str, lang: str = "lg", model: str | None = None, language="__default__") -> dict:
-    name = model or model_name(lang)
-    token = language_token(lang) if language == "__default__" else language
+# ---- language double-check: a wrong key press (or an English-speaking farmer who pressed 1) must not ruin the call.
+# The stock multilingual Whisper (the English model) knows English well and has no Luganda, so we only ask it one
+# question: "is this clearly English?". Thresholds from scripts/eval_lang_check.py; KAHAWA_LANG_CHECK=0 turns it off.
+LANG_CHECK = os.getenv("KAHAWA_LANG_CHECK", "1") == "1"
+EN_SWITCH = float(os.getenv("KAHAWA_EN_SWITCH", "0.8"))   # pressed Luganda, P(English) >= this -> English model
+LG_SWITCH = float(os.getenv("KAHAWA_LG_SWITCH", "0.2"))   # pressed English, P(English) <  this -> Luganda model
+
+
+def speech_language(chosen: str, p_en: float | None) -> str:
+    """Which model to use, given the caller's key and the detector's P(English). Pure function (tested)."""
+    if p_en is None or chosen not in ("lg", "en"):
+        return chosen
+    if chosen == "lg" and p_en >= EN_SWITCH:
+        return "en"
+    if chosen == "en" and p_en < LG_SWITCH:
+        return "lg"
+    return chosen
+
+
+def english_probability(audio: np.ndarray) -> float | None:
+    try:
+        _, _, allp = load(model_name("en")).detect_language(audio, vad_filter=True, language_detection_segments=2)
+        return round(dict(allp).get("en", 0.0), 3)
+    except Exception:
+        return None  # English model missing: no check, use the key the caller pressed
+
+
+def transcribe(path: str, lang: str = "lg", model: str | None = None, language="__default__", check=None) -> dict:
     a = decode(path)
+    p_en = english_probability(a) if (LANG_CHECK if check is None else check) and model is None and lang in ("lg", "en") else None
+    speech = speech_language(lang, p_en)
+    name = model or model_name(speech)
+    token = language_token(speech) if language == "__default__" else language
     segments, info = load(name).transcribe(
         a,
         language=token,
@@ -96,9 +125,12 @@ def transcribe(path: str, lang: str = "lg", model: str | None = None, language="
         "duration_s": round(info.duration, 1),
         "asr_ok": ok,
         "asr_model": name,
-        "lang": lang,
-        "language": lang,
-        "language_name": LANG_NAMES.get(lang, lang),
+        "lang": lang,                      # what the caller pressed (SMS language)
+        "speech_lang": speech,             # what was transcribed / matched (may differ after the check)
+        "p_en": p_en,
+        "lang_switched": speech != lang,
+        "language": speech,
+        "language_name": LANG_NAMES.get(speech, speech),
         "language_token": token,
         "lang_ok": True,  # language chosen by the caller, not detected
     }

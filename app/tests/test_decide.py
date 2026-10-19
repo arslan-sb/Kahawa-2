@@ -117,3 +117,24 @@ def test_escalation_report_has_no_name_and_says_why():
 def test_lexicon_escalate_flag_only_on_coffee_wilt():
     flagged = [p for p, v in extract.load_lexicon("lg")["problems"].items() if v.get("escalate_always")]
     assert flagged == ["coffee_wilt_disease"]
+
+
+# ---- language double-check (asr.speech_language + pipeline) -------------------------------------
+from app import asr  # noqa: E402
+
+
+@pytest.mark.parametrize("chosen,p_en,expected", [
+    ("lg", None, "lg"), ("lg", 0.05, "lg"), ("lg", 0.79, "lg"), ("lg", 0.95, "en"),
+    ("en", 0.95, "en"), ("en", 0.5, "en"), ("en", 0.05, "lg"), ("sw", 0.99, "sw"),
+])
+def test_speech_language(chosen, p_en, expected):
+    assert asr.speech_language(chosen, p_en) == expected
+
+
+def test_switched_speech_uses_english_words_but_luganda_sms():
+    """Farmer pressed 1 (Luganda) but spoke English: English word list, SMS stays in Luganda, officer sees why."""
+    r = pipeline.process("F001", {"transcript": "Orange powder under the leaves", "asr_ok": True, "input": "audio",
+                                  "lang": "lg", "speech_lang": "en", "p_en": 0.97, "lang_switched": True}, use_llm=False)
+    assert r["fields"]["problem"] == "coffee_leaf_rust" and r["answer_id"] == "ans_rust"
+    assert r["reply_local"] == db.answer("ans_rust")["text_local"]  # Luganda SMS: the language the farmer chose
+    assert "although the farmer pressed Luganda" in r["reason"]
