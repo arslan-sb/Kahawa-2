@@ -27,14 +27,19 @@ echo
 echo "--- smoke test"
 B=http://localhost:$PORT ./scripts/smoke.sh || echo "!!! smoke test FAILED"
 
-echo "--- real audio: SYNTHETIC_D1.wav through Whisper (offline)"
-curl -s -X POST localhost:$PORT/api/admin/reset >/dev/null
-curl -s -H 'content-type: application/json' -d '{"farmer_id":"F001"}' localhost:$PORT/api/call/consent >/dev/null
-curl -s -F farmer_id=F001 -F audio=@data/demo_audio/SYNTHETIC_D1.wav localhost:$PORT/api/call/report \
-  | python3 -c "import json,sys; d=json.load(sys.stdin); print('transcript:', d['asr']['transcript']); print('problem:', d['fields']['problem'], '| needs_confirmation:', d.get('needs_confirmation'), '| failsafe:', d['failsafe'])"
+echo "--- real audio: one public Luganda clip through the Luganda model (offline)"
+CLIP=$(ls data/external/*/test/*.wav 2>/dev/null | grep -v _8k | head -1)
+if [ -n "$CLIP" ]; then
+  curl -s -X POST localhost:$PORT/api/admin/reset >/dev/null
+  curl -s -H 'content-type: application/json' -d '{"farmer_id":"F002"}' localhost:$PORT/api/call/consent >/dev/null
+  curl -s -F farmer_id=F002 -F audio=@"$CLIP" -F phone_line=true localhost:$PORT/api/call/report \
+    | python3 -c "import json,sys; d=json.load(sys.stdin); a=d['asr']; print('clip:', '$CLIP'); print('model:', a.get('asr_model'), '| transcript:', a.get('transcript','')[:100]); print('asr_ok:', a.get('asr_ok'), '| failsafe:', d['failsafe'])"
+else
+  echo "(no data/external clips: run scripts/import_external.py once with internet to include this step)"
+fi
 
 echo "--- local Qwen (Ollama) fills a missing crop"
-curl -s -F farmer_id=F001 -F 'text=Mimea yangu ina shida, majani yanaanguka.' localhost:$PORT/api/call/report \
+curl -s -F farmer_id=F002 -F 'text=Ebimera byange birina ekizibu, ebikoola bigwa.' localhost:$PORT/api/call/report \
   | python3 -c "import json,sys; d=json.load(sys.stdin); print('crop:', d['fields']['crop'], '(source:', d['source']['crop'] + ')', '| failsafe:', d['failsafe'])"
 
 echo "=== done $(date '+%T') - log saved to $LOG"

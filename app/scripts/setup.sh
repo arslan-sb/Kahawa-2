@@ -38,12 +38,17 @@ ollama pull qwen2.5:1.5b
 say "4/4 Offline self-check (no network used)"
 HF_HUB_OFFLINE=1 ORT_DISABLE_TELEMETRY=1 .venv/bin/python -c "
 from app import asr, extract
-asr.load()
-r = extract.extract('Jana nimeona kutu ya kahawa huko Ondera Juu', use_llm=False)
+asr.load(asr.model_name('en'))
+r = extract.extract('Ebikoola biriko obuwunga bwa kyenvu e Lukolo', use_llm=False, lang='lg')
 assert r['fields']['problem'] == 'coffee_leaf_rust', r
-print('whisper loads from disk: ok | lexicon extraction: ok')"
+print('English Whisper loads from disk: ok | Luganda word list: ok')
+try:
+    asr.load(asr.model_name('lg')); print('Luganda speech model: ok')
+except asr.ModelMissing as e:
+    print('Luganda speech model: MISSING ->', e)
+    print('  run: ./scripts/setup_build.sh && .venv-build/bin/python scripts/convert_asr.py --only allandclive')"
 curl -s http://127.0.0.1:11434/api/tags | grep -q 'qwen2.5:1.5b' && echo "qwen2.5:1.5b available locally: ok"
 
 say "offline-ready"
-echo "Start:  HF_HUB_OFFLINE=1 RESET_DB=1 .venv/bin/uvicorn app.main:app --port 8000"
+echo "Start:  HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000"
 echo "Open:   http://localhost:8000/phone.html   and   http://localhost:8000/officer.html"

@@ -94,9 +94,14 @@ Lexicons: `data/lexicon_lg.json`, `data/lexicon_en.json` (+ archived `lexicon_sw
 Config via env (`app/.env.example`): `KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`, `KAHAWA_DEFAULT_LANG`, `MIN_AVG_LOGPROB`, `MAX_NO_SPEECH`.
 
 ## Running
-- App venv: `app/.venv` (Python 3.12, `uv pip install --python .venv/bin/python …`). `.venv-tts` = build-time only.
-- Local: `cd app && HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000` → phone at `/phone.html`, officer at `/officer.html`.
-- Docker offline mode: `cd app && docker compose -f compose.offline.yml up -d`.
+Full instructions for humans: `app/README.md`. Short version (from `app/`):
+- Once, with internet: `cp .env.example .env` (add `HF_TOKEN`), `./scripts/setup.sh` (app venv `.venv`, Python 3.12,
+  English Whisper small), then the Luganda model: `./scripts/setup_build.sh && .venv-build/bin/python scripts/convert_asr.py --only allandclive`.
+- Run: `HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000` → `/phone.html`, `/officer.html`, `/demo.html`.
+  Dev switches: `PRELOAD_ASR=0`, `USE_LLM=0`, `RESET_DB=1`, `KAHAWA_DB=<file>`.
+- Install packages with `uv pip install --python .venv/bin/python …`. `.venv-build` / `.venv-tts` = build-time only.
+- Tests: `scripts/test_extract.py`, `test_failsafe.py`, `test_patterns.py`, `test_gsm7.py`, then `B=http://localhost:8000 scripts/smoke.sh`.
+- Docker (`compose.offline.yml`, `Dockerfile`, `deploy_gcloud.sh`) is NOT updated for the Luganda model yet: run natively.
 - For the demo, the phone can run on a real smartphone on the same LAN/hotspot (`--host 0.0.0.0`); mic recording needs
   HTTPS or localhost, so the fallback there is "upload a file".
 
