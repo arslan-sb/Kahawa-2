@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, farmer_id TEXT, created_
   severity TEXT, severity_why TEXT,
   label_problem TEXT, label_severity TEXT, label_basis TEXT, labelled_at TEXT);
 CREATE TABLE IF NOT EXISTS answers(id TEXT PRIMARY KEY, problem TEXT, kind TEXT, status TEXT,
-  text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT);
+  text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT,
+  steps_local TEXT, steps_en TEXT);
 CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id TEXT, created_at TEXT,
   kind TEXT, text_local TEXT, text_en TEXT, report_id TEXT, lang TEXT);
 -- One row per call (simulated today, real phone line later). Audio is kept only after consent.
@@ -31,9 +32,9 @@ CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, start
   speaker_hash TEXT, split TEXT, external_id TEXT);
 """
 # Bump when SCHEMA changes: an older data/fieldvoice.db (gitignored, rebuilt from seed JSON) is rebuilt at startup.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
-JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr", "severity_why")
+JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr", "severity_why", "steps_local", "steps_en")
 
 
 def now() -> str:
@@ -86,10 +87,12 @@ def init(reset: bool = False):
                       (f["farmer_id"], f["name"], f["village"], f.get("phone"),
                        0 if f["farmer_id"] == "F001" else 1, None, f.get("lang", DEFAULT_LANG), f.get("phone_type")))
         for a in _load("answers.json", []):
-            c.execute("INSERT INTO answers(id, problem, kind, status, text_local, text_en, source, edited, updated_at, lang)"
-                      " VALUES(?,?,?,?,?,?,?,0,?,?)",
+            c.execute("INSERT INTO answers(id, problem, kind, status, text_local, text_en, source, edited, updated_at, lang,"
+                      " steps_local, steps_en) VALUES(?,?,?,?,?,?,?,0,?,?,?,?)",
                       (a["id"], a["problem"], a.get("kind", "advice"), a["status"], a["text_local"],
-                       a["text_en"], a.get("source"), now(), a.get("lang", DEFAULT_LANG)))
+                       a["text_en"], a.get("source"), now(), a.get("lang", DEFAULT_LANG),
+                       json.dumps(a["steps_local"], ensure_ascii=False) if a.get("steps_local") else None,
+                       json.dumps(a["steps_en"], ensure_ascii=False) if a.get("steps_en") else None))
     _seed_reports()
     ext = DATA / "external" / "manifest.jsonl"  # public speech clips (scripts/import_external.py), if downloaded
     if ext.exists() and os.getenv("KAHAWA_IMPORT_EXTERNAL", "1") == "1":
@@ -199,11 +202,16 @@ def update_answer(aid: str, **kw):
 
 
 def send_sms(fid: str, kind: str, text_local: str, text_en: str, report_id: str | None = None,
-             lang: str | None = None) -> int:
+             lang: str | None = None, problem: str | None = None) -> int:
     with conn() as c:
+        f = c.execute("SELECT lang, phone_type FROM farmers WHERE farmer_id=?", (fid,)).fetchone()
         if lang is None:
-            r = c.execute("SELECT lang FROM farmers WHERE farmer_id=?", (fid,)).fetchone()
-            lang = (r["lang"] if r else None) or DEFAULT_LANG
+            lang = (f["lang"] if f else None) or DEFAULT_LANG
+    if kind == "answer" and problem and f and f["phone_type"] == "smart":  # picture page link (PLAN T3)
+        from app import infographic
+        text_local += infographic.link_suffix(problem, lang)
+        text_en += infographic.link_suffix(problem, "en")
+    with conn() as c:
         if lang == "en":  # English-speaking farmer: the SMS is the English text (library answers are bilingual)
             text_local = text_en
         cur = c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_local, text_en, report_id, lang)"

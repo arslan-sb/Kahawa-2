@@ -210,7 +210,12 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
         "priority": d["priority"], "severity": d["severity"], "severity_why": d["severity_why"],
     })
     if send_sms and not d.get("needs_confirmation"):
-        db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_local"], d["reply_en"], rid, lang)
+        sid = db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_local"], d["reply_en"], rid, lang,
+                          problem=None if d["failsafe"] else f["problem"])
+        if not d["failsafe"]:  # show exactly what was sent (may include the picture link)
+            sms = next((m for m in db.sms_for(farmer_id) if m["id"] == sid), None)
+            if sms:
+                d["reply_local"], d["reply_en"] = sms["text_local"], sms["text_en"]
     return {"report_id": rid, "farmer_id": farmer_id, "asr": asr_info, "lang": lang, **ex, **d}
 
 
@@ -223,8 +228,10 @@ def confirm(rid: str, yes: bool) -> dict:
                          status="needs_officer" if r.get("priority") == "high" else "auto_answered",
                          confidence="high", reason=r["reason"].replace("waiting for farmer to confirm",
                                                                        "farmer confirmed (pressed 1)"))
-        db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid, r.get("lang"))
-        return {"report_id": rid, "failsafe": False, "reply_local": answer_text(a, r.get("lang")), "reply_en": a["text_en"],
+        sid = db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid, r.get("lang"), problem=a["problem"])
+        sms = next((m for m in db.sms_for(r["farmer_id"]) if m["id"] == sid), {})
+        return {"report_id": rid, "failsafe": False, "reply_local": sms.get("text_local") or answer_text(a, r.get("lang")),
+                "reply_en": sms.get("text_en") or a["text_en"],
                 "answer_id": a["id"], "confirmation": "yes"}
     db.update_report(rid, confirmation="no", status="needs_officer", failsafe=1, answer_id=None,
                      reason=r["reason"].replace("waiting for farmer to confirm",
@@ -320,7 +327,7 @@ def send_stack(answer_id: str, report_ids: list) -> dict:
         if not ok:
             skipped.append({"id": rid, "reason": why}); continue
         if r["farmer_id"] not in sent_to:  # one SMS per farmer
-            db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid)
+            db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid, problem=a["problem"])
             sent_to.add(r["farmer_id"])
         db.update_report(rid, status="answered", answer_id=a["id"], failsafe=0,
                          reason=f"{r['reason']} | answered via stack ({a['id']}, officer-selected)")

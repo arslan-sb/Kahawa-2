@@ -245,7 +245,9 @@ document.querySelector('[data-k=end]').innerHTML = icon("phone").replace('class=
 const MAX_SEC = 60;
 const S = {farmer: "F001", farmers: [], state: "home", callT0: 0, rec: null, audio: null, pending: null, busy: false,
   call: null, lastResult: null, promptAudio: null};
-const bi = (sw, en, cls = "") => `<div class="sw ${cls}">${esc(sw)}</div>${en ? `<div class="en">${esc(en)}</div>` : ""}`;
+// SMS may end with a picture link (phones that open links): make it tappable.
+const linkify = (h) => h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const bi = (sw, en, cls = "") => `<div class="sw ${cls}">${linkify(esc(sw))}</div>${en ? `<div class="en">${linkify(esc(en))}</div>` : ""}`;
 // English callers read English only; everyone else the local language with English below.
 const bil = (local, en, lang, cls = "") => lang === "en" ? bi(en || local, "", cls) : bi(local, en, cls);
 

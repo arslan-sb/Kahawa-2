@@ -224,6 +224,14 @@ def dataset_export(licence: str | None = None, source: str | None = None):
                     headers={"Content-Disposition": f'attachment; filename="kahawa-dataset-{db.now()[:10]}.zip"'})
 
 
+@app.get("/i/{code}")
+def picture_page(code: str, lang: str = "lg"):
+    from fastapi.responses import HTMLResponse
+    from app import infographic
+    status, page = infographic.page(code, "en" if lang == "en" else "lg")
+    return HTMLResponse(page, status_code=status)
+
+
 @app.get("/api/calls")
 def calls():
     # Officer/dataset view: no farmer id, village comes from the linked report.
@@ -302,7 +310,7 @@ def release(rid: str, body: dict = Body(...)):
         raise HTTPException(404, "unknown report or answer")
     if a["status"] != "approved":
         raise HTTPException(400, "only officer-approved answers can be sent")
-    sid = db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid)
+    sid = db.send_sms(r["farmer_id"], "answer", a["text_local"], a["text_en"], rid, problem=a["problem"])
     db.update_report(rid, status="answered", answer_id=a["id"])
     return {"ok": True, "sms_id": sid}
 

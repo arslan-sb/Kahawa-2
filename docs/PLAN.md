@@ -123,10 +123,15 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
   SALT import could overwrite files when two speakers read the same sentence (3 of 99 clips affected; now one row per file).
 - **Done when:** pytest 23/23, smoke 43/43; browser: recorded call → corrected + labelled → appears in tab and export.
 
-### T3 🤖 Infographic page (~1 h, cut first if late)
-- [ ] `GET /i/{problem}`: mobile page, 3 numbered cards from `steps_local` / `steps_en`, simple inline SVG icons,
-  Luganda first, English toggle, < 100 KB, no external fonts (offline).
-- **Done when:** the link in a smart-phone SMS opens and shows 3 steps.
+### T3 🤖 Infographic page (~1 h) — done 2026-10-19
+- [x] `GET /i/{code}` (`app/app/infographic.py`, codes cwd/bctb/blister/cat/cbb/rust): 3 numbered cards from the
+  **approved** advice (`steps_local` / `steps_en`), Luganda first + English switch, inline SVG, no fonts/CDN, ~4 KB.
+  Draft or unknown → 404. Note: the steps come from `answers.json`; editing an answer's SMS text in the library does not
+  change its steps yet.
+- [x] Phones that open links (`phone_type=smart`) get " Ebifaananyi: <base>/i/<code>" at the end of answer SMS (never on
+  the fail-safe); base from `KAHAWA_LINK_BASE` (default http://localhost:8000). Links are tappable in the phone inbox.
+- [x] `test_gsm7.py` checks every answer + link still fits 2 SMS segments (longest: 295 of 306); `tests/test_infographic.py` (4).
+- **Done when:** pytest 27/27, smoke 43/43; page checked at phone width in Luganda and English.
 
 ### T4 👤🤖 Demo content (~2 h)
 - [ ] Luganda prompt audio: Sunbird TTS (if its terms allow) or a Luganda speaker → `data/prompts/lg/*.wav`; label

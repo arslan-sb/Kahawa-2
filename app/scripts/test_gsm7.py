@@ -35,9 +35,15 @@ def check_text(label, t, failed):
 
 def main():
     failed = []
+    from app.infographic import CODE_FOR
     for a in json.loads((ROOT / "data/answers.json").read_text(encoding="utf-8")):
         check_text(f"{a['id']} text_local", a["text_local"], failed)
         check_text(f"{a['id']} text_en", a["text_en"], failed)
+        if a["kind"] == "advice" and a["problem"] in CODE_FOR:  # + picture link for phones that open links (T3)
+            for base in ("http://localhost:8000", "https://app.kahawa.site"):
+                url = f"{base}/i/{CODE_FOR[a['problem']]}"
+                check_text(f"{a['id']} text_local + link ({base})", a["text_local"] + f" Ebifaananyi: {url}", failed)
+                check_text(f"{a['id']} text_en + link ({base})", a["text_en"] + f" Pictures: {url}", failed)
     from app.pipeline import FAILSAFE_LOCAL
     for lang, t in FAILSAFE_LOCAL.items():
         check_text(f"failsafe {lang}", t, failed)

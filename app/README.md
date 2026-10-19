@@ -75,11 +75,15 @@ HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/test_failsafe.py
 HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/test_patterns.py
 .venv/bin/python scripts/test_gsm7.py                       # every SMS: GSM-7 characters, <= 2 segments
 HF_HUB_OFFLINE=1 .venv/bin/python scripts/eval_extractor.py --set lg --no-llm   # frozen Luganda/English eval set
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python -m pytest -q tests   # decisions, severity, dataset, picture page (27)
 # full API journey (43 checks), against a running server:
 B=http://localhost:8000 ./scripts/smoke.sh
 ```
 Offline proof: `nmcli radio wifi off && ./scripts/offline_check.sh; nmcli radio wifi on`, and
 `./scripts/no_egress_check.sh` must print `NO EGRESS: 0 outbound attempts`.
+
+Officer extras: escalation report (Copy / Print) on every report, **Dataset** tab (stats + export zip),
+picture page per problem at `/i/<code>` (cwd, bctb, blister, cat, cbb, rust; `?lang=en`).
 
 ## 6. Project layout
 ```
