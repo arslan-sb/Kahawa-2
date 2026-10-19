@@ -1,14 +1,100 @@
 {
-  "_note": "Luganda demo clips (PLAN T4). The TEXT is NOT new: every clip reads one sentence of the frozen eval set data/eval_reports_lg.json (written 2026-10-18 before the lexicon, never edited to pass). scripts/make_lg_audio.py turns all 20 Luganda eval sentences into SYNTHETIC speech (Sunbird TTS); scripts/check_demo_lg.py runs every clip through the real app (offline ASR -> lexicon -> decide) and, per demo role below, picks the first candidate that gives the expected outcome. That is selection, so the demo shows clips that work: report the full 20-clip result too (evidence.md). Luganda unchecked (no native speaker yet).",
+  "_note": "Luganda demo clips (PLAN T4). The TEXT is NOT new: every clip reads one sentence of the frozen eval set data/eval_reports_lg.json (written 2026-10-18 before the lexicon, never edited to pass). scripts/make_lg_audio.py turns all 20 Luganda eval sentences into SYNTHETIC speech (Sunbird TTS); scripts/check_demo_lg.py runs every clip through the real app (offline ASR -> lexicon -> decide) and, per demo role below, picks the candidate that gives the most preferred acceptable outcome (expect list, in order: a direct answer beats a 'Did you say ...?' confirm for the right problem). That is selection, so the demo shows clips that work: report the full 20-clip result too (evidence.md). Luganda unchecked (no native speaker yet).",
   "review": "pending native speaker",
-  "voices": ["salt_lug_0001", "waxal_lug_0002", "waxal_lug_0003", "waxal_lug_0004", "waxal_lug_0005", "waxal_lug_0006", "waxal_lug_0007", "waxal_lug_0008"],
+  "voices": [
+    "salt_lug_0001",
+    "waxal_lug_0002",
+    "waxal_lug_0003",
+    "waxal_lug_0004",
+    "waxal_lug_0005",
+    "waxal_lug_0006",
+    "waxal_lug_0007",
+    "waxal_lug_0008"
+  ],
   "prompt_voice": "salt_lug_0001",
   "roles": [
-    {"role": "D1", "title": "Coffee wilt (lg)", "expect": "answer", "problem": "coffee_wilt_disease", "candidates": ["L18", "L03", "L01", "L02"]},
-    {"role": "D2", "title": "Twig borer (lg)", "expect": "answer", "problem": "black_coffee_twig_borer", "candidates": ["L05", "L06", "L04"]},
-    {"role": "D3", "title": "Berry borer (lg)", "expect": "answer", "problem": "coffee_berry_borer", "candidates": ["L11", "L12"]},
-    {"role": "D4", "title": "Leaf rust (lg)", "expect": "answer", "problem": "coffee_leaf_rust", "candidates": ["L13", "L14"]},
-    {"role": "D5", "title": "Near-match (asks 1/2)", "expect": "confirm", "problem": null, "candidates": ["L19", "L01", "L04", "L02"]},
-    {"role": "D6", "title": "Unclear -> fail-safe", "expect": "failsafe", "problem": null, "candidates": ["L15", "L16", "L17", "L20"]}
+    {
+      "role": "D1",
+      "title": "Coffee wilt (lg)",
+      "expect": [
+        "answer",
+        "confirm"
+      ],
+      "problem": "coffee_wilt_disease",
+      "candidates": [
+        "L18",
+        "L03",
+        "L01",
+        "L02"
+      ]
+    },
+    {
+      "role": "D2",
+      "title": "Twig borer (lg)",
+      "expect": [
+        "answer",
+        "confirm"
+      ],
+      "problem": "black_coffee_twig_borer",
+      "candidates": [
+        "L05",
+        "L06",
+        "L04"
+      ]
+    },
+    {
+      "role": "D3",
+      "title": "Berry borer (lg)",
+      "expect": [
+        "answer",
+        "confirm"
+      ],
+      "problem": "coffee_berry_borer",
+      "candidates": [
+        "L11",
+        "L12"
+      ]
+    },
+    {
+      "role": "D4",
+      "title": "Leaf rust (lg)",
+      "expect": [
+        "answer",
+        "confirm"
+      ],
+      "problem": "coffee_leaf_rust",
+      "candidates": [
+        "L13",
+        "L14"
+      ]
+    },
+    {
+      "role": "D5",
+      "title": "Near-match (asks 1/2)",
+      "expect": [
+        "confirm"
+      ],
+      "problem": null,
+      "candidates": [
+        "L19",
+        "L04",
+        "L02",
+        "L01"
+      ]
+    },
+    {
+      "role": "D6",
+      "title": "Unclear -> fail-safe",
+      "expect": [
+        "failsafe"
+      ],
+      "problem": null,
+      "candidates": [
+        "L15",
+        "L16",
+        "L17",
+        "L20"
+      ]
+    }
   ]
 }

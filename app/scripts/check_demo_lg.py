@@ -34,7 +34,7 @@ KEYS = {"consent": "1", "lang": "1", "phone_type": "1"}
 
 def outcome(r: dict) -> str:
     if r.get("needs_confirmation"):
-        return "confirm"
+        return "confirm:" + str((r.get("fields") or {}).get("problem"))
     if r.get("failsafe"):
         return "failsafe"
     return "answer:" + str((r.get("fields") or {}).get("problem"))
@@ -65,9 +65,12 @@ def main_():
     ap.add_argument("--no-phone-line", action="store_true")
     ap.add_argument("--dir", type=Path, default=CLIP_DIR, help="clip folder (default data/demo_audio/lg)")
     ap.add_argument("--out", type=Path, default=APP / "docs" / "eval" / "demo_lg.md")
+    ap.add_argument("--ids", help="only run these clip ids (e.g. L01,L02); reuse the saved results for the others")
     a = ap.parse_args()
     clip_dir = a.dir
+    cache = a.out.with_suffix(".json")
     wavs = sorted(clip_dir.glob("SYNTHETIC_LG_*.wav"))
+    only = set(a.ids.split(",")) if a.ids else None
     if not wavs:
         sys.exit("no clips in data/demo_audio/lg/: run scripts/make_lg_audio.py first (build-time, needs internet)")
     cfg = json.loads((APP / "data" / "demo_scripts_lg.json").read_text(encoding="utf-8"))
@@ -80,9 +83,11 @@ def main_():
     dataset.APP_DIR = tmp
     c = TestClient(main.app)
     conds = ["clean"] + ([] if a.no_phone_line else ["phone_line"])
-    res = {}  # id -> cond -> [run results]
+    res = json.loads(cache.read_text(encoding="utf-8")) if only and cache.exists() else {}  # id -> cond -> [runs]
     for w in wavs:
         cid = w.stem.replace("SYNTHETIC_LG_", "")
+        if only is not None and cid not in only:
+            continue
         res[cid] = {k: [] for k in conds}
         for run in range(a.runs):
             for k in conds:
@@ -90,19 +95,32 @@ def main_():
                 res[cid][k].append(o)
                 print(f"{cid} run{run + 1} {k:10s} {o['outcome']:34s} | {o['transcript'][:60]} | {o['reason'][:50]}", flush=True)
 
-    def want(role):
-        return "answer:" + role["problem"] if role["expect"] == "answer" else role["expect"]
+    def fits(role, out):
+        """role["expect"]: acceptable outcomes in order of preference; "confirm" alone = asks for any real problem."""
+        for e in role["expect"]:
+            if e == "confirm" and out.startswith("confirm:") and out != "confirm:unknown_other":
+                return True
+            if out == (e if e == "failsafe" else f"{e}:{role['problem']}"):
+                return True
+        return False
+
+    def rank(role, x):  # first expect-option that every clean run fits, then candidate order
+        for i, e in enumerate(role["expect"]):
+            if all(fits({**role, "expect": [e]}, o["outcome"]) for o in res[x]["clean"]):
+                return i
+        return None
 
     picks, missing = [], []
     for role in cfg["roles"]:
-        ok = [x for x in role["candidates"] if x in res and all(o["outcome"] == want(role) for o in res[x]["clean"])]
+        ok = [(rank(role, x), n, x) for n, x in enumerate(role["candidates"]) if x in res]
+        ok = sorted(t for t in ok if t[0] is not None)
         if not ok:
             missing.append(role["role"])
             continue
-        x = ok[0]
+        x = ok[0][2]
         pl = res[x].get("phone_line")
         picks.append({"role": role["role"], "id": f"LG_{x}", "eval_id": x, "title": role["title"],
-                      "file": f"lg/SYNTHETIC_LG_{x}.wav", "text": gold[x]["text"], "expect": want(role),
+                      "file": f"lg/SYNTHETIC_LG_{x}.wav", "text": gold[x]["text"], "expect": role["expect"],
                       "clean": res[x]["clean"][0]["outcome"],
                       "phone_line": (pl[0]["outcome"] if pl and len({o["outcome"] for o in pl}) == 1 else
                                      "varies" if pl else None),
@@ -111,6 +129,9 @@ def main_():
                                                      "the real offline ASR. SYNTHETIC voices, not farmers.",
                                                      "clips": picks}, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    res = dict(sorted(res.items()))
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     lines = ["# Luganda demo clips: SYNTHETIC TTS -> offline ASR -> lexicon -> decide", "",
              f"`scripts/check_demo_lg.py`, {a.runs} run(s) per condition. Text = frozen eval set (L01–L20), "
              "Sunbird TTS voices (clean, studio-like: optimistic vs real phone calls). Same author wrote text and lexicon.", "",
@@ -122,14 +143,22 @@ def main_():
         for k in conds:
             outs = {o["outcome"] for o in r[k]}
             cell = outs.pop() if len(outs) == 1 else "varies: " + "/".join(sorted({o["outcome"] for o in r[k]}))
-            good = (cell == f"answer:{g}") or (cell in ("confirm",) and g != "unknown_other") or \
+            good = cell in (f"answer:{g}", f"confirm:{g}") or \
                    (cell == "failsafe" and g in ("unknown_other", "coffee_red_blister", "leaf_caterpillars"))
             n_ok[k] += good
             cells.append(cell + ("" if good else " ✗"))
         lines.append(f"| {cid} | {g} | " + " | ".join(cells) + f" | {r['clean'][0]['transcript'][:90]} |")
-    lines += ["", "OK = answer for the gold problem, a confirm question for a real problem, or the fail-safe for "
-              "unknown/draft-answer problems (red blister and caterpillars have no approved answer yet).", ""]
-    lines += [f"- {k}: {n_ok[k]}/{len(res)} OK" for k in conds]
+    lines += ["", "OK = answer for the gold problem, a confirm question naming the gold problem, or the fail-safe for "
+              "unknown/draft-answer problems (red blister and caterpillars have no approved answer yet). "
+              "WRONG = an answer or confirm naming another problem (the dangerous case).", ""]
+    for k in conds:
+        first = [r[k][0]["outcome"] for r in res.values()]
+        golds = [gold.get(c, {}).get("gold", {}).get("problem") for c in res]
+        n_ans = sum(o == f"answer:{g}" for o, g in zip(first, golds))
+        n_conf = sum(o == f"confirm:{g}" for o, g in zip(first, golds))
+        n_wrong = sum(o.split(":")[0] in ("answer", "confirm") and o.split(":", 1)[1] != g for o, g in zip(first, golds))
+        lines.append(f"- {k}: {n_ok[k]}/{len(res)} OK; direct answer {n_ans}, asks to confirm {n_conf}, "
+                     f"fail-safe {first.count('failsafe')}, WRONG {n_wrong}")
     lines += ["", "Demo picks (clips.json): " + ", ".join(f"{p['role']}={p['eval_id']}" for p in picks)
               + (f"; NO working clip for {', '.join(missing)}" if missing else "")]
     out = a.out

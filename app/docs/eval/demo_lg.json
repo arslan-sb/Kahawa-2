@@ -1,0 +1,602 @@
+{
+ "L01": {
+  "clean": [
+   {
+    "outcome": "confirm:coffee_wilt_disease",
+    "transcript": "Emiti gyange gy'emmwanyi gikala gyonna ebikoola liwotoka ku ludda lumu ne bigwa, emiti esatu gifudde wiiki eno.",
+    "reason": "Matched 'coffee_wilt_disease' from near-match words (score 93); officer-approved answer ans_cwd; waiting for farmer to confirm",
+    "priority": "high"
+   },
+   {
+    "outcome": "confirm:coffee_wilt_disease",
+    "transcript": "Emiti gyange gy'emmwanyi gikala gyonna ebikoola liwotoka ku ludda lumu ne bigwa, emiti esatu gifudde wiiki eno.",
+    "reason": "Matched 'coffee_wilt_disease' from near-match words (score 93); officer-approved answer ans_cwd; waiting for farmer to confirm",
+    "priority": "high"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Emiti gyange egy'emmwanyi gyetala gyonna ebikoola biwotoka ku ludda lumu ne bigwa, emiti esa tugifudde wiiki eno.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Emiti gyange egy'emmwanyi gyetala gyonna ebikoola biwotoka ku ludda lumu ne bigwa, emiti esa tugifudde wiiki eno.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L02": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Omuti gwe miwanyi bwonna gukaze mu wiiki bbiri kwe kugamba bufudde, ne ku lusuku lwamuliraanwa bukiri.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Omuti gwe miwanyi bwonna gukaze mu wiiki bbiri kwe kugamba bufudde, ne ku lusuku lwamuliraanwa bukiri.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Kyakugamba busudde naye ku busuuku lwamuliraanwa obukiri.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "“obukazi mu wiikidde, kwe kugamba bufudde, ””, naye ku busukubwa muliraanwa bwe kiri.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L03": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "“Nsaba obuyambi, kofi bw’eryetuuse mu nnimiro yange, erukolo, enti gifa.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "“Nsaba obuyambi, kofi bw’eryetuuse mu nnimiro yange, erukolo, enti gifa.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Kofi bw'etuuse mu nnimiro yange erukolo etugifa.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Akofi buli lw'etuuse mu nnimiro yange era okola etugifa.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L04": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Amatabi g'emmwanyi gagala era ndabye obutuli obutono ke nnyo ku matabi.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Amatabi g'emmwanyi gagala era ndabye obutuli obutono ke nnyo ku matabi.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Amatabi d'emmwanyi gagana era ndabye obutuyo obutono ke nnyo ku matabi.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Amatabi d'emmwanyi gagana era ndabye obutuyo obutono ke nnyo ku matabi.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L05": {
+  "clean": [
+   {
+    "outcome": "answer:black_coffee_twig_borer",
+    "transcript": "Obukoobuddugavu busima mu matabi g'emmwanyi, amatabi ne gakala n'emmwanyi n'eziggwa.",
+    "reason": "Matched 'black_coffee_twig_borer' from evidence words; officer-approved answer ans_bctb",
+    "priority": "normal"
+   },
+   {
+    "outcome": "answer:black_coffee_twig_borer",
+    "transcript": "Obukoobuddugavu busima mu matabi g'emmwanyi, amatabi ne gakala n'emmwanyi n'eziggwa.",
+    "reason": "Matched 'black_coffee_twig_borer' from evidence words; officer-approved answer ans_bctb",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "answer:black_coffee_twig_borer",
+    "transcript": "Obuwubudu gavu busima mu matabi g'emmwanyi, amatabi ne gakala n'emmwanyi n'ezikwa.",
+    "reason": "Matched 'black_coffee_twig_borer' from evidence words; officer-approved answer ans_bctb",
+    "priority": "normal"
+   },
+   {
+    "outcome": "answer:black_coffee_twig_borer",
+    "transcript": "Obuwubudu gavu busima mu matabi g'emmwanyi, amatabi ne gakala n'emmwanyi n'ezikwa.",
+    "reason": "Matched 'black_coffee_twig_borer' from evidence words; officer-approved answer ans_bctb",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L06": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Twigg olwe lye lungi emwanyi zange ekizinga amata bimangi gafudde.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Twigg olwe lye lungi emwanyi zange ekizinga amata bimangi gafudde.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Mu nju emwanyi zange ekizinga amatabi mangi gafudde.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Mu nju emwanyi zange ekizinga amatabi mangi gafudde.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L07": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Emmwanyi ziriko amabala amamyufu zifuuka kye takati teziŋŋaba kwengera.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Emmwanyi ziriko amabala amamyufu zifuuka kye takati teziŋŋaba kwengera.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Nziriko amabala amamyufu zifuuka kye takadde zingaba kw'engera.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Nziriko amabala amamyufu zifuuka kye takadde zingaba kw'engera.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L08": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Kuŋŋaanya ezitannengera kuliko ebiwundu, ebimyufu, ebinene.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Kuŋŋaanya ezitannengera kuliko ebiwundu, ebimyufu, ebinene.",
+    "reason": "No officer-approved answer for 'coffee_red_blister' yet",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Omwana ezitannengera kuliko ebiwundu, ebiwunyufu, ebinene.",
+    "reason": "Problem 'coffee_red_blister' from weak near-match (88) - officer must check",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Omwana ezitannengera kuliko ebiwundu, ebiwunyufu, ebinene.",
+    "reason": "Problem 'coffee_red_blister' from weak near-match (88) - officer must check",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L09": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebisaanyi mirya ebikoola bimwanyi, ebikoola bisigadde nga bulimu ebituli.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebisaanyi mirya ebikoola bimwanyi, ebikoola bisigadde nga bulimu ebituli.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebisaanyi mirya ebikoola limwanyi, ebikoola bisigadde nga bulimu ebituli.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebisaanyi mirya ebikoola limwanyi, ebikoola bisigadde nga bulimu ebituli.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L10": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ndabyesiginganyi ku bikoola by'emmwanyi zirya ebikoola byonna.",
+    "reason": "No officer-approved answer for 'leaf_caterpillars' yet",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ndabyesiginganyi ku bikoola by'emmwanyi zirya ebikoola byonna.",
+    "reason": "No officer-approved answer for 'leaf_caterpillars' yet",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Buli ku bikoola by'emmwanyi erya ebikoola byonna.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Buli ku bikoola by'emmwanyi erya ebikoola byonna.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L11": {
+  "clean": [
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Emmwanyi zirina obutuli obutono wansi, yamunda mulimu obuuka obutono.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   },
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Emmwanyi zirina obutuli obutono wansi, yamunda mulimu obuuka obutono.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Emmwanyi zirya obutuli obutono wansi, yamunda mulimu obuwuka obutono.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   },
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Emmwanyi zirya obutuli obutono wansi, yamunda mulimu obuwuka obutono.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L12": {
+  "clean": [
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Obuuka bufunita emmwanyi, emmwanyi nnyingi ezigudde wansi zirimu obutuli.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   },
+   {
+    "outcome": "answer:coffee_berry_borer",
+    "transcript": "Obuuka bufunita emmwanyi, emmwanyi nnyingi ezigudde wansi zirimu obutuli.",
+    "reason": "Matched 'coffee_berry_borer' from evidence words; officer-approved answer ans_cbb",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "confirm:coffee_berry_borer",
+    "transcript": "Obuwuka bufunita emmwanyi, emmwanyi nnyingi ezigudde wansi girimu obutwe.",
+    "reason": "Matched 'coffee_berry_borer' from near-match words (score 94); officer-approved answer ans_cbb; waiting for farmer to confirm",
+    "priority": "normal"
+   },
+   {
+    "outcome": "confirm:coffee_berry_borer",
+    "transcript": "Obuwuka bufunita emmwanyi, emmwanyi nnyingi ezigudde wansi girimu obutwe.",
+    "reason": "Matched 'coffee_berry_borer' from near-match words (score 94); officer-approved answer ans_cbb; waiting for farmer to confirm",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L13": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebikoola by'emmwanyi biriko amabala aga kyenvu era wansi wabye waliwo obungu obwakakyungwa.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebikoola by'emmwanyi biriko amabala aga kyenvu era wansi wabye waliwo obungu obwakakyungwa.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebikoola by'emmwanyi birika nga balagaasi nvubu era wansi wabye waliwo obwombo obwakakyumbwa.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebikoola by'emmwanyi birika nga balagaasi nvubu era wansi wabye waliwo obwombo obwakakyumbwa.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L14": {
+  "clean": [
+   {
+    "outcome": "confirm:coffee_leaf_rust",
+    "transcript": "Ebikoola biggwa era biriko obuwunva obw'alangi aky'envu wansi.",
+    "reason": "Matched 'coffee_leaf_rust' from near-match words (score 94); officer-approved answer ans_rust; waiting for farmer to confirm",
+    "priority": "normal"
+   },
+   {
+    "outcome": "confirm:coffee_leaf_rust",
+    "transcript": "Ebikoola biggwa era biriko obuwunva obw'alangi aky'envu wansi.",
+    "reason": "Matched 'coffee_leaf_rust' from near-match words (score 94); officer-approved answer ans_rust; waiting for farmer to confirm",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Era ebibika obuwumba mu bw'alangira kyenvu wange.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Era ebibika obuwumba mu bw'alangira kyenvu wange.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L15": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Temuwaanyi zange tezibala bulungi omwaka buno simanyi kiki?",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Temuwaanyi zange tezibala bulungi omwaka buno simanyi kiki?",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebizibala bulungi omwaka guno simanyi kiki?",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ebizibala bulungi omwaka guno simanyi kiki?",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L16": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Enkuba tetonye ettaka likaze nnyo mu nnimiro.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Enkuba tetonye ettaka likaze nnyo mu nnimiro.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Enkuba tetonyi etatalikaze nnyo mu nnimiro.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Enkuba tetonyi etatalikaze nnyo mu nnimiro.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L17": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Njagala okumanya bbeeyi y'emmwanyi leero.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Njagala okumanya bbeeyi y'emmwanyi leero.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Njagala okumanya bbeeyi y'emmwanyi leero.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Njagala okumanya bbeeyi y'emmwanyi leero.",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L18": {
+  "clean": [
+   {
+    "outcome": "confirm:coffee_wilt_disease",
+    "transcript": "Ebikoola by'omuti gumu bifuuse kyenvu n'ebiwotoka ate omuti gwonna okalankolampola.",
+    "reason": "Matched 'coffee_wilt_disease' from near-match words (score 91); officer-approved answer ans_cwd; waiting for farmer to confirm",
+    "priority": "high"
+   },
+   {
+    "outcome": "confirm:coffee_wilt_disease",
+    "transcript": "Ebikoola by'omuti gumu bifuuse kyenvu n'ebiwotoka ate omuti gwonna okalankolampola.",
+    "reason": "Matched 'coffee_wilt_disease' from near-match words (score 91); officer-approved answer ans_cwd; waiting for farmer to confirm",
+    "priority": "high"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "“Ebikoola by'omuti gunvu, bifoose kyenvu ne biwotoka, akevu muti gunna bukalampolampola.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "“Ebikoola by'omuti gunvu, bifoose kyenvu ne biwotoka, akevu muti gunna bukalampolampola.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L19": {
+  "clean": [
+   {
+    "outcome": "confirm:black_coffee_twig_borer",
+    "transcript": "Obutuliyo butono buli ku matabi si ku nwanyi.",
+    "reason": "Matched 'black_coffee_twig_borer' from near-match words (score 93); officer-approved answer ans_bctb; waiting for farmer to confirm",
+    "priority": "normal"
+   },
+   {
+    "outcome": "confirm:black_coffee_twig_borer",
+    "transcript": "Obutuliyo butono buli ku matabi si ku nwanyi.",
+    "reason": "Matched 'black_coffee_twig_borer' from near-match words (score 93); officer-approved answer ans_bctb; waiting for farmer to confirm",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "Ku matabi si ku mwanyi.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "Ku matabi si ku mwanyi.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ },
+ "L20": {
+  "clean": [
+   {
+    "outcome": "failsafe",
+    "transcript": "“Ebisaani n'obuka bingi mu nnimiro.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "“Ebisaani n'obuka bingi mu nnimiro.”",
+    "reason": "Problem not recognised",
+    "priority": "normal"
+   }
+  ],
+  "phone_line": [
+   {
+    "outcome": "failsafe",
+    "transcript": "ankyakibisaani n'obubuka bimuyi mu nnimiro.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   },
+   {
+    "outcome": "failsafe",
+    "transcript": "“Ebisaani n'obubuka bimbi mu nnimiro”.",
+    "reason": "Low speech-recognition confidence",
+    "priority": "normal"
+   }
+  ]
+ }
+}

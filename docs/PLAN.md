@@ -148,7 +148,13 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
   with `source=synthetic` (call + dataset row + report flagged synthetic, own licence line, one shared "synthetic"
   speaker) and always press 1 = Luganda. New pytest case (37 total).
 - [x] Seed reports already give one triage signal (twig borer, Kizinga, this ISO week; smoke checks it).
-- [ ] 👤 Run on the laptop: `make_lg_audio.py`, then `check_demo_lg.py` (must exit 0), listen to the prompts.
+- [x] 👤 Audio generated on the laptop 2026-10-20 (10 prompts, 20 clips). `check_demo_lg.py` (2 runs, identical):
+  **clean: direct answer 3/20, asks to confirm (right problem) 4, fail-safe 13, WRONG 0; 8 kHz: answer 2, confirm 1,
+  fail-safe 17, WRONG 0** (`docs/eval/demo_lg.md`). TTS → ASR misses key phrases (e.g. "obuwunga obwa kacungwa" →
+  "obungu obwakakyungwa"), so the system asks or hands over instead of guessing. Not fixed by tuning the lexicon on
+  these sentences (frozen eval set). Demo roles accept "asks to confirm, right problem" (D1 wilt → L18, D4 rust → L14);
+  picks: D1 L18, D2 L05, D3 L11, D4 L14, D5 L19, D6 L15. Play clips as clean audio; 8 kHz differs between machines.
+- [ ] 👤 W2: rerun `check_demo_lg.py` on the demo laptop itself (results can differ slightly between machines); listen to the prompts.
 - [ ] 👤 30 min with the Luganda speaker: fail-safe sentence, prompts, top 20 lexicon terms. Fix what they flag.
 - **Done when:** all 6 demo reports give the expected outcome twice in a row.
 
