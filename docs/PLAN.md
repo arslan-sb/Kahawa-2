@@ -133,13 +133,22 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 - [x] `test_gsm7.py` checks every answer + link still fits 2 SMS segments (longest: 295 of 306); `tests/test_infographic.py` (4).
 - **Done when:** pytest 27/27, smoke 43/43; page checked at phone width in Luganda and English.
 
-### T4 👤🤖 Demo content (~2 h)
-- [ ] Luganda prompt audio: Sunbird TTS (if its terms allow) or a Luganda speaker → `data/prompts/lg/*.wav`; label
-  synthetic if TTS. English prompts can be TTS or recorded by the team.
-- [ ] Demo reports: 4 clear (wilt, twig borer, berry borer, leaf rust), 1 near-match, 1 fail-safe. Luganda ones from
-  SALT/WAXAL-style sentences or Sunflower-written descriptions (not from the lexicon), synthesised →
-  `data/demo_audio/SYNTHETIC_LG_*.wav` (uploaded in the phone). English ones spoken live into the mic.
-- [ ] Seed reports in fictional central-Uganda villages so the triage view has one signal.
+### T4 👤🤖 Demo content (~2 h) — code done 2026-10-20; audio needs a run on the laptop (internet + Sunbird token)
+- [x] 🤖 `scripts/make_lg_audio.py` (build-time, Sunbird TTS `POST /tasks/audio/speech`, voices `salt_lug_0001` +
+  `waxal_lug_0002..8`): Luganda prompts → `data/prompts/lg/*.wav` (played by the phone; the confirm question stays
+  text-only) and the 20 Luganda sentences of the frozen eval set → `data/demo_audio/lg/SYNTHETIC_LG_L*.wav`. Gitignored,
+  README per folder marks every file SYNTHETIC. Sunbird's docs state no terms for TTS output: check before public use.
+  English prompts: text on screen only (cut).
+- [x] 🤖 Demo roles `data/demo_scripts_lg.json`: D1 wilt, D2 twig borer, D3 berry borer, D4 leaf rust, D5 near-match,
+  D6 fail-safe, each with candidate sentences from the frozen eval set (not written from the lexicon).
+  `scripts/check_demo_lg.py` runs every clip through the real app offline (temp DB), 2 runs × clean + 8 kHz, picks the
+  first candidate per role that gives the expected outcome every run → `data/demo_audio/lg/clips.json`; full table
+  (all 20 clips, not only the picks) → `docs/eval/demo_lg.md`.
+- [x] 🤖 Presenter clip buttons read `clips.json` (role, expected outcome, 8 kHz outcome if different); clips are sent
+  with `source=synthetic` (call + dataset row + report flagged synthetic, own licence line, one shared "synthetic"
+  speaker) and always press 1 = Luganda. New pytest case (37 total).
+- [x] Seed reports already give one triage signal (twig borer, Kizinga, this ISO week; smoke checks it).
+- [ ] 👤 Run on the laptop: `make_lg_audio.py`, then `check_demo_lg.py` (must exit 0), listen to the prompts.
 - [ ] 👤 30 min with the Luganda speaker: fail-safe sentence, prompts, top 20 lexicon terms. Fix what they flag.
 - **Done when:** all 6 demo reports give the expected outcome twice in a row.
 

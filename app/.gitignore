@@ -45,3 +45,6 @@ data/external/
 
 # test caches
 .pytest_cache/
+# Generated SYNTHETIC audio (scripts/make_lg_audio.py, build-time): regenerate, never commit audio
+data/prompts/
+data/demo_audio/lg/

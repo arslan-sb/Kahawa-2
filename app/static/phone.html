@@ -195,7 +195,7 @@ body:not(.embed) .panel details>summary{display:none}
         <div class="sec">
           <h3>Play a synthetic voice clip</h3>
           <div class="clips" id="clips"></div>
-          <div class="synth-note" style="margin-top:6px">Luganda demo clips: coming (PLAN T4). Not real farmers.</div>
+          <div class="synth-note" style="margin-top:6px" id="clipNote">SYNTHETIC voices (Sunbird TTS), not real farmers. Saved with source "synthetic".</div>
         </div>
 
         <div class="sec">
@@ -544,6 +544,7 @@ async function send(p) {
   if (S.call && S.call.step === "record") fd.append("call_id", S.call.call_id);
   if (isAudio && $("plChk").checked) fd.append("phone_line", "true");
   if (isAudio) fd.append("audio", p.audio, p.filename || "note.webm"); else fd.append("text", p.text);
+  if (p.source) fd.append("source", p.source);
   try {
     const r = await api("POST", "/api/call/report", fd);
     if (isAudio) { stepDone("s2"); stepDoing("s3"); await wait(500); }
@@ -666,16 +667,23 @@ async function pollSms() {
 setInterval(pollSms, 2500);
 
 /* ---------- presenter tools ---------- */
-// Outcomes measured with real offline ASR on these clips (rerun if the model or lexicon changes).
-const CLIPS = [];  // Luganda demo audio arrives in PLAN T4 (data/demo_audio/SYNTHETIC_LG_*.wav)
-$("clips").innerHTML = CLIPS.map(([id, t, o]) => `<button class="clip" data-clip="${id}"><b>${id}</b><span class="d">${esc(t)}<span>${esc(o)}</span></span>${icon("play")}</button>`).join("");
+// Luganda demo clips + outcomes measured with the real offline ASR (scripts/check_demo_lg.py writes clips.json;
+// rerun it if the model or lexicon changes).
+const OUTCOME = {confirm: "asks “Did you say …?” 1/2", failsafe: "fail-safe → officer"};
+const outTxt = (o) => !o ? "" : o.startsWith("answer:") ? "answer: " + FV.problem(o.slice(7)).en : (OUTCOME[o] || o);
+let CLIPS = [];
+fetch("/data/demo_audio/lg/clips.json").then((r) => r.ok ? r.json() : {clips: []}).catch(() => ({clips: []})).then((d) => {
+  CLIPS = d.clips || [];
+  if (!CLIPS.length) { $("clipNote").textContent = "No Luganda clips yet: run scripts/make_lg_audio.py, then scripts/check_demo_lg.py."; return; }
+  $("clips").innerHTML = CLIPS.map((c, i) => `<button class="clip" data-clip="${i}" title="${esc(c.text)}"><b>${esc(c.role)}</b><span class="d">${esc(c.title)}<span>${esc(outTxt(c.clean))}${c.phone_line && c.phone_line !== c.clean ? " · 8 kHz: " + esc(outTxt(c.phone_line)) : ""}</span></span>${icon("play")}</button>`).join("");
+});
 $("clips").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-clip]"); if (!b) return;
-  const name = `SYNTHETIC_${b.dataset.clip}.wav`;
+  const c = CLIPS[+b.dataset.clip], name = c.file.split("/").pop();
   try {
-    const r = await fetch(`/data/demo_audio/${name}`);
+    const r = await fetch(`/data/demo_audio/${c.file}`);
     if (!r.ok) throw new Error(`clip ${name} not found (${r.status})`);
-    presenterSend({audio: await r.blob(), filename: name});
+    presenterSend({audio: await r.blob(), filename: name, source: "synthetic", lang: "1"});
   } catch (err) { toast("Could not load clip: " + esc(err.message), "err"); }
 });
 const SAMPLES = [
@@ -710,7 +718,7 @@ async function presenterSend(p) {
     startCallClock(); S.state = "pressing";
     let v = await api("POST", "/api/call/start", {farmer_id: S.farmer});
     S.call = v;
-    const keyFor = {consent: "1", lang: $("langSel").value, phone_type: $("ptSel").value};
+    const keyFor = {consent: "1", lang: p.lang || $("langSel").value, phone_type: $("ptSel").value};
     for (let i = 0; i < 5 && v.step !== "record"; i++) {
       if (!keyFor[v.step]) throw new Error("unexpected step " + v.step);
       v = await api("POST", "/api/call/key", {call_id: v.call_id, step: v.step, key: keyFor[v.step]});

@@ -15,6 +15,7 @@ from app import db
 
 APP_DIR = Path(__file__).resolve().parent.parent
 OWN_LICENCE = "Kahawa own data: recorded with farmer consent ({v}); not for redistribution"
+SYNTHETIC_LICENCE = "SYNTHETIC: TTS of team-written text (data/demo_audio/lg/README.md); not a real farmer's voice"
 SPLIT_SALT = "kahawa-split-v1"
 PROBLEMS = None  # filled lazily from extract.PROBLEMS
 SEVERITIES = ("low", "medium", "high")
@@ -30,10 +31,16 @@ def split_for(spk: str) -> str:
     return "test" if b == 0 else "dev" if b == 1 else "train"
 
 
-def on_call_audio(call_id: str, farmer_id: str, asr: dict, consent_version: str | None) -> dict:
-    """Dataset fields for a browser-phone call with audio."""
-    spk = speaker_hash(f"farmer:{farmer_id}")
-    return {"licence": OWN_LICENCE.format(v=consent_version or "?"), "asr_model": asr.get("asr_model"),
+def on_call_audio(call_id: str, farmer_id: str, asr: dict, consent_version: str | None, source: str = "web") -> dict:
+    """Dataset fields for a browser-phone call with audio. A synthetic (TTS) clip is not the farmer's voice:
+    its own licence line and one shared 'synthetic' speaker, so it never lands in a real speaker's split."""
+    if source == "synthetic":
+        spk = speaker_hash("synthetic:tts")
+        lic = SYNTHETIC_LICENCE
+    else:
+        spk = speaker_hash(f"farmer:{farmer_id}")
+        lic = OWN_LICENCE.format(v=consent_version or "?")
+    return {"licence": lic, "asr_model": asr.get("asr_model"),
             "transcript_machine": asr.get("transcript"), "speaker_hash": spk, "split": split_for(spk)}
 
 

@@ -35,6 +35,15 @@ cp .env.example .env                # then put your HF_TOKEN (and optional SUNBI
 ```
 Models go to `models/` and `~/.cache/huggingface`, never into git. After this the app needs no internet.
 
+Luganda demo audio (SYNTHETIC, Sunbird TTS; needs `SUNBIRD_API_TOKEN` in `.env`), then the offline check:
+```bash
+.venv-build/bin/python scripts/make_lg_audio.py      # -> data/prompts/lg/*.wav + data/demo_audio/lg/SYNTHETIC_LG_L*.wav
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py   # 2 runs per clip; picks the 6 demo clips
+```
+The first writes the IVR prompt audio and the 20 Luganda sentences of the frozen eval set as speech (gitignored,
+each folder gets a README marking every file SYNTHETIC). The second plays every clip through the real app offline
+(temp database), writes `data/demo_audio/lg/clips.json` (the presenter's clip buttons) and `docs/eval/demo_lg.md`.
+
 Optional (evaluation only, not needed to run the demo):
 ```bash
 .venv-build/bin/python scripts/import_external.py --source all --n 150   # public Luganda speech: FLEURS, WAXAL, SALT
@@ -59,7 +68,8 @@ If the Luganda model is missing the app still runs: Luganda voice notes then get
 
 ## 4. Demo flow (about 3 minutes)
 1. **Phone → Kuba Kahawa (Call):** 1 agree to recording → 1 Luganda → phone type (1 opens links / 2 basic).
-2. **Record** a voice note, or in **Presenter tools** pick a sample sentence (e.g. *Twig borer (lg)*) and *Send as a call*.
+2. **Record** a voice note, or in **Presenter tools** play a **synthetic Luganda clip** (D1–D6, saved with source
+   `synthetic`), or pick a sample sentence (e.g. *Twig borer (lg)*) and *Send as a call*.
    Tick **Phone-line quality** to transcribe an 8 kHz copy, like a real call.
 3. Answer the two keypad questions (trees affected, since when) → the **checked answer** shows and arrives as SMS.
 4. *Near-match* sample → the phone asks *"Oyogedde nti …? 1 Yee / 2 Nedda"* before answering.
@@ -91,9 +101,11 @@ app/        main.py (API), callflow.py (simulated IVR steps), asr.py (speech-to-
             phone-line copy), extract.py (word lists + Qwen), pipeline.py (matching, fail-safe, escalation, patterns), db.py
 static/     phone.html (farmer), officer.html (officer), demo.html, common.js/css — plain HTML, no build, no CDN
 data/       lexicon_lg.json, lexicon_en.json, answers.json, prompts.json, farmers.json, seed_reports.json,
-            eval_reports_lg.json (frozen eval set); gitignored: calls/ (audio per call), external/ (public speech)
+            eval_reports_lg.json (frozen eval set), demo_scripts_lg.json (demo roles); gitignored: calls/ (audio per call),
+            external/ (public speech), prompts/ and demo_audio/lg/ (generated synthetic audio)
 models/     converted speech models (gitignored)
 scripts/    setup.sh, setup_build.sh, import_external.py, convert_asr.py, eval_asr_lg.py, eval_extractor.py,
+            make_lg_audio.py (TTS, build-time), check_demo_lg.py, eval_lang_check.py,
             test_*.py, smoke.sh, offline_check.sh, no_egress_check.sh
 docs/       evidence.md (all numbers + caveats), models.md, eval/ outputs
 web/        Next.js UI from the hackathon: FROZEN, not updated for the Luganda MVP

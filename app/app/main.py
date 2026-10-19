@@ -107,7 +107,9 @@ def save_audio(data: bytes, call_id: str, filename: str | None, mime: str | None
 @app.post("/api/call/report")
 async def call_report(farmer_id: str = Form("F001"), call_id: str | None = Form(None),
                       audio: UploadFile | None = File(None), text: str | None = Form(None),
-                      phone_line: bool = Form(False)):
+                      phone_line: bool = Form(False), source: str = Form("web")):
+    if source not in ("web", "synthetic"):  # synthetic = presenter's TTS demo clip, never a real voice
+        raise HTTPException(400, "source must be 'web' or 'synthetic'")
     if call_id:
         call = db.call(call_id)
         if not call:
@@ -146,10 +148,12 @@ async def call_report(farmer_id: str = Form("F001"), call_id: str | None = Form(
     else:
         a = {"transcript": (text or "").strip(), "asr_ok": bool(text and text.strip()), "input": "typed"}
     a["lang"] = lang
-    r = pipeline.process(farmer_id, a)
+    r = pipeline.process(farmer_id, a, synthetic=source == "synthetic")
     r["call_id"] = call_id
+    if source != "web":
+        db.update_call(call_id, source=source)
     if audio_info:  # dataset row fields (licence, model, machine transcript, pseudonymous speaker, split)
-        audio_info.update(dataset.on_call_audio(call_id, farmer_id, a, call.get("consent_version")))
+        audio_info.update(dataset.on_call_audio(call_id, farmer_id, a, call.get("consent_version"), source=source))
     r["next"] = callflow.after_report(call_id, r["report_id"], bool(r.get("needs_confirmation")), audio_info)
     return r
 

@@ -108,3 +108,19 @@ def test_import_external_manifest(client, tmp_path):
     assert (g["clips"], g["corrected"], g["split"]["test"]) == (1, 1, 1)
     z = zipfile.ZipFile(io.BytesIO(main.app and dataset.export_zip(licence="CC-BY")))
     assert len(z.read("metadata.jsonl").decode().splitlines()) == 1
+
+
+def test_synthetic_clip_is_labelled_synthetic_not_farmer(client):
+    """Presenter's TTS clip: source 'synthetic', synthetic licence, report flagged, not the farmer's speaker hash."""
+    v = client.post("/api/call/start", json={"farmer_id": "F002"}).json()
+    v = client.post("/api/call/key", json={"call_id": v["call_id"], "step": "lang", "key": "1"}).json()
+    r = client.post("/api/call/report", data={"call_id": v["call_id"], "source": "synthetic"},
+                    files={"audio": ("SYNTHETIC_LG_L13.wav", wav_bytes(), "audio/wav")}).json()
+    row = db.call(r["call_id"])
+    assert row["source"] == "synthetic" and row["licence"].startswith("SYNTHETIC")
+    assert row["speaker_hash"] != dataset.speaker_hash("farmer:F002")
+    assert db.report(r["report_id"])["synthetic"]
+    groups = {g["source"] for g in client.get("/api/dataset/stats").json()["groups"]}
+    assert "synthetic" in groups and "web" not in groups
+    bad = client.post("/api/call/report", data={"farmer_id": "F002", "text": "x", "source": "radio"})
+    assert bad.status_code == 400
