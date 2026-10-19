@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 os.environ["USE_LLM"] = "0"
+os.environ["KAHAWA_IMPORT_EXTERNAL"] = "0"  # tests never load the downloaded public clips
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import offline  # noqa: E402,F401  (first: onnxruntime telemetry off)
 from app import callflow, db, extract, pipeline  # noqa: E402

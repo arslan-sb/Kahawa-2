@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, farmer_id TEXT, created_
   village TEXT, crop TEXT, problem TEXT, symptom_tags TEXT, transcript TEXT, transcript_norm TEXT,
   evidence_spans TEXT, source TEXT, asr TEXT, confidence TEXT, failsafe INTEGER, reason TEXT,
   status TEXT, answer_id TEXT, synthetic INTEGER, input TEXT, confirmation TEXT, lang TEXT, priority TEXT,
-  severity TEXT, severity_why TEXT);
+  severity TEXT, severity_why TEXT,
+  label_problem TEXT, label_severity TEXT, label_basis TEXT, labelled_at TEXT);
 CREATE TABLE IF NOT EXISTS answers(id TEXT PRIMARY KEY, problem TEXT, kind TEXT, status TEXT,
   text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT);
 CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id TEXT, created_at TEXT,
@@ -24,10 +25,13 @@ CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id T
 CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, started_at TEXT, ended_at TEXT,
   step TEXT, source TEXT, lang TEXT, consent_version TEXT, consent_at TEXT, refused INTEGER DEFAULT 0,
   phone_type TEXT, trees TEXT, since TEXT, report_id TEXT, audio_path TEXT, audio_sha256 TEXT,
-  audio_bytes INTEGER, duration_s REAL, sample_rate INTEGER, mime TEXT, audio_8k_path TEXT);
+  audio_bytes INTEGER, duration_s REAL, sample_rate INTEGER, mime TEXT, audio_8k_path TEXT,
+  -- dataset fields (PLAN T2): every audio clip is one dataset row
+  licence TEXT, asr_model TEXT, transcript_machine TEXT, transcript_corrected TEXT, corrected_at TEXT,
+  speaker_hash TEXT, split TEXT, external_id TEXT);
 """
 # Bump when SCHEMA changes: an older data/fieldvoice.db (gitignored, rebuilt from seed JSON) is rebuilt at startup.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
 JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr", "severity_why")
 
@@ -87,6 +91,10 @@ def init(reset: bool = False):
                       (a["id"], a["problem"], a.get("kind", "advice"), a["status"], a["text_local"],
                        a["text_en"], a.get("source"), now(), a.get("lang", DEFAULT_LANG)))
     _seed_reports()
+    ext = DATA / "external" / "manifest.jsonl"  # public speech clips (scripts/import_external.py), if downloaded
+    if ext.exists() and os.getenv("KAHAWA_IMPORT_EXTERNAL", "1") == "1":
+        from app import dataset
+        dataset.import_external(ext)
 
 
 def _seed_time(days_ago: int, now: datetime) -> datetime:
@@ -138,9 +146,12 @@ def insert_report(d: dict):
 
 
 def reports():
-    # Officer view: village, never the farmer's name.
+    # Officer view: village, never the farmer's name. call_id + corrected transcript for the dataset block.
     with conn() as c:
-        rs = [row(r) for r in c.execute("SELECT * FROM reports ORDER BY created_at DESC")]
+        rs = [row(r) for r in c.execute(
+            "SELECT r.*, c.call_id AS call_id, c.transcript_corrected AS transcript_corrected,"
+            " c.audio_path IS NOT NULL AS has_audio FROM reports r LEFT JOIN calls c ON c.report_id = r.id"
+            " ORDER BY r.created_at DESC")]
     for r in rs:
         r.pop("farmer_id", None)
     return rs

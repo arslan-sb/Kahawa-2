@@ -8,7 +8,7 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import asr, callflow, db, pipeline
+from app import asr, callflow, dataset, db, pipeline
 
 CALLS_DIR = Path(__file__).resolve().parent.parent / "data" / "calls"  # gitignored: raw audio, kept after consent
 
@@ -148,6 +148,8 @@ async def call_report(farmer_id: str = Form("F001"), call_id: str | None = Form(
     a["lang"] = lang
     r = pipeline.process(farmer_id, a)
     r["call_id"] = call_id
+    if audio_info:  # dataset row fields (licence, model, machine transcript, pseudonymous speaker, split)
+        audio_info.update(dataset.on_call_audio(call_id, farmer_id, a, call.get("consent_version")))
     r["next"] = callflow.after_report(call_id, r["report_id"], bool(r.get("needs_confirmation")), audio_info)
     return r
 
@@ -183,6 +185,43 @@ def call_audio(call_id: str, variant: str = "original"):
     if not p.resolve().is_relative_to(CALLS_DIR.resolve()) or not p.exists():
         raise HTTPException(404, "no audio for this call")
     return FileResponse(p)
+
+
+# ---- dataset (PLAN T2) ------------------------------------------------------------
+
+@app.put("/api/calls/{call_id}/transcript")
+def correct_transcript(call_id: str, body: dict = Body(...)):
+    if not db.call(call_id):
+        raise HTTPException(404, "unknown call")
+    text = (body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(400, "empty transcript")
+    dataset.correct_transcript(call_id, text)
+    return {"ok": True}
+
+
+@app.put("/api/reports/{rid}/label")
+def label_report(rid: str, body: dict = Body(...)):
+    if not db.report(rid):
+        raise HTTPException(404, "unknown report")
+    try:
+        dataset.label(rid, body.get("problem"), body.get("severity"), body.get("label_basis"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.get("/api/dataset/stats")
+def dataset_stats():
+    return dataset.stats()
+
+
+@app.get("/api/dataset/export")
+def dataset_export(licence: str | None = None, source: str | None = None):
+    from fastapi.responses import Response
+    data = dataset.export_zip(licence, source)
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="kahawa-dataset-{db.now()[:10]}.zip"'})
 
 
 @app.get("/api/calls")

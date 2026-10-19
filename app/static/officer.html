@@ -140,6 +140,16 @@ footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);fon
   .hitl{display:none}
   .sgrid,.lgrid{grid-template-columns:1fr}
 }
+/* dataset tab */
+.dtable{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dtable th,.dtable td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.dtable th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2)}
+.dtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dtable tr.tot td{font-weight:700;background:var(--surface-2)}
+.dsrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.dsedit textarea{width:100%;min-height:64px;font:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px}
+.dsedit select{font:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;background:#fff}
+.dsedit .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -154,6 +164,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);fon
     <button role="tab" data-tab="inbox" class="on"><span id="tiInbox"></span>Inbox <span class="n" id="nInbox">0</span></button>
     <button role="tab" data-tab="signals"><span id="tiSig"></span>Triage signals <span class="n" id="nSig">0</span></button>
     <button role="tab" data-tab="library"><span id="tiLib"></span>Answer library <span class="n" id="nLib">0</span></button>
+    <button role="tab" data-tab="dataset"><span id="tiData"></span>Dataset <span class="n" id="nData">0</span></button>
   </nav>
 </header>
 
@@ -198,6 +209,11 @@ footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);fon
     </div>
     <div class="lgrid" id="lgrid"></div>
   </section>
+  <!-- DATASET -->
+  <section class="view" id="v-dataset" hidden>
+    <div class="vhead"><div><h2>Dataset</h2><p>Every voice note is kept (after consent) with its transcript and your label. This is how the Luganda model gets better.</p></div></div>
+    <div id="dsBody"></div>
+  </section>
 </main>
 <footer>Seed reports and demo voices are <b style="color:var(--violet)">SYNTHETIC</b>. Triage signals are prompts for the officer to check, not outbreak detection or a diagnosis.</footer>
 
@@ -207,7 +223,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 24px 28px;color:var(--muted);fon
 const {$, esc, icon, api, toast, confirmDialog, problem, pchip} = FV;
 $("mark").innerHTML = icon("leaf");
 $("hitl").innerHTML = icon("users") + " AI sorts and flags. Only you release answers.";
-$("tiInbox").innerHTML = icon("inbox"); $("tiSig").innerHTML = icon("signal"); $("tiLib").innerHTML = icon("book");
+$("tiInbox").innerHTML = icon("inbox"); $("tiSig").innerHTML = icon("signal"); $("tiLib").innerHTML = icon("book"); $("tiData").innerHTML = icon("mic");
 $("sigExplain").innerHTML = icon("alert") + "<div>These are <b>signals for you to check</b>, not a diagnosis and not outbreak detection. Open the reports, call a farmer or visit before warning a village. Only approved warnings from the library can be sent.</div>";
 
 const S = {stacks: [], untick: new Set(), reports: [], answers: [], patterns: [], farmers: [], tab: "inbox", filter: "needs", libFilter: "all",
@@ -289,6 +305,7 @@ async function load() {
   if (pat.status === "fulfilled") S.patterns = pat.value || [];
   if (far.status === "fulfilled") S.farmers = far.value || [];
   try { S.stacks = await api("GET", "/api/stacks"); } catch { S.stacks = []; }
+  try { S.dstats = await api("GET", "/api/dataset/stats"); } catch { S.dstats = null; }
   $("live").classList.toggle("bad", !ok);
   $("liveTxt").textContent = ok ? "Live · updated " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"})
     : "Server not reachable, retrying…";
@@ -304,13 +321,14 @@ function renderAll() {
   if (changed("signals", [S.patterns, S.answers, S.warned, S.farmers.length])) renderSignals();
   if (changed("stacks", [S.stacks, S.answers, [...S.untick]])) renderStacks();
   if (!S.editing.size && changed("lib", [S.answers, S.libFilter])) renderLibrary();
+  if (changed("dataset", [S.dstats])) renderDataset();
 }
 
 /* ---------- tabs ---------- */
 function setTab(t) {
   S.tab = t;
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["inbox", "signals", "library"].forEach(v => $("v-" + v).hidden = v !== t);
+  ["inbox", "signals", "library", "dataset"].forEach(v => $("v-" + v).hidden = v !== t);
   history.replaceState(null, "", "#" + t);
 }
 document.querySelector("nav.tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); };
@@ -420,6 +438,18 @@ function renderDetail() {
           <span id="escAudio"></span>
         </div>
       </div>
+      ${r.has_audio ? `<div class="blk dsedit"><h4>Dataset: correct and label</h4>
+        <div class="small muted" style="margin-bottom:6px">Fix what the farmer really said (the machine transcript stays saved too), then give the true problem.</div>
+        <textarea id="dsText">${esc(r.transcript_corrected || r.transcript || "")}</textarea>
+        <div class="row"><button class="btn sm ghost" id="dsSaveText">${icon("check")} Save transcript</button>
+          <span class="small muted">${r.transcript_corrected ? "Corrected ✓" : "Machine transcript, not corrected yet"}</span></div>
+        <div class="row">
+          <select id="dsProb">${Object.keys(FV.PROBLEMS).map(k => `<option value="${k}" ${k === (r.label_problem || r.problem) ? "selected" : ""}>${esc(problem(k).en)}</option>`).join("")}</select>
+          <select id="dsSev"><option value="">Severity –</option>${["low", "medium", "high"].map(v => `<option ${v === (r.label_severity || "") ? "selected" : ""}>${v}</option>`).join("")}</select>
+          <select id="dsBasis"><option value="phone" ${r.label_basis !== "visit" ? "selected" : ""}>checked by phone</option><option value="visit" ${r.label_basis === "visit" ? "selected" : ""}>confirmed on a visit</option></select>
+          <button class="btn sm ghost" id="dsSaveLabel">${icon("check")} Save label</button>
+          <span class="small muted">${r.label_problem ? `Labelled: ${esc(problem(r.label_problem).en)} (${esc(r.label_basis || "")})` : "Not labelled yet"}</span>
+        </div></div>` : ""}
       <div class="blk" id="sendBlk">${sendBlock(r)}</div>
     </div>`;
   bindDetail(r);
@@ -455,6 +485,16 @@ function sendBlock(r) {
 }
 function bindDetail(r) {
   $("backBtn").onclick = () => select(null);
+  if ($("dsSaveText")) $("dsSaveText").onclick = async () => {
+    try { await api("PUT", `/api/calls/${encodeURIComponent(r.call_id)}/transcript`, {text: $("dsText").value});
+      toast("Transcript saved to the dataset.", "ok"); S.keys = {}; await load(); }
+    catch (e) { toast("Could not save: " + esc(e.message), "err"); }
+  };
+  if ($("dsSaveLabel")) $("dsSaveLabel").onclick = async () => {
+    try { await api("PUT", `/api/reports/${encodeURIComponent(r.id)}/label`, {problem: $("dsProb").value, severity: $("dsSev").value || null, label_basis: $("dsBasis").value});
+      toast("Label saved.", "ok"); S.keys = {}; await load(); }
+    catch (e) { toast("Could not save: " + esc(e.message), "err"); }
+  };
   const esc_ = () => api("GET", `/api/reports/${encodeURIComponent(r.id)}/escalation`);
   $("escCopy").onclick = async () => {
     try { const e = await esc_(); await navigator.clipboard.writeText(e.markdown); toast("Escalation report copied.", "ok"); }
@@ -491,6 +531,32 @@ function bindDetail(r) {
       S.keys = {}; await load();
     } catch (e) { toast("Could not send: " + esc(e.message), "err"); b.disabled = false; b.innerHTML = icon("send") + " Send to farmer by SMS"; }
   };
+}
+
+/* ---------- dataset ---------- */
+function renderDataset() {
+  const d = S.dstats;
+  $("nData").textContent = d ? d.total.clips : 0;
+  if (!d) { $("dsBody").innerHTML = `<div class="card empty"><b>Dataset not reachable</b>Retrying…</div>`; return; }
+  const SRC = (s) => s === "web" ? "Phone calls (people speaking)" : s.startsWith("external:") ? `Public speech: ${s.slice(9).toUpperCase()}` : s;
+  const LG = {lg: "Luganda", en: "English"};
+  const dur = (sec) => sec < 60 ? `${Math.round(sec)} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`;
+  const rows = d.groups.map(g => `<tr><td>${esc(SRC(g.source))}</td><td>${esc(LG[g.lang] || g.lang)}</td><td class="n">${g.clips}</td><td class="n">${dur(g.seconds)}</td>
+    <td class="n">${g.speakers || "–"}</td><td class="n">${g.corrected}</td><td class="n">${g.labelled}</td><td class="n">${g.split.train} / ${g.split.dev} / ${g.split.test}</td></tr>`).join("");
+  const t = d.total;
+  $("dsBody").innerHTML = `
+    <table class="dtable"><thead><tr><th>Source</th><th>Language</th><th style="text-align:right">Clips</th><th style="text-align:right">Audio</th>
+      <th style="text-align:right">Speakers</th><th style="text-align:right">Transcript checked</th><th style="text-align:right">Labelled</th><th style="text-align:right">Train / dev / test</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="muted">No audio yet. Voice notes from the phone appear here.</td></tr>`}
+      <tr class="tot"><td>Total</td><td></td><td class="n">${t.clips}</td><td class="n">${dur(t.seconds)}</td><td class="n">${t.speakers}</td><td class="n">${t.corrected}</td><td class="n">${t.labelled}</td><td></td></tr></tbody></table>
+    <div class="small muted" style="margin-top:8px">${esc(d.note)} Typed reports (no audio, not in the dataset): ${d.typed_reports_without_audio}.
+      Public speech is read speech or picture descriptions, not farm calls; its transcripts come from the dataset authors.</div>
+    <div class="dsrow">
+      <a class="btn sm" href="/api/dataset/export" download>${icon("send")} Export all (zip)</a>
+      <a class="btn sm ghost" href="/api/dataset/export?source=web" download>Our calls only</a>
+      <a class="btn sm ghost" href="/api/dataset/export?licence=CC-BY" download>Openly licensed only (CC-BY)</a>
+      <span class="small muted">Hugging Face audiofolder layout: metadata.jsonl + audio/. Our calls are consent-based: do not redistribute.</span>
+    </div>`;
 }
 
 /* ---------- signals ---------- */
@@ -640,8 +706,8 @@ $("lgrid").onclick = async (e) => {
 
 /* ---------- start ---------- */
 const start = (location.hash || "").slice(1);
-if (["inbox", "signals", "library"].includes(start)) setTab(start);
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["inbox", "signals", "library"].includes(t) && t !== S.tab) setTab(t); });
+if (["inbox", "signals", "library", "dataset"].includes(start)) setTab(start);
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["inbox", "signals", "library", "dataset"].includes(t) && t !== S.tab) setTab(t); });
 renderDetail();
 load();
 setInterval(load, 4000);

@@ -107,8 +107,12 @@ def _hf_stream(repo, config, split, n, source):
         if not raw:
             continue
         a16 = au.decode(io.BytesIO(raw), 16000)
-        cid = str(ex.get("id") or ex.get("audio_id") or i).replace("/", "_")
         spk = ex.get("speaker_id") or ex.get("speaker") or ex.get("speaker_id_hash")
+        # SALT: several speakers read the same sentence id -> include the speaker (and index) so files never overwrite
+        cid = str(ex.get("id") or ex.get("audio_id") or i).replace("/", "_")
+        cid = f"{cid}_{str(spk).replace('/', '_')}" if spk is not None else cid
+        if any(r["id"] == f"{source}:{cid}" for r in out):
+            cid = f"{cid}_{i}"
         out.append(save_clip(source, split, cid, a16, {"speaker_id": None if spk is None else str(spk),
                                                       "gender": ex.get("gender"), "transcript": text}))
         if len(out) >= n:

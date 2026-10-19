@@ -108,18 +108,20 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 - [x] Fixed: officer screen showed the old Swahili fail-safe and an "SW" label.
 - **Done when:** pytest green (18/18); smoke 43/43; escalation report renders for a fail-safe and a coffee-wilt report.
 
-### T2 🤖 Dataset capture + Dataset tab (~3 h)
-- [ ] `calls` table gains: `report_id, source, lang, audio_path, audio_8k_path, sha256, duration_s, sample_rate,
-  licence, consent_version, asr_model, transcript_machine, transcript_corrected, corrected_at, problem_ai,
-  problem_officer, severity, label_basis (phone|visit), phone_type, speaker_hash, split`.
-  `split` = hash(speaker_hash) → train/dev/test 80/10/10 (by speaker, never by clip).
-- [ ] `scripts/import_external.py --to-db` loads external clips (`source=external:<name>`).
-- [ ] Routes: `PUT /api/calls/{id}/transcript`, `PUT /api/reports/{id}/label`, `GET /api/dataset/stats`,
-  `GET /api/dataset/export?licence=` (zip: `manifest.jsonl` + `audio/`, Hugging Face `audiofolder` layout).
-- [ ] Officer UI: transcript edit box + label dropdowns per report; **Dataset tab**: clips and hours by source/lang,
-  % corrected, % labelled, export button.
-- **Done when:** after two phone reports + imported external clips, the tab shows all three sources, a correction is
-  saved, and the export zip opens with matching manifest lines.
+### T2 🤖 Dataset capture + Dataset tab (~3 h) — done 2026-10-19
+- [x] `calls` = one dataset row per audio clip: source, lang, licence, consent_version, asr_model, machine transcript,
+  corrected transcript, pseudonymous speaker hash, split (per speaker: train/dev/test 80/10/10), external id.
+  Reports carry the officer label (problem, severity, phone/visit). `app/app/dataset.py`.
+- [x] Public clips (`data/external/manifest.jsonl`) load automatically into fresh databases (`KAHAWA_IMPORT_EXTERNAL=0` to skip):
+  396 clips, 1.9 h, 140 speakers, all test splits, reference transcripts from the dataset authors.
+- [x] Routes: `PUT /api/calls/{id}/transcript`, `PUT /api/reports/{id}/label`, `GET /api/dataset/stats`,
+  `GET /api/dataset/export?licence=&source=` (zip: `metadata.jsonl` + `audio/`, Hugging Face audiofolder).
+- [x] Officer: "Dataset: correct and label" block on reports with audio; **Dataset tab** (clips, audio time, speakers,
+  checked, labelled, split per source/language; export all / our calls / CC-BY only).
+- [x] `app/tests/test_dataset.py` (5 tests): audio call → row (no farmer id), same speaker → same split, correct + label +
+  export, refused call → no row, external import (no duplicates). Fixed on the way: dataset rows leaked `farmer_id`;
+  SALT import could overwrite files when two speakers read the same sentence (3 of 99 clips affected; now one row per file).
+- **Done when:** pytest 23/23, smoke 43/43; browser: recorded call → corrected + labelled → appears in tab and export.
 
 ### T3 🤖 Infographic page (~1 h, cut first if late)
 - [ ] `GET /i/{problem}`: mobile page, 3 numbered cards from `steps_local` / `steps_en`, simple inline SVG icons,
