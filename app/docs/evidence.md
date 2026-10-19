@@ -1,6 +1,24 @@
 # Evidence
 
-Measured results for Field Voice, run on our laptop with no network.
+Measured results, run on our laptop (Intel i5-1135G7, CPU only) with no network. Updated 2026-10-20.
+
+## Luganda MVP at a glance (current)
+
+| What | Result | Caveat | Section |
+|---|---|---|---|
+| Luganda speech-to-text (`allandclive/whisper-small-luganda`) | WAXAL WER **25.2%** (16 kHz), **47.1%** (8 kHz phone line); beat the WAXAL model on all 3 sources | 30 test clips per cell; phone line is simulated | [Luganda speech-to-text](#luganda-speech-to-text-2026-10-18-luganda-mvp) |
+| Extractor on typed text (frozen eval set, 30 reports) | **93% correct problem, 0/22 confident-wrong**, 6/6 unclear → officer | same author wrote sentences and word lists; typed, no ASR | [Extractor](#luganda--english-extractor-2026-10-18) |
+| Full pipeline on SYNTHETIC Luganda voice notes (20 clips, TTS → ASR → decide) | clean: **answer 3, asks to confirm 4, fail-safe 13, wrong 0**; 8 kHz: answer 2, confirm 1, fail-safe 17, **wrong 0** | TTS voices are cleaner than real calls; same author | [Demo clips](#luganda-voice-notes-end-to-end-synthetic-tts-2026-10-20) |
+| Language check (English spoken after pressing Luganda) | 3/3 English notes caught (P(en) 0.82–0.94); **0/60 Luganda clips** and 0/20 demo clips wrongly switched | one English speaker; 30 Luganda clips per condition | [Language check](#language-check-2026-10-20) |
+| Dataset | 396 public clips, 1.9 h, 140 speakers (test splits); every browser call saved after consent | no real farmer calls yet | `models.md` |
+
+**Reading the whole page:** the sections from "ASR baseline: FLEURS sw_ke" to "Outbound connections" are the
+**archived Swahili hackathon build** (kept for the record; the offline/no-egress findings still apply). The Luganda
+MVP results start at "Luganda speech-to-text".
+
+---
+
+# Archived: Swahili hackathon build (2026-10-04 to 2026-10-12)
 
 ## ASR baseline: FLEURS sw_ke (read speech)
 
@@ -180,6 +198,10 @@ Effort, by click count: answering N open reports one by one = 4 clicks each (ope
 
 **Still to do by hand:** run `scripts/offline_check.sh` with Wi-Fi actually off on the cooperative laptop.
 
+---
+
+# Luganda MVP (2026-10-18 onwards)
+
 ## Luganda speech-to-text (2026-10-18, Luganda MVP)
 
 **Chosen: `allandclive/whisper-small-luganda`** (Apache-2.0), CTranslate2 int8, 241 MiB, `app/models/whisper-small-luganda-ct2`.
@@ -229,3 +251,59 @@ written and frozen **before** the lexicons. Typed text only (no Luganda eval aud
 - **Optimistic**: the same author (Claude, no native speaker) wrote the eval sentences and the lexicon, and the text is
   typed, not transcribed. With ASR errors (WAXAL 25% WER clean, 47% at 8 kHz) recall will drop; the fail-safe catches it.
 - Needed next: a Luganda speaker writes 20 new reports the lexicon has never seen; real farmer calls in the pilot.
+
+## Luganda voice notes end to end, SYNTHETIC TTS (2026-10-20)
+
+`scripts/make_lg_audio.py` (Sunbird TTS, 8 voices) turned the 20 Luganda sentences of the frozen eval set into speech;
+`scripts/check_demo_lg.py` sent each one through a full simulated call of the real app (keypad → voice note with
+`source=synthetic` → offline ASR → word list → decide), 2 runs × clean 16 kHz + 8 kHz phone-line copy.
+Both runs gave identical results. Full table with transcripts: [`eval/demo_lg.md`](eval/demo_lg.md) (raw: `eval/demo_lg.json`).
+
+| Audio | Direct answer (right problem) | Asks "Did you say …?" (right problem) | Fail-safe → officer | Wrong problem |
+|---|---|---|---|---|
+| clean 16 kHz | 3 | 4 | 13 | **0** |
+| 8 kHz phone line | 2 | 1 | 17 | **0** |
+
+Of the 13 clean fail-safes, 8 are correct by design (4 red blister / caterpillar reports, which have no approved answer
+yet, and 4 reports with no known problem) and 5 are misses that went safely to the officer (L02, L03, L04, L06, L13).
+
+**How to read it**
+- **Safety held:** no clip produced an answer or a confirm question for the wrong problem, even at 8 kHz.
+- **Recall is low:** 12 of the 20 sentences describe a problem that has an approved answer. Typed, 10/12 reach an
+  answer or a confirm question; spoken (clean), 7/12; at 8 kHz, 3/12. The ASR often mishears exactly the decisive words: "obuwunga obwa kacungwa" → "obungu obwakakyungwa" (L13),
+  "gukala mpola mpola" → "okalankolampola" (L18), "Twig borer" → "Twigg olwe" (L06). A near-miss then becomes a confirm
+  question (by design) or the fail-safe.
+- **8 kHz is much worse**, as in the WER table: 17/20 fail-safes. Real calls would land here or below.
+- **Not tuned:** the word lists were not changed after seeing these results (frozen eval set). Tuning on them would
+  inflate the numbers. Better recall needs real calls, native-written reports and ASR fine-tuning.
+- **Optimistic:** clean TTS voices, sentences and word lists by the same author, no background noise.
+- **Small differences between machines:** L01 at 8 kHz gave an answer on the laptop's own venv and the fail-safe in the
+  Linux sandbox (same model files). Rerun `check_demo_lg.py` on the demo laptop before rehearsing.
+
+**Demo picks** (`data/demo_audio/lg/clips.json`, chosen by the script; this is selection, so show this table too):
+D1 coffee wilt = L18 (asks to confirm → interim advice + high priority), D2 twig borer = L05 (answer),
+D3 berry borer = L11 (answer), D4 leaf rust = L14 (asks to confirm → answer), D5 near-match = L19 (asks to confirm),
+D6 unclear = L15 (fail-safe).
+
+## Language check (2026-10-20)
+
+Real test (2026-10-19): an English voice note recorded after pressing 1 (Luganda) went to the Luganda model and came
+back as Luganda-sounding text (caught by the confidence gate → fail-safe, but the report was lost). Fix in `app/asr.py`:
+stock Whisper `small` estimates P(English) first; pressed Luganda + P(en) ≥ 0.8 → English model and English word
+list; pressed English + P(en) < 0.2 → Luganda model. The SMS stays in the language the farmer chose; the officer sees
+"speech was English (farmer pressed Luganda; P(English) …)". Also the language key now says "English", not "Lungereza".
+
+`scripts/eval_lang_check.py --n 30` (Linux sandbox, same model files):
+
+| Audio | n | P(English) | Wrongly switched |
+|---|---|---|---|
+| Luganda public speech, 16 kHz | 30 | median 0.007, max 0.184 | 0 |
+| Luganda public speech, 8 kHz | 30 | median 0.063, max 0.177 | 0 |
+| SYNTHETIC Luganda demo clips, 16 kHz | 20 | max 0.111 | 0 |
+| English browser voice notes (one speaker) | 3 | 0.82, 0.91, 0.94 | all 3 caught after pressing Luganda |
+
+- Margins are wide on this sample (Luganda ≤ 0.18 vs switch at 0.8; English ≥ 0.82 vs switch-back at 0.2), but the
+  English side is one speaker and three notes. Costs about 0.5–1 s extra per voice note on CPU.
+- Not tested: short notes (< 3 s), heavy code-switching, Ugandan-accented English, real 8 kHz English calls.
+- Turn off with `KAHAWA_LANG_CHECK=0` if it misbehaves on stage.
+

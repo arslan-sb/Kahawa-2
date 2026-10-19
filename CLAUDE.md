@@ -89,7 +89,7 @@ Lexicons: `data/lexicon_lg.json`, `data/lexicon_en.json` (+ archived `lexicon_sw
 | Role | Model | Notes |
 |---|---|---|
 | ASR Luganda | **`allandclive/whisper-small-luganda`** (Apache-2.0), CTranslate2 int8, `app/models/whisper-small-luganda-ct2` (gitignored, `scripts/convert_asr.py`) | Chosen 2026-10-18 over the WAXAL model (`app/docs/evidence.md`). No language token. Gate `MIN_AVG_LOGPROB_LG=-0.5` |
-| ASR English | faster-whisper `small` int8, `language="en"` | existing |
+| ASR English | faster-whisper `small` int8, `language="en"` | existing; also the language check: P(English) ≥ 0.8 after pressing Luganda → English model, < 0.2 after pressing English → Luganda (`KAHAWA_LANG_CHECK`) |
 | Field fill | Ollama `qwen2.5:1.5b` | optional, `USE_LLM` |
 Config via env (`app/.env.example`): `KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`, `KAHAWA_DEFAULT_LANG`, `MIN_AVG_LOGPROB`, `MAX_NO_SPEECH`.
 

@@ -3,30 +3,41 @@
 Kahawa, powered by Field Voice: offline voice reports on coffee pests and diseases for Luganda- and English-speaking
 farmers in central Uganda. AI transcribes and sorts; an extension officer decides.
 
+**Status (2026-10-20):** Luganda MVP built and tested for the investor/donor demo on Thursday 2026-10-22
+(branch `feature/luganda-mvp`). Code freeze Wednesday 12:00. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
 ## Where things are
-- `app/`: the product (FastAPI backend + plain-HTML phone and officer screens). **How to set up and run: [`app/README.md`](app/README.md).**
-- `docs/PROGRESS.md`: what is done, what is not verified yet, what remains. `docs/PLAN.md`: day-by-day build plan.
+- `app/`: the product (FastAPI backend + plain-HTML phone and officer screens).
+  **How to set up, run, demo and test: [`app/README.md`](app/README.md).**
+- `app/docs/evidence.md`: every measured number with its caveats. `app/docs/models.md`: models, data, licences.
+- `docs/PROGRESS.md`: done / still to do. `docs/PLAN.md`: day-by-day build plan with checkboxes.
 - `CLAUDE.md`: project rules (offline, safety, data honesty) for anyone, human or AI, working on the code.
 - `landing/`: landing page for [kahawa.site](https://kahawa.site) (static HTML, no build).
 
-## Quick start (details and the Luganda model in `app/README.md`)
+## Quick start (Linux/macOS; full steps in `app/README.md`)
 ```bash
 cd app
-cp .env.example .env               # add HF_TOKEN
-./scripts/setup.sh                 # once, needs internet
-./scripts/setup_build.sh && .venv-build/bin/python scripts/convert_asr.py --only allandclive   # Luganda model, once
+cp .env.example .env                 # add HF_TOKEN and SUNBIRD_API_TOKEN
+# once, with internet:
+./scripts/setup.sh                   # app venv + English speech model
+./scripts/setup_build.sh && .venv-build/bin/python scripts/convert_asr.py --only allandclive   # Luganda speech model
+.venv-build/bin/python scripts/make_lg_audio.py                                                # Luganda prompts + demo clips
+# offline from here on:
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py   # picks the 6 demo clip buttons
 HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000
-# open http://localhost:8000/phone.html and http://localhost:8000/officer.html
+# open http://localhost:8000/demo.html (phone + officer side by side)
 ```
 
 Landing page preview: `python3 -m http.server -d landing 8099` → http://localhost:8099
 
 ## Branches
 - `main`: state before the Luganda MVP.
-- `feature/luganda-mvp`: the Luganda MVP for the 2026-10-22 demo (work in progress).
+- `feature/luganda-mvp`: the Luganda MVP for the 2026-10-22 demo.
 
 ## Note on content
-All demo data (farmers, villages, reports, voices) is synthetic. Luganda text is a draft pending native-speaker review.
+Calls are simulated in the browser (no telephony yet). All demo data (farmers, villages, reports, voices) is
+synthetic; there are no real farmer recordings yet. Luganda text and agronomy are drafts pending native-speaker and
+agronomist review.
 
 ## Licence
 Proprietary. Copyright 2026 Kahawa team. All rights reserved. See LICENSE.

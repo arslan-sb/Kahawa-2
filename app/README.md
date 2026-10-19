@@ -6,49 +6,55 @@ AI transcribes and sorts; a human extension officer decides.**
 A farmer calls (today: a **simulated** call in the browser), presses keys for consent, language and phone type, and
 describes what she sees on her coffee. On a CPU laptop with no internet, a Luganda speech model and a Luganda/English
 word list sort the report into six Robusta pests and diseases, with the exact evidence words. She gets an
-**officer-approved** answer by SMS, or, when anything is unclear, the fail-safe (*"No checked answer yet. The extension
-officer will call you."*). Coffee wilt always goes to the officer as high priority. Every call's audio is kept
-(after consent) to build a Luganda dataset.
+**officer-approved** answer by SMS (plus a 3-step picture page if her phone opens links), or, when anything is
+unclear, the fail-safe (*"No checked answer yet. The extension officer will call you."*). Coffee wilt always goes to
+the officer as high priority. Every call's audio is kept (after consent) to build a Luganda dataset.
 
 > **Please note**
-> - **Simulated call, synthetic data.** No real telephony yet; farmers, villages and seed reports are SYNTHETIC.
->   There are no real farmer recordings yet.
+> - **Simulated call, synthetic data.** No real telephony yet; farmers, villages, seed reports and demo voices are
+>   SYNTHETIC. There are no real farmer recordings yet.
 > - **Luganda text is a draft** (prompts, answers, word list): written without a native speaker, pending review.
-> - Status, done and remaining work: [`../docs/PROGRESS.md`](../docs/PROGRESS.md). Build plan: [`../docs/PLAN.md`](../docs/PLAN.md).
+> - Status: [`../docs/PROGRESS.md`](../docs/PROGRESS.md). Plan: [`../docs/PLAN.md`](../docs/PLAN.md).
+>   Numbers and caveats: [`docs/evidence.md`](docs/evidence.md). Models, data, licences: [`docs/models.md`](docs/models.md).
 
 All commands below run from `app/`.
 
 ## 1. Requirements
-- Linux or macOS, [uv](https://docs.astral.sh/uv/) (or Python 3.12), `ffmpeg`, ~4 GB free disk.
+- Linux or macOS, [uv](https://docs.astral.sh/uv/) (or Python 3.12), `ffmpeg`, ~4 GB free disk, 8 GB RAM.
 - Optional: [Ollama](https://ollama.com/download) with `qwen2.5:1.5b` (only fills missing fields for the officer).
-- For the one-time model download: internet and a Hugging Face account
-  (token with read access; accept the terms of the gated `Sunbird/salt` dataset if you want to import it).
+- One-time setup needs internet and:
+  - a Hugging Face token with read access (accept the terms of the gated `Sunbird/salt` dataset to import it);
+  - a Sunbird AI API token for the Luganda prompt audio and demo clips (https://api.sunbird.ai; tokens can expire).
 
 ## 2. Setup (once, needs internet)
 ```bash
-cp .env.example .env                # then put your HF_TOKEN (and optional SUNBIRD_API_TOKEN) in .env
-./scripts/setup.sh                  # app venv (.venv) + English Whisper small (+ Qwen if Ollama runs)
+cp .env.example .env                 # put HF_TOKEN and SUNBIRD_API_TOKEN in .env (never commit .env)
+./scripts/setup.sh                   # app venv (.venv) + English Whisper small (+ Qwen if Ollama runs)
 
-# Luganda speech model (build env with CPU torch, ~2 GB, then ~1 GB download per model)
-./scripts/setup_build.sh            # .venv-build, build-time only
-.venv-build/bin/python scripts/convert_asr.py --only allandclive   # -> models/whisper-small-luganda-ct2 (241 MiB)
+# Luganda speech model (build env with CPU torch, ~2 GB; then ~1 GB download)
+./scripts/setup_build.sh             # .venv-build, build-time only
+.venv-build/bin/python scripts/convert_asr.py --only allandclive    # -> models/whisper-small-luganda-ct2 (242 MiB)
+
+# Luganda prompt audio + 20 SYNTHETIC demo voice notes (Sunbird TTS), ~5 min
+.venv-build/bin/python scripts/make_lg_audio.py      # -> data/prompts/lg/*.wav, data/demo_audio/lg/SYNTHETIC_LG_L*.wav
 ```
-Models go to `models/` and `~/.cache/huggingface`, never into git. After this the app needs no internet.
+Models go to `models/` and `~/.cache/huggingface`, generated audio to `data/prompts/` and `data/demo_audio/lg/`
+(all gitignored; each audio folder gets a README marking every file SYNTHETIC). **After this the app needs no internet.**
 
-Luganda demo audio (SYNTHETIC, Sunbird TTS; needs `SUNBIRD_API_TOKEN` in `.env`), then the offline check:
+Then, offline, check the demo clips and pick the six presenter buttons (~3 min; rerun after any model or word-list change):
 ```bash
-.venv-build/bin/python scripts/make_lg_audio.py      # -> data/prompts/lg/*.wav + data/demo_audio/lg/SYNTHETIC_LG_L*.wav
-HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py   # 2 runs per clip; picks the 6 demo clips
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py
 ```
-The first writes the IVR prompt audio and the 20 Luganda sentences of the frozen eval set as speech (gitignored,
-each folder gets a README marking every file SYNTHETIC). The second plays every clip through the real app offline
-(temp database), writes `data/demo_audio/lg/clips.json` (the presenter's clip buttons) and `docs/eval/demo_lg.md`.
+It plays every clip through a full simulated call (temporary database, the demo data is not touched), 2 runs × clean
++ 8 kHz, writes `data/demo_audio/lg/clips.json` (the clip buttons) and `docs/eval/demo_lg.md`, and exits with an error
+if a demo role has no working clip.
 
-Optional (evaluation only, not needed to run the demo):
+Optional (evaluation only, not needed for the demo):
 ```bash
 .venv-build/bin/python scripts/import_external.py --source all --n 150   # public Luganda speech: FLEURS, WAXAL, SALT
 .venv-build/bin/python scripts/convert_asr.py --only waxal               # second model, for comparison
 HF_HUB_OFFLINE=1 .venv/bin/python scripts/eval_asr_lg.py --n 30          # WER table -> docs/eval/asr_lg.md
+HF_HUB_OFFLINE=1 .venv/bin/python scripts/eval_lang_check.py --n 30 --en data/calls/<an English note>.webm
 ```
 
 ## 3. Run (offline)
@@ -59,71 +65,102 @@ HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000
 - Officer dashboard: http://localhost:8000/officer.html
 - Both side by side: http://localhost:8000/demo.html
 
-Use `localhost`, not the LAN IP: browsers only allow the microphone on localhost or https.
-The database rebuilds itself from the seed files when the schema changed; add `RESET_DB=1` to start clean.
-Useful switches (also in `.env`): `PRELOAD_ASR=0` (faster restarts, models load on the first voice note),
-`USE_LLM=0` (no Qwen), `KAHAWA_DB=/tmp/x.db` (scratch database).
-If the Luganda model is missing the app still runs: Luganda voice notes then get the fail-safe with the reason
+Startup takes a little while (both speech models load). Use `localhost`, not the LAN IP: browsers only allow the microphone on
+localhost or https. On a real smartphone on the same hotspot (`--host 0.0.0.0`, open `http://<laptop-ip>:8000/phone.html`)
+use the clip buttons or "Upload an audio file" instead of the mic, and set `KAHAWA_LINK_BASE=http://<laptop-ip>:8000`
+so the picture links in the SMS open.
+
+Useful switches (in `.env` or before the command):
+
+| Switch | Effect |
+|---|---|
+| `RESET_DB=1` | start from the synthetic seed data (the database also rebuilds itself when the schema changed) |
+| `PRELOAD_ASR=0` | faster restarts; models load on the first voice note |
+| `USE_LLM=0` | no Qwen |
+| `KAHAWA_LANG_CHECK=0` | turn the English/Luganda language check off (use only the key the farmer pressed) |
+| `KAHAWA_DB=/tmp/x.db` | scratch database |
+| `KAHAWA_IMPORT_EXTERNAL=0` | don't load the public Luganda clips into a fresh database |
+
+If the Luganda model is missing, the app still runs: Luganda voice notes get the fail-safe with the reason
 "speech model not installed".
 
-## 4. Demo flow (about 3 minutes)
-1. **Phone → Kuba Kahawa (Call):** 1 agree to recording → 1 Luganda → phone type (1 opens links / 2 basic).
-2. **Record** a voice note, or in **Presenter tools** play a **synthetic Luganda clip** (D1–D6, saved with source
-   `synthetic`), or pick a sample sentence (e.g. *Twig borer (lg)*) and *Send as a call*.
-   Tick **Phone-line quality** to transcribe an 8 kHz copy, like a real call.
-3. Answer the two keypad questions (trees affected, since when) → the **checked answer** shows and arrives as SMS.
-4. *Near-match* sample → the phone asks *"Oyogedde nti …? 1 Yee / 2 Nedda"* before answering.
-5. *Vague* sample → **fail-safe** SMS; the report waits in the officer's inbox with the reason.
-6. *Coffee wilt* sample → interim advice SMS, but the report is marked **High priority** for the officer.
-7. **Officer:** inbox (village only, evidence words, language, model), *Triage signals* (twig borer in Kizinga) →
-   send the village warning; *Answer library* → approve a draft (red blister) live.
+### Troubleshooting
+- **`[Errno 98] address already in use`**: an old server still runs. `ss -ltnp 'sport = :8000'` shows it;
+  stop it (`fuser -k 8000/tcp`, or `docker compose -f compose.offline.yml down` if it is the old Docker setup), or use `--port 8001`.
+- **Old screens or Swahili text**: restart the server (the database rebuilds on start) and hard-reload the page.
+- **No clip buttons on the phone** ("No Luganda clips yet"): run `make_lg_audio.py`, then `check_demo_lg.py`.
+- **English speech came out as Luganda words**: press **2 = English** at the language step. The language check also
+  switches automatically when it is ≥ 80% sure; the officer view then says "speech was English (farmer pressed Luganda)".
+- **Microphone does not work**: open the page via `localhost`, allow the mic, or use the clip buttons / file upload.
+
+## 4. Demo flow (about 5 minutes)
+Start with `RESET_DB=1`. Phone on the left, officer on the right (`/demo.html`).
+1. **Luganda call:** phone → *Kuba Kahawa (Call)* → 1 agree to recording → 1 Luganda → 1 opens links.
+   Prompts play as Luganda audio, text on screen.
+2. **Voice note:** in **Presenter tools**, play a synthetic clip (each button says what it will do):
+   - **D2 Twig borer** or **D3 Berry borer** → direct answer → answer the two keypad questions (trees, since when) →
+     SMS with the checked answer + picture-page link.
+   - **D1 Coffee wilt** → *"Oyogedde nti …? 1 Yee / 2 Nedda"* → press 1 → interim advice SMS, report **High priority**.
+   - **D6 Unclear** → **fail-safe** SMS; the report waits in the officer inbox with the reason and an escalation report.
+3. **English call, live:** press 2 = English and speak, e.g. *"There are small holes in the coffee cherries and many
+   fallen berries."* → English answer (berry borer). Rehearse your wording: looser phrasing (e.g. "many fall down")
+   gets the fail-safe. Or use the *Berry borer (en)* sample in Presenter tools → *Send as a call*.
+4. **Officer:** inbox (village only, evidence words, severity, model, language), escalation report (Copy / Print /
+   play voice note), **correct the transcript + label** the report, *Triage signals* (twig borer in Kizinga) → village
+   warning, *Answer library* → approve a draft (red blister) live.
+5. **Dataset tab:** clips and hours by source (`web`, `synthetic`, `external:*`) and licence; export zip.
+
+Fallbacks on stage: typed text in Presenter tools (same pipeline, no speech step), then the backup video.
 
 ## 5. Tests
 ```bash
 HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/test_extract.py
 HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/test_failsafe.py
 HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/test_patterns.py
-.venv/bin/python scripts/test_gsm7.py                       # every SMS: GSM-7 characters, <= 2 segments
+.venv/bin/python scripts/test_gsm7.py                            # every SMS: GSM-7 characters, <= 2 segments
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python -m pytest -q tests  # decisions, severity, language check, dataset, picture page (37)
 HF_HUB_OFFLINE=1 .venv/bin/python scripts/eval_extractor.py --set lg --no-llm   # frozen Luganda/English eval set
-HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python -m pytest -q tests   # decisions, severity, dataset, picture page (27)
+HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py           # demo clips through the real ASR
 # full API journey (43 checks), against a running server:
 B=http://localhost:8000 ./scripts/smoke.sh
 ```
 Offline proof: `nmcli radio wifi off && ./scripts/offline_check.sh; nmcli radio wifi on`, and
 `./scripts/no_egress_check.sh` must print `NO EGRESS: 0 outbound attempts`.
 
-Officer extras: escalation report (Copy / Print) on every report, **Dataset** tab (stats + export zip),
-picture page per problem at `/i/<code>` (cwd, bctb, blister, cat, cbb, rust; `?lang=en`).
-
 ## 6. Project layout
 ```
-app/        main.py (API), callflow.py (simulated IVR steps), asr.py (speech-to-text per language), audio.py (8 kHz
-            phone-line copy), extract.py (word lists + Qwen), pipeline.py (matching, fail-safe, escalation, patterns), db.py
-static/     phone.html (farmer), officer.html (officer), demo.html, common.js/css — plain HTML, no build, no CDN
+app/        main.py (API), callflow.py (simulated IVR steps), asr.py (speech-to-text per language + language check),
+            audio.py (8 kHz phone-line copy), extract.py (word lists + Qwen), pipeline.py (matching, fail-safe,
+            severity, escalation, triage signals), dataset.py (dataset rows, stats, export), infographic.py (/i/<code>), db.py
+static/     phone.html (farmer + presenter tools), officer.html (officer), demo.html, common.js/css — plain HTML, no build, no CDN
 data/       lexicon_lg.json, lexicon_en.json, answers.json, prompts.json, farmers.json, seed_reports.json,
-            eval_reports_lg.json (frozen eval set), demo_scripts_lg.json (demo roles); gitignored: calls/ (audio per call),
-            external/ (public speech), prompts/ and demo_audio/lg/ (generated synthetic audio)
+            eval_reports_lg.json (frozen eval set), demo_scripts_lg.json (demo roles)
+            gitignored: calls/ (audio per call), external/ (public speech), prompts/ + demo_audio/lg/ (synthetic audio)
 models/     converted speech models (gitignored)
-scripts/    setup.sh, setup_build.sh, import_external.py, convert_asr.py, eval_asr_lg.py, eval_extractor.py,
-            make_lg_audio.py (TTS, build-time), check_demo_lg.py, eval_lang_check.py,
+scripts/    setup.sh, setup_build.sh, convert_asr.py, import_external.py, make_lg_audio.py (build-time),
+            check_demo_lg.py, eval_asr_lg.py, eval_extractor.py, eval_lang_check.py,
             test_*.py, smoke.sh, offline_check.sh, no_egress_check.sh
-docs/       evidence.md (all numbers + caveats), models.md, eval/ outputs
+tests/      pytest: test_decide.py, test_dataset.py, test_infographic.py
+docs/       evidence.md (all numbers + caveats), models.md (models, data, licences), eval/ outputs
 web/        Next.js UI from the hackathon: FROZEN, not updated for the Luganda MVP
 ```
 Archived Swahili hackathon pieces still in the repo: `lexicon_sw.json`, `eval_reports_sw.json`, `eval_fleurs_sw.py`,
-`make_demo_audio.py`. The frozen hackathon submission is `3xpp/kahawa` (tag `hackathon-submission`).
+`make_demo_audio.py`, `data/demo_audio/SYNTHETIC_D*.wav`. The frozen hackathon submission is `3xpp/kahawa`
+(tag `hackathon-submission`).
 
 ## 7. Not updated for the Luganda MVP yet
 - `Dockerfile`, `compose.offline.yml`, `scripts/deploy_gcloud.sh`: still bake/mount only Whisper small, so Luganda voice
   notes would get the fail-safe there. Run natively (section 3) for the demo.
 - `web/` (Next.js): uses the old field names.
+- English prompts have no audio (text on screen only).
 
 ## Safety design in one paragraph
 The AI only transcribes and sorts. Answers come from a fixed, officer-approved library; nothing generated is ever sent to
 a farmer. Exact evidence words + approved answer → answer. A near-match → the farmer confirms first. Anything unclear (low
 speech confidence, unknown problem, AI guess, no approved answer) → fail-safe message + officer queue. Coffee wilt is
 always escalated. Patterns are *early-warning triage signals*, not outbreak detection. The officer sees the village, never
-the farmer's name; consent is asked before anything is recorded.
+the farmer's name; consent is asked before anything is recorded. Every clip carries its source (`web`, `synthetic`,
+`external:<dataset>`) and licence.
 
 **Licence:** our code is [MIT](LICENSE-MIT) (core) / proprietary (repo, see `../LICENSE`). Models and datasets keep their
-own licences, listed in [docs/models.md](docs/models.md) and [docs/evidence.md](docs/evidence.md).
+own licences, listed in [docs/models.md](docs/models.md).

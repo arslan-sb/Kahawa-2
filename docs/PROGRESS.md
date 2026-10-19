@@ -1,54 +1,71 @@
 # Kahawa Luganda MVP: progress report
 
-As of **Monday 2026-10-19, 17:15**, branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
+As of **Tuesday 2026-10-20, 02:00**, branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
 Detailed checklist: `docs/PLAN.md`. Rules: `CLAUDE.md`. Numbers and caveats: `app/docs/evidence.md`.
+How to run: `app/README.md`.
 
-**In one line:** the Luganda call, speech-to-text, problem matching, answers and safety rules are built and tested.
-Severity, escalation report, dataset tab and picture page are built too. Still to build: the demo content (T4).
-Still to check: a real Luganda voice note on the laptop, and a native speaker review of all Luganda text.
+**In one line:** everything for the demo is built and tested: the simulated Luganda/English call, speech-to-text with a
+language check, problem matching, answers and safety rules, severity and escalation, dataset, picture page, Luganda
+prompt audio and six measured demo clips. Left: final checks, freeze, native-speaker review, rehearsals, video, slides.
 
 ## Done
 
 | Step | What it gives us | How we know it works |
 |---|---|---|
-| Plan + rules | `CLAUDE.md` rewritten for the Luganda MVP (offline, safety, data honesty); `docs/PLAN.md` | — |
-| S1 Language-neutral fields | `text_local` / `reply_local` + `lang` on farmers, reports, answers, SMS; `.env` loading; DB rebuilds itself when the schema changes | smoke test green |
-| S2 Simulated phone call | `app/callflow.py` + `data/prompts.json`: consent → language (1 Luganda / 2 English) → phone type → voice note → trees affected → since when → SMS. Keypad phone in `static/phone.html`. Audio kept per call after consent (`data/calls/`, gitignored) | browser walk-through: refusal stores nothing, Luganda and English calls, wrong key repeats the question |
-| M1 Public Luganda speech | `scripts/import_external.py`: 150 FLEURS + 150 WAXAL (112 speakers) + 99 SALT test clips, each with an 8 kHz phone-line copy; Makerere agri keyword list (193 words) | ran on the laptop |
-| M2 Speech model choice | **`allandclive/whisper-small-luganda`** (Apache-2.0, 241 MiB int8). Beat the WAXAL model on all 3 sources, also on WAXAL itself | `scripts/eval_asr_lg.py`: WAXAL 25.2% WER (16 kHz), 47.1% (8 kHz phone line); RTF 0.12–0.32 |
-| M3 Speech-to-text by call language | Model picked from the key pressed; Swahili detection gate removed; Luganda confidence gate −0.5; phone-line switch; missing model → safe fail-safe | API + browser tests |
-| M4 Pests, word lists, answers | 6 problems from NARO's 2024 central-Uganda survey (coffee wilt, twig borer, red blister, leaf caterpillars, berry borer, leaf rust). Luganda + English word lists, 6 advice + 3 warning SMS (cultural measures only, sources cited), 12 synthetic farmers in 5 fictional villages, 10 seed reports. Coffee wilt always goes to the officer as **high priority** | frozen eval set (30 reports): **93% correct problem, 0/22 confident-wrong, 6/6 unclear → officer** (optimistic: same author, typed text) |
-| T1 Severity + escalation | Low/medium/high from the keypad answers + warning words; high → officer follow-up. Escalation report (copy/print, voice note) for the agronomist | 18 pytest cases incl. a full keypad call |
-| T2 Dataset | One row per audio clip (licence, consent, model, machine + corrected transcript, pseudonymous speaker, per-speaker split); officer correct-and-label; Dataset tab; export zip (HF audiofolder) with licence filter. Public clips load automatically: 396 clips, 1.9 h, 140 speakers | 5 pytest cases; browser: record → correct → label → export |
-| T3 Picture page | `/i/<code>`: 3 steps from the approved advice, offline, Luganda/English; link in SMS for phones that open links | 4 pytest cases; every SMS + link ≤ 2 segments |
-| Tests | `test_extract`, `test_failsafe` (+ coffee-wilt escalation), `test_patterns`, `test_gsm7` (every SMS GSM-7, ≤ 2 segments), `smoke.sh` | **43/43 smoke checks + 27/27 pytest pass** |
+| Plan + rules | `CLAUDE.md` for the Luganda MVP (offline, safety, data honesty); `docs/PLAN.md` | — |
+| S1 Language-neutral fields | `text_local` / `reply_local` + `lang` everywhere; `.env` loading; DB rebuilds itself on schema change | smoke |
+| S2 Simulated phone call | consent → language (1 Luganda / 2 English) → phone type → voice note → [confirm] → trees → since → SMS. Audio kept per call after consent | browser walk-throughs |
+| M1 Public Luganda speech | FLEURS + WAXAL + SALT test clips, 8 kHz copies; 396 clips, 1.9 h, 140 speakers in the Dataset tab | ran on the laptop |
+| M2 Speech model | `allandclive/whisper-small-luganda` (Apache-2.0, 242 MiB); beat the WAXAL model on all 3 sources | WAXAL WER 25.2% (16 kHz) / 47.1% (8 kHz) |
+| M3 Speech-to-text by call language | model from the key pressed; Luganda confidence gate −0.5; phone-line option; missing model → fail-safe | API + browser tests; public Luganda clips transcribed close to the reference |
+| M4 Pests, word lists, answers | 6 problems (NARO 2024 survey), Luganda + English word lists, 6 advice + 3 warning SMS, coffee wilt always high priority | frozen eval set (typed): 93% correct, **0/22 confident-wrong** |
+| T1 Severity + escalation | low/medium/high from keypad + warning words; escalation report (copy/print/voice note) | pytest |
+| T2 Dataset | one row per clip (source, licence, consent, model, transcripts, speaker hash, split); correct + label; Dataset tab; export zip | pytest + browser |
+| T3 Picture page | `/i/<code>` 3 steps from approved advice; link in SMS for phones that open links | pytest; all SMS ≤ 2 segments |
+| Language check (2026-10-19) | English speech after pressing Luganda (and vice versa) goes to the right model; officer sees the switch; key says "English" | English notes P(en) 0.82–0.94 caught; 0/80 Luganda clips switched |
+| T4 Demo content (2026-10-20) | Sunbird TTS: 10 Luganda prompts (played by the phone) + 20 SYNTHETIC voice notes from the frozen eval set; `check_demo_lg.py` picks 6 clip buttons; clips saved as `source=synthetic` | 20 clips × 2 runs: clean **answer 3, confirm 4, fail-safe 13, wrong 0**; 8 kHz answer 2, confirm 1, fail-safe 17, **wrong 0** |
+| Docs (W1, 2026-10-20) | `evidence.md`, `models.md`, READMEs, `.env.example` updated | — |
+| Tests | `test_extract`, `test_failsafe`, `test_patterns`, `test_gsm7`, pytest, `smoke.sh` | **37/37 pytest, 43/43 smoke, 4/4 scripts** |
 
-## Not verified yet (do first)
+## Demo clips (presenter buttons)
 
-- [ ] **Restart the app on the laptop.** The running database is still the old version (schema 3); it rebuilds on start.
-- [ ] **One real Luganda voice note end to end** (call → 1 → speak; once more with "Phone-line quality" ticked). All laptop calls so far used the old Swahili setup.
-- [ ] **Native Luganda speaker check (30 min):** fail-safe sentence, IVR prompts, the 6 answers, top word-list terms. Everything Luganda is written by Claude and unchecked.
-- [ ] Housekeeping: delete Claude's test tones `app/data/calls/Cefa38b9fa8.wav` and `app/data/calls/C24e2269ea0*.wav`.
+| Button | Clip | What happens |
+|---|---|---|
+| D1 Coffee wilt | L18 | asks "Did you say …?" → 1 → interim advice + **high priority** report |
+| D2 Twig borer | L05 | direct answer |
+| D3 Berry borer | L11 | direct answer |
+| D4 Leaf rust | L14 | asks to confirm → answer |
+| D5 Near-match | L19 | asks to confirm |
+| D6 Unclear | L15 | fail-safe → officer |
 
-## Remaining build work
+Play them as clean audio; at 8 kHz most go to the fail-safe. Results can differ slightly per machine: rerun
+`check_demo_lg.py` on the demo laptop.
 
-| When | Step | What | Status |
+## Still to do
+
+| When | Step | Who | Status |
 |---|---|---|---|
-| Tue | T4 | Luganda prompt audio (Sunbird TTS or a speaker), 6 demo clips (4 clear, 1 near-match, 1 fail-safe), presenter clip buttons; Luganda speaker check | not started |
-| Wed | W1–W2 | Update `models.md` + `evidence.md`; all tests + offline check (`no_egress_check.sh`) green | not started |
-| Wed 12:00 | W3 | **Code freeze**, tag `demo-2026-10-22` | — |
-| Wed | W4–W6 | Two rehearsals with Wi-Fi off, backup video, slides | not started |
+| Wed morning | W2: all tests + `no_egress_check.sh` ("NO EGRESS: 0") + `check_demo_lg.py` on the demo laptop | Claude + Arslan | not started |
+| before freeze | **Native Luganda speaker, 30 min:** fail-safe sentence, prompts (listen to the audio), 6 answers, top 20 words | team | not started |
+| Wed 12:00 | W3: **code freeze**, tag `demo-2026-10-22` | Arslan | — |
+| Wed | W4: two rehearsals with Wi-Fi off · W5: backup video · W6: slides | team | not started |
+| housekeeping | delete Claude's test tones `app/data/calls/Cefa38b9fa8.wav`, `app/data/calls/C24e2269ea0*.wav` | Arslan | open |
+
+Deliberately not done before Thursday: English prompt audio (text only), Docker/Cloud Run for the Luganda model,
+the Next.js `web/` UI, tuning the word lists on the eval sentences.
 
 ## Open questions
 
-- Which pests and diseases does our target region actually see? (UCDA/NaCORI or a Ugandan agronomist; our list is from published surveys.)
+- Which pests and diseases does our target region actually see? (UCDA/NaCORI or a Ugandan agronomist.)
 - Who is the Luganda speaker for the check?
 - Donors or investors first? Decides the "who pays" slide.
+- Sunbird TTS output: their docs state no terms. Ask before publishing the demo audio.
 
 ## Known limits to say out loud on Thursday
 
-- Calls are **simulated** in the browser; real telephony (Africa's Talking/Twilio) is the first funded milestone.
-- **No real farmer audio yet.** Public speech is read speech or picture descriptions; demo voices will be labelled synthetic.
-- Speech errors roughly double on phone-quality audio (25% → 47% WER on WAXAL). Safety does not depend on the transcript being right:
-  auto-answers need exact problem words + an approved answer; anything else goes to the officer.
+- Calls are **simulated** in the browser; real telephony (Africa's Talking) is the first funded milestone.
+- **No real farmer audio yet.** Public speech is read text or picture descriptions; demo voices are SYNTHETIC (labelled).
+- **Speech recognition is the bottleneck:** on synthetic voice notes only 7 of 12 answerable reports reach an answer or
+  a confirm question (3 of 12 at phone quality); typed, 10 of 12. The system then asks or hands over to the officer:
+  **no wrong answer in any test so far.** Fixing recall needs real calls, native transcription and fine-tuning.
 - Word lists, answers and prompts are drafts pending native-speaker and agronomist review.

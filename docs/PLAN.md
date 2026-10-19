@@ -161,8 +161,9 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 ---
 
 ## Wednesday 21 Oct — freeze 12:00
-- [ ] W1 🤖 Update `app/docs/models.md` (models, sizes, licences, what the data does not cover) and `evidence.md`
-  (ASR lg table, extractor lg/en, dataset counts by source).
+- [x] W1 🤖 Update `app/docs/models.md` (models, sizes, licences, what the data does not cover) and `evidence.md`
+  (ASR lg table, extractor lg/en, dataset counts by source). Done 2026-10-20 (+ demo-clip and language-check results,
+  READMEs, `.env.example`, `docs/PROGRESS.md`).
 - [ ] W2 🤖 Green: `scripts/smoke.sh`, `pytest app/tests`, `scripts/test_gsm7.py`, `scripts/no_egress_check.sh` ("NO EGRESS").
 - [ ] W3 👤 **Code freeze 12:00.** Tag `demo-2026-10-22`.
 - [ ] W4 👤 Two full rehearsals on the demo laptop with Wi-Fi OFF; phone on a second screen or a smartphone on the hotspot.
