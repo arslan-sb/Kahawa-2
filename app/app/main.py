@@ -22,7 +22,7 @@ def _startup():
         for lang in ("lg", "en"):
             try:
                 asr.load(asr.model_name(lang))
-            except asr.ModelMissing as e:  # app still runs: those voice notes go to the officer (fail-safe)
+            except Exception as e:  # missing/unloadable model: app still runs, those voice notes get the fail-safe
                 print(f"WARNING: {e}")
 
 
