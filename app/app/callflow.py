@@ -104,7 +104,11 @@ def key(call_id: str, step: str, k: str) -> dict:
     if nxt == "done":
         upd["ended_at"] = db.now()
     db.update_call(call_id, **upd)
-    return view({**call, **upd})
+    out = view({**call, **upd})
+    if step in ("trees", "since") and call.get("report_id"):
+        from app import pipeline  # late import: pipeline -> db, extract; avoids a cycle at import time
+        out["severity"] = pipeline.update_severity(call["report_id"])
+    return out
 
 
 def after_report(call_id: str, report_id: str, needs_confirmation: bool, audio: dict | None) -> dict:

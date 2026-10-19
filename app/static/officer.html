@@ -218,6 +218,8 @@ const ansById = (id) => S.answers.find(a => String(a.id) === String(id));
 const isNeeds = (r) => r.status === "needs_officer";
 const INPUT = {audio: "Voice note", typed: "Typed", seed: "Seed report"};
 const synTag = (r) => r.synthetic ? '<span class="pill violet" title="Synthetic demo data">SYNTHETIC</span>' : "";
+const SEV = {high: ["red", "Severity: high"], medium: ["amber", "Severity: medium"], low: ["green", "Severity: low"]};
+const sevTag = (r) => SEV[r.severity] ? ` <span class="pill ${SEV[r.severity][0]}" title="${esc((r.severity_why || []).join("; "))}">${SEV[r.severity][1]}</span>` : "";
 const prioTag = (r) => r.priority === "high" ? '<span class="pill red" title="Always checked by the officer (e.g. coffee wilt disease)">High priority</span>' : "";
 
 // Language: chosen by the farmer with a key press during the call (1 Luganda / 2 English). No detection gate.
@@ -347,7 +349,7 @@ function renderList() {
     <div class="l1">${pchip(r.problem)}<span class="when">${FV.ago(r.created_at)}</span></div>
     <div class="l2">${icon("leaf")}${esc(r.village || "Unknown village")} · #${esc(r.id)} ${synTag(r)}</div>
     <div class="snip">“${esc(r.transcript || "")}”</div>
-    <div>${chipFor(r)}${prioTag(r)}${langBadge(r)}</div></button>`).join("");
+    <div>${chipFor(r)}${prioTag(r)}${sevTag(r)}${langBadge(r)}</div></button>`).join("");
 }
 $("list").onclick = (e) => { const c = e.target.closest("[data-id]"); if (c) select(c.dataset.id); };
 function select(id) {
@@ -379,7 +381,8 @@ function renderDetail() {
   const used = r.answer_id ? ansById(r.answer_id) : null;
   let told;
   if (r.confirmation === "pending") told = `<div class="small muted">Asked: “Did you say: ${esc(problem(r.problem).en)}?” (1 yes / 2 no) No answer sent yet.</div>`;
-  else if (r.failsafe) told = FV.bilingual("Hakuna jibu lililothibitishwa bado. Afisa atakupigia.", "No checked answer yet. The officer will call you.");
+  else if (r.failsafe) told = r.lang === "en" ? `<div>No checked answer yet. The extension officer will call you.</div>`
+    : FV.bilingual("Tewali kuddamu kukakasiddwa. Omukozi w'ebyobulimi ajja kukukubira essimu.", "No checked answer yet. The extension officer will call you.");
   else if (used) told = FV.bilingual(used.text_local, used.text_en);
   else told = `<div class="small muted">Nothing sent yet.</div>`;
   const tech = [r.reason, r.asr && r.asr.avg_logprob != null ? `ASR avg_logprob ${Number(r.asr.avg_logprob).toFixed(2)}` : ""].filter(Boolean).join(" · ");
@@ -405,9 +408,18 @@ function renderDetail() {
           ${fld("Crop", esc(r.crop && r.crop !== "unknown" ? r.crop : "–"), srcPill(src.crop), "crop")}
           ${fld("Seen on", esc(fmtDate(r.obs_date)), src.date ? srcPill(src.date) : '<span class="pill outline">Call date</span>', "date")}
           ${fld("Symptoms", esc(syms.map(s => String(s).replace(/_/g, " ")).join(", ") || "–"), syms.length ? srcPill("lexicon") : srcPill(null), "symptom")}
+          ${fld("How bad", esc((r.severity || "unknown").replace(/^./, c => c.toUpperCase())), `<div class="ev">${esc((r.severity_why || []).join("; ") || "–")}</div>`, "severity")}
         </div>
       </div>
       <div class="blk"><h4>What the farmer has been told</h4>${told}</div>
+      <div class="blk"><h4>Escalation report</h4>
+        <div class="small muted" style="margin-bottom:8px">For the agronomist or district officer: village (never the name), what, how bad, since when, why the AI was unsure, transcript${r.input === "audio" ? " and the voice note" : ""}.</div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn sm ghost" id="escCopy">${icon("book")} Copy report</button>
+          <button class="btn sm ghost" id="escPrint">${icon("send")} Print</button>
+          <span id="escAudio"></span>
+        </div>
+      </div>
       <div class="blk" id="sendBlk">${sendBlock(r)}</div>
     </div>`;
   bindDetail(r);
@@ -443,6 +455,22 @@ function sendBlock(r) {
 }
 function bindDetail(r) {
   $("backBtn").onclick = () => select(null);
+  const esc_ = () => api("GET", `/api/reports/${encodeURIComponent(r.id)}/escalation`);
+  $("escCopy").onclick = async () => {
+    try { const e = await esc_(); await navigator.clipboard.writeText(e.markdown); toast("Escalation report copied.", "ok"); }
+    catch (e) { toast("Could not copy: " + esc(e.message), "err"); }
+  };
+  $("escPrint").onclick = async () => {
+    try {
+      const e = await esc_();
+      const w = window.open("", "_blank");
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Kahawa escalation #${esc(r.id)}</title>
+        <body style="font:15px/1.5 system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px">
+        <pre style="white-space:pre-wrap;font:inherit">${esc(e.markdown)}</pre></body>`);
+      w.document.close(); w.focus(); w.print();
+    } catch (e) { toast("Could not open the report: " + esc(e.message), "err"); }
+  };
+  if (r.input === "audio") esc_().then(e => { if (e.audio_url && $("escAudio")) $("escAudio").innerHTML = `<audio controls preload="none" src="${esc(e.audio_url)}" style="height:32px;vertical-align:middle"></audio>`; }).catch(() => {});
   const g = $("goLib"); if (g) g.onclick = (e) => { e.preventDefault(); setTab("library"); };
   $("sendBlk").addEventListener("change", (e) => {
     if (e.target.name !== "ans") return;

@@ -42,3 +42,6 @@ docs/agri.pdf
 # Luganda MVP: call recordings and downloaded public datasets (never commit audio or phone numbers)
 data/calls/
 data/external/
+
+# test caches
+.pytest_cache/

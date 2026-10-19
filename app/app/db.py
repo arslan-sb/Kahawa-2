@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS farmers(farmer_id TEXT PRIMARY KEY, name TEXT, villag
 CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, farmer_id TEXT, created_at TEXT, obs_date TEXT,
   village TEXT, crop TEXT, problem TEXT, symptom_tags TEXT, transcript TEXT, transcript_norm TEXT,
   evidence_spans TEXT, source TEXT, asr TEXT, confidence TEXT, failsafe INTEGER, reason TEXT,
-  status TEXT, answer_id TEXT, synthetic INTEGER, input TEXT, confirmation TEXT, lang TEXT, priority TEXT);
+  status TEXT, answer_id TEXT, synthetic INTEGER, input TEXT, confirmation TEXT, lang TEXT, priority TEXT,
+  severity TEXT, severity_why TEXT);
 CREATE TABLE IF NOT EXISTS answers(id TEXT PRIMARY KEY, problem TEXT, kind TEXT, status TEXT,
   text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT);
 CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id TEXT, created_at TEXT,
@@ -26,9 +27,9 @@ CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, start
   audio_bytes INTEGER, duration_s REAL, sample_rate INTEGER, mime TEXT, audio_8k_path TEXT);
 """
 # Bump when SCHEMA changes: an older data/fieldvoice.db (gitignored, rebuilt from seed JSON) is rebuilt at startup.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
-JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr")
+JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr", "severity_why")
 
 
 def now() -> str:

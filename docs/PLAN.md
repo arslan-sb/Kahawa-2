@@ -96,15 +96,17 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 
 ## Tuesday 20 Oct — decision, escalation, dataset, demo content
 
-### T1 🤖 Decision + severity + escalation report (~2 h)
-- [ ] `pipeline.decide()`: `escalate_always` → high priority; `severity` (low/medium/high) from the trees/since keys +
-  symptom words (e.g. "trees dying").
-- [ ] Reply = approved answer text; if `phone_type == smart` append the `/i/<problem>` link.
-- [ ] `GET /api/reports/{id}/escalation`: village, problem guess + evidence words, severity + keys, since when, why the
-  AI was unsure, transcript, audio link. Markdown + JSON. Officer UI: "Copy report" / "Print".
-- [ ] `app/tests/test_decide.py`: approved exact → answer; fuzzy → confirm; unknown → fail-safe; wilt → high priority;
-  low ASR confidence → fail-safe.
-- **Done when:** pytest green; escalation report renders for a fail-safe call.
+### T1 🤖 Decision + severity + escalation report (~2 h) — done 2026-10-19
+- [x] `pipeline.severity()`: low / medium / high / unknown with plain reasons. High = coffee wilt, "trees are dying",
+  or almost all trees; medium = many trees or started a month+ ago. Refined when the trees/since keys are pressed
+  (`callflow` → `update_severity`). High severity → priority high + back to the officer (answer already sent).
+- [x] `GET /api/reports/{id}/escalation` (JSON + markdown: village never name, what + evidence words, how bad + why,
+  priority, why it needs a person, what was sent, transcript, model/confidence, audio link) + `GET /api/calls/{id}/audio`.
+  Officer: severity badge, "How bad" field, Escalation report block (Copy / Print / play voice note).
+- [x] `app/tests/test_decide.py` (pytest, 18 tests): the four decision doors, ASR error, English text, coffee-wilt
+  escalation, severity table, full keypad call → high severity → officer, escalation has no names.
+- [x] Fixed: officer screen showed the old Swahili fail-safe and an "SW" label.
+- **Done when:** pytest green (18/18); smoke 43/43; escalation report renders for a fail-safe and a coffee-wilt report.
 
 ### T2 🤖 Dataset capture + Dataset tab (~3 h)
 - [ ] `calls` table gains: `report_id, source, lang, audio_path, audio_8k_path, sha256, duration_s, sample_rate,

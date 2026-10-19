@@ -75,6 +75,94 @@ def decide(asr_info: dict, ex: dict, lang: str | None = None) -> dict:
             "reply_local": failsafe_local(lang), "reply_en": FAILSAFE_EN, "status": "needs_officer"}
 
 
+# ---- severity: how bad, from the keypad answers + warning words (explainable rules, not a model) ----
+TREES_TXT = {"few": "a few trees affected", "many": "many trees affected", "almost_all": "almost all trees affected"}
+SINCE_TXT = {"week": "started this week", "month": "started this month", "longer": "started longer ago"}
+LEVELS = ["low", "medium", "high"]
+
+
+def severity(problem, symptom_tags, trees=None, since=None, lang=None) -> tuple[str, list]:
+    """-> ("low" | "medium" | "high" | "unknown", [plain reasons]). Rules (DRAFT, agronomist to confirm):
+    high: coffee wilt (escalate_always), farmer says trees are dying, or almost all trees affected;
+    medium: many trees affected, or it started a month or more ago; low: a few trees, this week."""
+    level, why = -1, []
+    if extract.escalate_always(problem, lang):
+        level = 2; why.append("coffee wilt disease is always treated as high")
+    if "tree_dying" in (symptom_tags or []):
+        level = 2; why.append("farmer says trees are dying")
+    if trees:
+        level = max(level, {"few": 0, "many": 1, "almost_all": 2}.get(trees, 0)); why.append(TREES_TXT.get(trees, trees))
+    if since:
+        level = max(level, 1 if since in ("month", "longer") else 0); why.append(SINCE_TXT.get(since, since))
+    if level < 0:
+        return "unknown", ["no keypad answers and no warning words"]
+    return LEVELS[level], why
+
+
+def _apply_severity(d: dict, problem, sev: str, status_reason_prefix: str = "") -> dict:
+    """priority + officer follow-up for escalated or high-severity reports (answer may already be sent)."""
+    high = sev == "high"
+    d["priority"] = "high" if high else "normal"
+    if high and d.get("status") == "auto_answered":
+        d["status"] = "needs_officer"
+        d["reason"] = (d.get("reason") or "") + " | high severity: officer follow-up (answer already sent)"
+    return d
+
+
+def update_severity(report_id: str) -> dict | None:
+    """Called when the farmer has pressed the trees / since keys (app/callflow.py)."""
+    r = db.report(report_id)
+    call = db.call_for_report(report_id)
+    if not r or not call:
+        return None
+    sev, why = severity(r["problem"], r.get("symptom_tags"), call.get("trees"), call.get("since"), r.get("lang"))
+    d = _apply_severity({"status": r["status"], "reason": r["reason"]}, r["problem"], sev)
+    db.update_report(report_id, severity=sev, severity_why=__import__("json").dumps(why), priority=d["priority"],
+                     status=d["status"], reason=d["reason"])
+    return {"severity": sev, "severity_why": why, "priority": d["priority"], "status": d["status"]}
+
+
+def escalation(report_id: str) -> dict | None:
+    """Report for a human authority: village (never the name), what, how bad, since when, why the AI was unsure."""
+    r = db.report(report_id)
+    if not r:
+        return None
+    call = db.call_for_report(report_id) or {}
+    asr = r.get("asr") or {}
+    ans = db.answer(r["answer_id"]) if r.get("answer_id") else None
+    pname = PROBLEM_NAMES.get(r["problem"], (None, "not recognised"))[1]
+    ev = [s["text"] for s in (r.get("evidence_spans") or [])]
+    data = {
+        "report_id": r["id"], "created_at": r["created_at"], "village": r["village"], "language": r.get("lang"),
+        "problem_guess": r["problem"], "problem_name": pname, "problem_source": (r.get("source") or {}).get("problem"),
+        "evidence_words": ev, "symptoms": r.get("symptom_tags") or [],
+        "severity": r.get("severity") or "unknown", "severity_why": r.get("severity_why") or [],
+        "trees_affected": call.get("trees"), "started": call.get("since"), "priority": r.get("priority") or "normal",
+        "status": r["status"], "why_flagged": r["reason"], "failsafe_sent": bool(r.get("failsafe")),
+        "answer_sent": ans["id"] if ans and not r.get("failsafe") else None,
+        "transcript": r["transcript"], "asr_model": asr.get("asr_model"), "asr_confidence": asr.get("avg_logprob"),
+        "phone_line_8k": bool(asr.get("phone_line")), "call_id": call.get("call_id"),
+        "audio_url": f"/api/calls/{call['call_id']}/audio" if call.get("audio_path") else None,
+        "synthetic": bool(r.get("synthetic")),
+    }
+    L = [f"# Kahawa escalation report #{r['id']}",
+         f"- **When:** {r['created_at']}  ·  **Village:** {r['village'] or 'unknown'}  ·  **Language:** {r.get('lang') or '-'}"
+         + ("  ·  SYNTHETIC demo data" if data["synthetic"] else ""),
+         f"- **What (AI guess):** {pname}" + (f" — evidence words: " + ", ".join(f'“{w}”' for w in ev) if ev else " — no evidence words"),
+         f"- **How bad:** {data['severity'].upper()}" + (f" ({'; '.join(data['severity_why'])})" if data["severity_why"] else ""),
+         f"- **Priority:** {data['priority']}  ·  **Status:** {r['status'].replace('_', ' ')}",
+         f"- **Why it needs a person:** {r['reason']}",
+         f"- **Farmer was sent:** " + ("the fail-safe (an officer will call)" if data["failsafe_sent"]
+                                      else (f"approved answer {data['answer_sent']}" if data["answer_sent"] else "nothing yet")),
+         f"- **What the farmer said (transcript):** “{r['transcript'] or ''}”",
+         f"- **Speech model:** {asr.get('asr_model') or '-'}" + (f", confidence {asr.get('avg_logprob')}" if asr.get('avg_logprob') is not None else "")
+         + (", 8 kHz phone-line copy" if data["phone_line_8k"] else ""),
+         (f"- **Audio:** {data['audio_url']}" if data["audio_url"] else "- **Audio:** none (typed report)"),
+         "", "_The AI only sorts reports. The diagnosis and any advice are the officer's decision._"]
+    data["markdown"] = "\n".join(L)
+    return data
+
+
 def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: bool = False,
             created_at: datetime | None = None, send_sms: bool = True, report_id: str | None = None) -> dict:
     farmer = db.farmer(farmer_id) or {"village": None, "lang": None}
@@ -95,10 +183,13 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
         f["location"], src["location"] = farmer["village"], "registry"
     d = decide(asr_info, ex, lang)
     # Coffee wilt etc.: always a high-priority officer task, even when an approved interim answer was sent.
-    d["priority"] = "high" if extract.escalate_always(f["problem"], lang) else "normal"
-    if d["priority"] == "high" and d["status"] == "auto_answered":
+    if extract.escalate_always(f["problem"], lang) and d["status"] == "auto_answered":
         d["status"] = "needs_officer"
         d["reason"] += " | always escalated: officer must check (interim answer sent)"
+    # Severity from warning words now; refined by update_severity() once the trees / since keys are pressed.
+    sev, sev_why = severity(f["problem"], f["symptom_tags"], lang=lang)
+    _apply_severity(d, f["problem"], sev)
+    d["severity"], d["severity_why"] = sev, sev_why
     if other_lang:
         sw_p = asr_info.get("sw_prob", 0)
         what = (f"Language unclear: probably Swahili but only p={sw_p:.2f}" if asr_info.get("language") == "sw"
@@ -116,7 +207,7 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
         "confidence": d["confidence"], "failsafe": int(d["failsafe"]), "reason": d["reason"],
         "status": d["status"], "answer_id": d["answer_id"], "synthetic": int(synthetic),
         "input": asr_info.get("input"), "confirmation": d.get("confirmation"), "lang": lang,
-        "priority": d["priority"],
+        "priority": d["priority"], "severity": d["severity"], "severity_why": d["severity_why"],
     })
     if send_sms and not d.get("needs_confirmation"):
         db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_local"], d["reply_en"], rid, lang)

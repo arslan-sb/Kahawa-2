@@ -164,6 +164,27 @@ def confirm(rid: str, body: dict = Body(...)):
     return out
 
 
+@app.get("/api/reports/{rid}/escalation")
+def escalation(rid: str):
+    e = pipeline.escalation(rid)
+    if not e:
+        raise HTTPException(404, "unknown report")
+    return e
+
+
+@app.get("/api/calls/{call_id}/audio")
+def call_audio(call_id: str, variant: str = "original"):
+    """Officer listens to the farmer's voice note. Paths come from the DB only (no user-supplied paths)."""
+    c = db.call(call_id)
+    rel = (c or {}).get("audio_8k_path" if variant == "8k" else "audio_path")
+    if not rel:
+        raise HTTPException(404, "no audio for this call")
+    p = CALLS_DIR.parent.parent / rel
+    if not p.resolve().is_relative_to(CALLS_DIR.resolve()) or not p.exists():
+        raise HTTPException(404, "no audio for this call")
+    return FileResponse(p)
+
+
 @app.get("/api/calls")
 def calls():
     # Officer/dataset view: no farmer id, village comes from the linked report.

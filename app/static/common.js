@@ -88,7 +88,7 @@ const FV = (() => {
     });
   }
 
-  const bilingual = (sw, en) => `<div class="quote"><div class="sw"><span class="lang">SW</span>${esc(sw)}</div><div class="en"><span class="lang">EN</span>${esc(en)}</div></div>`;
+  const bilingual = (local, en, lang = "lg") => `<div class="quote"><div class="sw"><span class="lang">${esc(String(lang).toUpperCase())}</span>${esc(local)}</div><div class="en"><span class="lang">EN</span>${esc(en)}</div></div>`;
 
   function ago(iso) {
     if (!iso) return "–";
