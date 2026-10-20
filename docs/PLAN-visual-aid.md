@@ -20,7 +20,16 @@ Assets: `app/data/visual_aids/` (5 pictures + `manifest.json` + README). Estimat
   show exactly what the farmer received. Village only, never names.
 - Pictures are labelled with their source; they stay "pending agronomist + native speaker review".
 
-## Decisions needed first (Arslan + co-founders)
+## Decisions (Arslan, 2026-10-20 21:15)
+- **Leaf rust:** keep the picture as provided (incl. the fungicide step) and send it. Recorded as an explicit exception to
+  the "never pesticide names" rule; agronomist review still pending. Status `ready`.
+- **Coffee wilt:** no picture. The farmer gets the standard approved reply, now ending "The extension officer will get in
+  touch as soon as possible" (lg: "Omukozi w'ebyobulimi ajja kukutuukirira mangu nga bwe kisoboka", DRAFT).
+- **Stem borers** and the **source** of the pictures: left as they are (stem borers `blocked`).
+- **Link:** removed from the SMS entirely; the Visual Aid replaces it (the `/i/<code>` page still exists, not sent).
+- Screen label: **"Visual Aid"**.
+
+## Decisions that were open (kept for the record)
 1. **Leaf rust picture, step 3** names a fungicide product and dose ("Cuprous oxide … Copper Nordox, 3.8 kg/ha"). Options:
    a) crop the picture to steps 1–2 (fast; I can do it), b) regenerate it without chemicals, c) leave rust without a
    Visual Aid. Until decided: `blocked`.
@@ -36,41 +45,42 @@ Assets: `app/data/visual_aids/` (5 pictures + `manifest.json` + README). Estimat
 
 ### V1 Assets (~20 min)
 - [x] Pictures in `app/data/visual_aids/originals/` + `manifest.json` (problem, answer, status, steps, issues) + README.
-- [ ] `scripts/make_visual_aids.py`: web copies (JPEG/WebP, ~1024 px, target < 300 KB) + thumbnails (~240 px) into
+- [x] `scripts/make_visual_aids.py`: web copies (JPEG/WebP, ~1024 px, target < 300 KB) + thumbnails (~240 px) into
   `data/visual_aids/web/` (the originals are ~3 MB each: too heavy for a phone, and a real WhatsApp send). Apply
   decision 1 (crop) if chosen.
 
 ### V2 Backend (~45 min)
-- [ ] `app/app/visual_aid.py`: load the manifest; `for_problem(problem)` returns the picture only if status `ready`,
+- [x] `app/app/visual_aid.py`: load the manifest; `for_problem(problem)` returns the picture only if status `ready`,
   the file exists and `db.approved_answer(problem)` exists.
-- [ ] `db.py`: SCHEMA_VERSION 9; `sms` gets `media` (picture id) and `channel` (`sms` | `visual_aid`).
+- [x] `db.py`: SCHEMA_VERSION 9; `sms` gets `media` (picture id) and `channel` (`sms` | `visual_aid`).
   `send_sms(kind="answer")` for a smart phone: write the SMS, then a second row `kind="visual_aid"`, `channel="visual_aid"`,
   `media=<problem>`, short caption ("Kahawa Visual Aid: <problem name>", lg/en); apply decision 4 to the link.
-- [ ] Routes: `GET /api/visual-aids` (manifest + status, for the officer library), `GET /api/visual-aids/{problem}.jpg`
+- [x] Routes: `GET /api/visual-aids` (manifest + status, for the officer library), `GET /api/visual-aids/{problem}.jpg`
   and `…/thumb.jpg` (files from the manifest only, never a user path).
-- [ ] Escalation report + officer "what the farmer was told": "SMS + Visual Aid (<problem>)".
-- [ ] pytest: sent for approved + ready + smart; NOT for basic phone, fail-safe, pending confirm, draft answer,
+- [x] Escalation report + officer "what the farmer was told": "SMS + Visual Aid (<problem>)".
+- [x] pytest (`tests/test_visual_aid.py`, 7 cases): sent for approved + ready + smart; NOT for basic phone, fail-safe, pending confirm, draft answer,
   blocked picture, warnings; officer release and stacked reply also send it; one Visual Aid per answer SMS.
   `test_gsm7.py` still passes (caption is GSM-7). Smoke: one check.
 
 ### V3 Demo UI, Next.js `app/web/` (~1 h)
-- [ ] Phone: ~2.5 s after the answer SMS notification, a second notification **"Visual Aid · Kahawa"** with a thumbnail.
-- [ ] Inbox: the Visual Aid as a picture card (thumbnail, caption, label "Visual Aid"); tap → full-screen viewer inside
+- [x] Phone: ~2.5 s after the answer SMS notification, a second notification **"Visual Aid · Kahawa"** with a thumbnail.
+- [x] Inbox: the Visual Aid as a picture card (thumbnail, caption, label "Visual Aid"); tap → full-screen viewer inside
   the phone frame (tall picture scrolls vertically), Back returns. No browser tab, no "WhatsApp" branding on screen.
-- [ ] Presenter tools: one line "Visual Aid: shown here on the phone; in the pilot sent via WhatsApp or similar" and a
+- [x] Presenter tools: one line "Visual Aid: shown here on the phone; in the pilot sent via WhatsApp or similar" and a
   note when a farmer is a basic phone ("text only"). The phone-type switch already exists: show both on stage.
-- [ ] Officer: Visual Aid thumbnail in "What the farmer has been told"; answer library shows each answer's picture with
+- [x] Officer: Visual Aid thumbnail in "What the farmer has been told"; answer library shows each answer's picture with
   its status and issues (blocked/waiting visibly marked).
 
 ### V4 Fallback screens `app/static/` (~30–45 min)
-- [ ] Phone inbox renders the Visual Aid card + overlay viewer; officer shows the thumbnail. (CLAUDE.md: keep both UIs
+- [x] Phone inbox renders the Visual Aid card + overlay viewer; officer shows the thumbnail. (CLAUDE.md: keep both UIs
   in step until Thursday.)
 
 ### V5 Test, docs, merge (~30 min)
-- [ ] pytest, script tests, smoke, `check_demo_lg.py`; Playwright: D2 twig borer on a smart phone → SMS then Visual Aid;
+- [x] pytest 43, script tests 4, smoke 43 (`check_demo_lg.py` unchanged: no ASR change); Playwright: D2 twig borer on a smart phone → SMS then Visual Aid;
   same clip on a basic phone → SMS only; D3 berry borer; fail-safe → none; run the whole journey **twice**.
-- [ ] Update `app/README.md` (demo flow), `docs/PROGRESS.md`, `docs/DEVLOG.md`, `app/docs/models.md` (picture source).
-- [ ] Merge into `feature/luganda-mvp` only if green by Wednesday 11:00.
+- [x] Update `app/README.md` (demo flow), `docs/PROGRESS.md`, `docs/DEVLOG.md`, `app/docs/models.md` (picture source).
+- [ ] Merge into `feature/luganda-mvp` only if green by Wednesday 11:00 (Arslan decides; built + tested 2026-10-20 21:40:
+  Next.js and fallback, full journey twice each, 0 browser errors).
 
 ## Done when
 On the demo laptop, twig borer and berry borer reports from a "opens pictures" farmer show the SMS and then the Visual

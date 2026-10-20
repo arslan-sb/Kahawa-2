@@ -32,8 +32,9 @@ The hackathon brief (`app/docs/agri.pdf`) governs only the frozen submission, no
 2. Backend saves the raw audio unchanged to `data/calls/<call_id>.<ext>`, optionally makes an 8 kHz
    "phone-line" copy (`phone_line=1`, simulates real call quality) → ASR (model picked by the language key)
    → lexicon extraction → `decide()` → SMS row.
-3. SMS (shown in the phone's inbox): an **officer-approved** answer from the fixed library (Luganda + English); for
-   phones that can open links, plus a link to the 3-step infographic page `/i/<problem>`. Basic phones get text only.
+3. SMS (shown in the phone's inbox): an **officer-approved** answer from the fixed library (Luganda + English). On branch
+   `feature/visual-aid`: phones that show pictures then get the problem's **Visual Aid** picture (`app/data/visual_aids/`,
+   only `ready` pictures of approved answers; no link in the SMS any more). Basic phones get text only.
    Otherwise the fail-safe SMS, and the report goes to the officer queue with an **escalation report**.
 4. Officer dashboard (`web/` `/officer`; fallback `static/officer.html`): queue, evidence words, severity, escalation report (copy/print),
    triage signals, answer library, **transcript correction + label**, and a **Dataset** tab (stats + export).
@@ -85,6 +86,8 @@ Robusta Coffee Handbook (2019): `coffee_wilt_disease` (escalate_always), `black_
 `coffee_leaf_rust`, `unknown_other`. Drought, nutrition, root mealybug etc. → `unknown_other` → officer.
 Lexicons: `data/lexicon_lg.json`, `data/lexicon_en.json` (+ archived `lexicon_sw.json`). Answers: `data/answers.json`
 (cultural measures only, never pesticide names: "talk to the extension officer before spraying"; sources per answer).
+**Exception (Arslan, 2026-10-20):** the leaf rust Visual Aid picture is sent as provided, incl. a copper fungicide + dose;
+agronomist review pending. No other picture or text may name a pesticide.
 
 ## Models
 | Role | Model | Notes |

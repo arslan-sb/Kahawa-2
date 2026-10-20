@@ -4,10 +4,10 @@
 // → voice note → [Did you say …?] → trees affected → since when → done. Same flow a real phone line will use.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle, Check, CheckCheck, ChevronDown, FileAudio, HelpCircle, Mail, MessageSquare, Mic, Pause, Phone as PhoneIcon,
+  AlertTriangle, ArrowLeft, Check, CheckCheck, ChevronDown, FileAudio, HelpCircle, ImageIcon, Mail, MessageSquare, Mic, Pause, Phone as PhoneIcon,
   PhoneOff, Play, RotateCcw, Send, Sprout, Square, Type, Upload, WifiOff, Wrench,
 } from "lucide-react";
-import { api, type CallResult, type CallView, type DemoClip, type Farmer, type Sms } from "@/lib/api";
+import { api, visualAidUrl, type CallResult, type CallView, type DemoClip, type Farmer, type Sms } from "@/lib/api";
 import { LANG_NAME, ago, mmss, outcomeText, outcomeTone, problem } from "@/lib/format";
 import { Badge, Button, Card, Linked, Spinner, cn } from "./ui";
 import { useFeedback } from "./feedback";
@@ -31,8 +31,9 @@ const SAMPLES: [string, string][] = [
 ];
 const SMS_KIND: Record<string, [string, string]> = {
   answer: ["Okuddamu", "Answer"], failsafe: ["Omukozi ajja kukukubira", "Officer will call"],
-  warning: ["Okulabula", "Warning"], confirmation: ["Okukakasa", "Confirmation"],
+  warning: ["Okulabula", "Warning"], confirmation: ["Okukakasa", "Confirmation"], visual_aid: ["Visual Aid", "Visual Aid"],
 };
+const VISUAL_GAP_MS = 2600; // the Visual Aid notification follows the answer SMS, like a second message arriving
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 export default function PhoneApp({ embed = false }: { embed?: boolean }) {
@@ -46,6 +47,7 @@ export default function PhoneApp({ embed = false }: { embed?: boolean }) {
   const [unread, setUnread] = useState(0);
   const [fresh, setFresh] = useState<Set<number>>(new Set());
   const [notif, setNotif] = useState<Sms | null>(null);
+  const [viewer, setViewer] = useState<string | null>(null); // Visual Aid open full-screen (problem)
   const [last, setLast] = useState<CallResult | null>(null);
   const [toolsOpen, setToolsOpen] = useState(!embed);
   const [text, setText] = useState("");
@@ -86,15 +88,18 @@ export default function PhoneApp({ embed = false }: { embed?: boolean }) {
       if (!firstPoll.current && neu.length) {
         setFresh(f => new Set([...f, ...neu.map(m => m.id)]));
         if (viewRef.current.t !== "inbox") setUnread(u => u + neu.length);
-        setNotif(neu[0]);
-        setTimeout(() => setNotif(n => (n?.id === neu[0].id ? null : n)), 5500);
+        // oldest first: the answer SMS, then its Visual Aid a moment later
+        [...neu].reverse().forEach((m, i) => setTimeout(() => {
+          setNotif(m);
+          setTimeout(() => setNotif(n => (n?.id === m.id ? null : n)), 5500);
+        }, i * VISUAL_GAP_MS));
       }
       firstPoll.current = false;
     } catch { /* backend down: keep last list */ }
   }, []);
   useEffect(() => { const t = setInterval(poll, 2500); return () => clearInterval(t); }, [poll]);
   const resetInbox = useCallback(() => {
-    seen.current = new Set(); firstPoll.current = true; setSms([]); setUnread(0); setFresh(new Set()); setNotif(null); poll();
+    seen.current = new Set(); firstPoll.current = true; setSms([]); setUnread(0); setFresh(new Set()); setNotif(null); setViewer(null); poll();
   }, [poll]);
   useEffect(() => {
     api.farmers().then(setFarmers).catch(() => {});
@@ -346,20 +351,37 @@ export default function PhoneApp({ embed = false }: { embed?: boolean }) {
               <span className="flex items-center gap-1">78%<span className="h-2.5 w-5 rounded-[3px] border border-zinc-600 p-[1px]"><span className="block h-full w-3/4 rounded-[1px] bg-zinc-700" /></span></span>
             </div>
 
-            {/* SMS notification */}
-            <button onClick={() => { setNotif(null); if (t0Ref.current) endCall(true); setUnread(0); setView({ t: "inbox" }); }}
-              className={cn("absolute inset-x-2 top-2 z-10 rounded-2xl bg-zinc-900/95 p-3 text-left text-white shadow-2xl backdrop-blur transition-transform duration-500 ease-[cubic-bezier(.2,.9,.3,1.2)]",
+            {/* notification: SMS, or the Visual Aid that follows it (opens the picture, the call keeps going) */}
+            <button onClick={() => {
+                const m = notif; setNotif(null);
+                if (m?.kind === "visual_aid" && m.media) { setViewer(m.media); return; }
+                if (t0Ref.current) endCall(true); setUnread(0); setView({ t: "inbox" });
+              }}
+              className={cn("absolute inset-x-2 top-2 z-30 rounded-2xl bg-zinc-900/95 p-3 text-left text-white shadow-2xl backdrop-blur transition-transform duration-500 ease-[cubic-bezier(.2,.9,.3,1.2)]",
                 notif ? "translate-y-0" : "-translate-y-[130%]")}>
-              <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400"><MessageSquare className="size-3" />SMS · Kahawa · {notif ? (SMS_KIND[notif.kind] || ["SMS"])[notif.lang === "en" ? 1 : 0] : ""}</div>
-              <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug">{notif ? (notif.lang === "en" ? notif.text_en : notif.text_local) : ""}</p>
+              {notif?.kind === "visual_aid" && notif.media ? (
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={visualAidUrl(notif.media, "thumb")} alt="" className="size-12 shrink-0 rounded-lg object-cover object-top ring-1 ring-white/10" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-emerald-300"><ImageIcon className="size-3" />Visual Aid · Kahawa</div>
+                    <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{problem(notif.media)[notif.lang === "en" ? "en" : "lg"]} · {notif.lang === "en" ? "tap to open" : "kwata okulaba · tap to open"}</p>
+                  </div>
+                </div>
+              ) : (<>
+                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400"><MessageSquare className="size-3" />SMS · Kahawa · {notif ? (SMS_KIND[notif.kind] || ["SMS"])[notif.lang === "en" ? 1 : 0] : ""}</div>
+                <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug">{notif ? (notif.lang === "en" ? notif.text_en : notif.text_local) : ""}</p>
+              </>)}
             </button>
+
+            {viewer && <VisualAidViewer problem={viewer} close={() => setViewer(null)} />}
 
             <div key={view.t + (view.t === "step" ? view.v.step : "")} className="fv-in flex h-[calc(100%-1.75rem)] flex-col gap-3 overflow-y-auto p-4 thin-scroll">
               <Screen view={view} sms={sms} fresh={fresh} unread={unread} recSecs={recSecs.current} meter={meter}
                 on={{ startCall, openInbox, pressKey, startRecording, stopRecording: () => stopRecording(false),
                   send: (b: Blob) => { stopAudio.current(); send({ audio: b, filename: "note.webm" }); },
                   again: () => { stopAudio.current(); setView({ t: "ready", v: callRef.current ?? undefined }); }, answer: answerConfirm,
-                  end: () => endCall(), retry: () => setView({ t: "ready", v: callRef.current ?? undefined }) }}
+                  end: () => endCall(), retry: () => setView({ t: "ready", v: callRef.current ?? undefined }), openVisual: setViewer }}
                 stopAudio={stopAudio} now={now} />
             </div>
           </div>
@@ -404,12 +426,16 @@ export default function PhoneApp({ embed = false }: { embed?: boolean }) {
                 <label className="block"><span className="text-xs font-medium text-zinc-500">Call language (key)</span>
                   <select value={langKey} onChange={e => setLangKey(e.target.value)} className={select}><option value="1">1 · Luganda</option><option value="2">2 · English</option></select></label>
                 <label className="block"><span className="text-xs font-medium text-zinc-500">Phone type (1st call)</span>
-                  <select value={ptKey} onChange={e => setPtKey(e.target.value)} className={select}><option value="1">1 · Opens links</option><option value="2">2 · Basic phone</option></select></label>
+                  <select value={ptKey} onChange={e => setPtKey(e.target.value)} className={select}><option value="1">1 · Shows pictures</option><option value="2">2 · Basic phone</option></select></label>
               </div>
               <label className="flex items-start gap-2.5 text-[13px] text-zinc-600">
                 <input type="checkbox" checked={phoneLine} onChange={e => setPhoneLine(e.target.checked)} className="mt-0.5 size-4 accent-brand-700" />
                 <span><b className="font-medium text-zinc-800">Phone-line quality.</b> Transcribe an 8 kHz copy, like a real call (more errors, more fail-safes).</span>
               </label>
+              <p className="flex gap-2 rounded-lg bg-emerald-50/70 p-2.5 text-[12px] leading-relaxed text-emerald-900 ring-1 ring-emerald-100">
+                <ImageIcon className="mt-0.5 size-3.5 shrink-0" />
+                <span><b className="font-semibold">Visual Aid:</b> phones that show pictures get the picture guide right after an approved answer SMS (never with the fail-safe). Shown here on the phone; in the pilot it goes out via WhatsApp or a similar channel. Basic phones: text only.</span>
+              </p>
             </div>
 
             <section>
@@ -531,6 +557,7 @@ const Sub = ({ children }: { children: React.ReactNode }) => <small className="b
 type On = {
   startCall: () => void; openInbox: () => void; pressKey: (step: string, key: string) => void; startRecording: () => void; stopRecording: () => void;
   send: (b: Blob) => void; again: () => void; answer: (yes: boolean) => void; end: () => void; retry: () => void;
+  openVisual: (problem: string) => void;
 };
 function Screen({ view, sms, fresh, unread, recSecs, meter, on, stopAudio, now }: {
   view: View; sms: Sms[]; fresh: Set<number>; unread: number; recSecs: number; meter: React.RefObject<HTMLDivElement | null>;
@@ -675,8 +702,19 @@ function Screen({ view, sms, fresh, unread, recSecs, meter, on, stopAudio, now }
         {!sms.length ? <div className="flex flex-1 flex-col items-center justify-center text-center text-zinc-400"><Mail className="mb-2 size-8" /><b className="text-zinc-700">Tewali bubaka</b><span className="text-sm">No messages yet</span></div>
           : sms.map(m => {
             const k = SMS_KIND[m.kind] || ["SMS", "SMS"];
+            if (m.kind === "visual_aid" && m.media) return (
+              <button key={m.id} onClick={() => on.openVisual(m.media!)} className={cn("shrink-0 overflow-hidden rounded-2xl bg-white text-left ring-1 ring-zinc-200/80 transition hover:ring-brand-600", fresh.has(m.id) && "fv-flash")}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={visualAidUrl(m.media, "thumb")} alt={`Visual Aid: ${problem(m.media).en}`} className="h-28 w-full object-cover object-top" />
+                <div className="p-3">
+                  <div className="mb-1 flex justify-between text-[10.5px] font-semibold uppercase tracking-wider text-brand-700">
+                    <span className="flex items-center gap-1"><ImageIcon className="size-3" />Visual Aid</span><span className="text-zinc-400" suppressHydrationWarning>{ago(m.created_at, now)}</span></div>
+                  <p className="text-[13.5px] font-medium leading-snug text-zinc-900">{problem(m.media)[m.lang === "en" ? "en" : "lg"]}</p>
+                  <p className="mt-0.5 text-[12px] text-zinc-500">{m.lang === "en" ? "Picture guide · tap to open" : "Ebifaananyi · kwata okulaba · tap to open"}</p>
+                </div>
+              </button>);
             return (
-              <div key={m.id} className={cn("rounded-2xl border-l-4 bg-white p-3 ring-1 ring-zinc-200/80", fresh.has(m.id) && "fv-flash",
+              <div key={m.id} className={cn("shrink-0 rounded-2xl border-l-4 bg-white p-3 ring-1 ring-zinc-200/80", fresh.has(m.id) && "fv-flash",
                 m.kind === "answer" ? "border-l-brand-600" : m.kind === "failsafe" ? "border-l-amber-500" : m.kind === "warning" ? "border-l-red-500 bg-red-50/40" : "border-l-sky-500")}>
                 <div className="mb-1.5 flex justify-between text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400">
                   <span>{m.kind === "warning" && "⚠ "}{m.lang === "en" ? k[1] : `${k[0]} · ${k[1]}`}</span><span suppressHydrationWarning>{ago(m.created_at, now)}</span></div>
@@ -713,5 +751,27 @@ function Review({ blob, secs, on, stopAudio }: { blob: Blob; secs: number; on: O
       <PBtn onClick={() => on.send(blob)}><span className="flex items-center gap-2.5"><Send className="size-5" /><span>Weereza<Sub>Send to the cooperative</Sub></span></span></PBtn>
       <PBtn tone="light" onClick={on.again}><span className="flex items-center gap-2.5"><Mic className="size-5" /><span>Kwata nate<Sub>Record again</Sub></span></span></PBtn>
     </>
+  );
+}
+
+/** Visual Aid full-screen inside the phone frame: the picture scrolls, Back returns to where the farmer was. */
+function VisualAidViewer({ problem: pb, close }: { problem: string; close: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
+    window.addEventListener("keydown", h, true);
+    return () => window.removeEventListener("keydown", h, true);
+  }, [close]);
+  return (
+    <div className="fv-in absolute inset-0 z-20 flex flex-col bg-zinc-950" role="dialog" aria-label="Visual Aid">
+      <div className="flex h-11 shrink-0 items-center gap-2 bg-zinc-900 px-2 text-white">
+        <button onClick={close} className="grid size-8 place-items-center rounded-full hover:bg-white/10" aria-label="Back"><ArrowLeft className="size-4.5" /></button>
+        <span className="min-w-0 flex-1 leading-tight"><b className="block text-[13px] font-semibold">Visual Aid</b><span className="block truncate text-[11px] text-zinc-400">{problem(pb).en}</span></span>
+        <ImageIcon className="mr-1 size-4 text-emerald-300" />
+      </div>
+      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={visualAidUrl(pb)} alt={`Visual Aid: ${problem(pb).en}`} className="block w-full" />
+      </div>
+    </div>
   );
 }

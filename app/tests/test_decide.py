@@ -103,7 +103,7 @@ def test_keypad_severity_updates_report_and_pulls_it_to_officer():
     assert out["step"] == "done" and out["severity"]["severity"] == "high"
     rep = db.report(r["report_id"])
     assert (rep["severity"], rep["priority"], rep["status"]) == ("high", "high", "needs_officer")
-    assert db.sms_for("F002")[0]["kind"] == "answer"  # the farmer still got the approved answer
+    assert [m["kind"] for m in db.sms_for("F002")][:2] == ["visual_aid", "answer"]  # approved answer, then its Visual Aid
 
 
 def test_escalation_report_has_no_name_and_says_why():

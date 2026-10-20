@@ -5,17 +5,17 @@
     "kind": "advice",
     "status": "approved",
     "lang": "lg",
-    "text_local": "Kahawa: Obulwadde bw'okukala kw'emmwanyi. 1) Totambuza matabi, emiti wadde ettaka okuva ku muti omulwadde. 2) Yoza ejjambiya n'ebikozesebwa ne jik buli lw'omala omuti. 3) Togusimbula kati: omukozi w'ebyobulimi ajja kukukubira.",
-    "text_en": "Kahawa checked answer: Coffee wilt disease (interim advice). 1) Do not move branches, plants or soil away from the sick tree. 2) Clean your panga and tools with jik after each tree. 3) Do not uproot yet: the extension officer will call you.",
+    "text_local": "Kahawa: Obulwadde bw'okukala kw'emmwanyi. 1) Totambuza matabi, emiti wadde ettaka okuva ku muti omulwadde. 2) Yoza ejjambiya n'ebikozesebwa ne jik buli lw'omala omuti. 3) Togusimbula kati. Omukozi w'ebyobulimi ajja kukutuukirira mangu nga bwe kisoboka.",
+    "text_en": "Kahawa checked answer: Coffee wilt disease (interim advice). 1) Do not move branches, plants or soil away from the sick tree. 2) Clean your panga and tools with jik after each tree. 3) Do not uproot yet. The extension officer will get in touch as soon as possible.",
     "steps_local": [
       "Totambuza matabi, emiti wadde ettaka okuva ku muti omulwadde.",
       "Yoza ejjambiya n'ebikozesebwa ne jik buli lw'omala omuti.",
-      "Togusimbula kati: omukozi w'ebyobulimi ajja kukukubira."
+      "Togusimbula kati. Omukozi w'ebyobulimi ajja kukutuukirira mangu nga bwe kisoboka."
     ],
     "steps_en": [
       "Do not move branches, plants or soil away from the sick tree.",
       "Clean your panga and tools with jik after each tree.",
-      "Do not uproot yet: the extension officer will call you."
+      "Do not uproot yet. The extension officer will get in touch as soon as possible."
     ],
     "source": "Daily Monitor (2021-05-29) quoting UCDA extension officer R. Ssentamu; UCDA Robusta Coffee Handbook (2019)",
     "review": "DRAFT: Luganda unchecked (no native speaker), agronomy pending UCDA/NaCORI review"

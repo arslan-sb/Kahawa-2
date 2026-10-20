@@ -105,8 +105,9 @@ Start with `RESET_DB=1`. Phone on the left, officer on the right (http://localho
 1. **Luganda call:** phone → *Kuba Kahawa (Call)* → 1 agree to recording → 1 Luganda → 1 opens links.
    Prompts play as Luganda audio, text on screen.
 2. **Voice note:** in **Presenter tools**, play a synthetic clip (each button says what it will do):
-   - **D2 Twig borer** or **D3 Berry borer** → direct answer → answer the two keypad questions (trees, since when) →
-     SMS with the checked answer + picture-page link.
+   - **D2 Twig borer** or **D3 Berry borer** → direct answer → the checked-answer SMS arrives, and ~2.5 s later the
+     **Visual Aid** picture (phones that show pictures; tap it to open, Back returns to the call) → answer the two keypad
+     questions (trees, since when). Switch the presenter's phone type to "2 · Basic phone" (new farmer) to show text only.
    - **D1 Coffee wilt** → *"Oyogedde nti …? 1 Yee / 2 Nedda"* → press 1 → interim advice SMS, report **High priority**.
    - **D6 Unclear** → **fail-safe** SMS; the report waits in the officer inbox with the reason and an escalation report.
 3. **English call, live:** press 2 = English and speak, e.g. *"There are small holes in the coffee cherries and many
@@ -143,6 +144,8 @@ app/        main.py (API), callflow.py (simulated IVR steps), asr.py (speech-to-
 static/     phone.html (farmer + presenter tools), officer.html (officer), demo.html, common.js/css — plain HTML, no build, no CDN
 data/       lexicon_lg.json, lexicon_en.json, answers.json, prompts.json, farmers.json, seed_reports.json,
             eval_reports_lg.json (frozen eval set), demo_scripts_lg.json (demo roles)
+            visual_aids/ (Visual Aid pictures, manifest.json with status per picture; web/ = phone-sized copies
+            from scripts/make_visual_aids.py; only `ready` pictures of approved answers are sent, docs/PLAN-visual-aid.md)
             gitignored: calls/ (audio per call), external/ (public speech), prompts/ + demo_audio/lg/ (synthetic audio)
 models/     converted speech models (gitignored)
 scripts/    setup.sh, setup_build.sh, convert_asr.py, import_external.py, make_lg_audio.py (build-time),

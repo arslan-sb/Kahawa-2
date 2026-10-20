@@ -130,6 +130,9 @@ def escalation(report_id: str) -> dict | None:
     call = db.call_for_report(report_id) or {}
     asr = r.get("asr") or {}
     ans = db.answer(r["answer_id"]) if r.get("answer_id") else None
+    with db.conn() as c:
+        va = c.execute("SELECT media FROM sms WHERE report_id=? AND kind='visual_aid' ORDER BY id DESC LIMIT 1",
+                       (report_id,)).fetchone()
     pname = PROBLEM_NAMES.get(r["problem"], (None, "not recognised"))[1]
     ev = [s["text"] for s in (r.get("evidence_spans") or [])]
     data = {
@@ -140,6 +143,7 @@ def escalation(report_id: str) -> dict | None:
         "trees_affected": call.get("trees"), "started": call.get("since"), "priority": r.get("priority") or "normal",
         "status": r["status"], "why_flagged": r["reason"], "failsafe_sent": bool(r.get("failsafe")),
         "answer_sent": ans["id"] if ans and not r.get("failsafe") else None,
+        "visual_aid_sent": va["media"] if va else None,
         "transcript": r["transcript"], "asr_model": asr.get("asr_model"), "asr_confidence": asr.get("avg_logprob"),
         "phone_line_8k": bool(asr.get("phone_line")), "call_id": call.get("call_id"),
         "audio_url": f"/api/calls/{call['call_id']}/audio" if call.get("audio_path") else None,
@@ -153,7 +157,8 @@ def escalation(report_id: str) -> dict | None:
          f"- **Priority:** {data['priority']}  ·  **Status:** {r['status'].replace('_', ' ')}",
          f"- **Why it needs a person:** {r['reason']}",
          f"- **Farmer was sent:** " + ("the fail-safe (an officer will call)" if data["failsafe_sent"]
-                                      else (f"approved answer {data['answer_sent']}" if data["answer_sent"] else "nothing yet")),
+                                      else (f"approved answer {data['answer_sent']}" if data["answer_sent"] else "nothing yet"))
+         + (f" + Visual Aid ({data['visual_aid_sent'].replace('_', ' ')})" if data["visual_aid_sent"] else ""),
          f"- **What the farmer said (transcript):** “{r['transcript'] or ''}”",
          f"- **Speech model:** {asr.get('asr_model') or '-'}" + (f", confidence {asr.get('avg_logprob')}" if asr.get('avg_logprob') is not None else "")
          + (", 8 kHz phone-line copy" if data["phone_line_8k"] else ""),
@@ -217,7 +222,7 @@ def process(farmer_id: str, asr_info: dict, use_llm: bool = True, synthetic: boo
     if send_sms and not d.get("needs_confirmation"):
         sid = db.send_sms(farmer_id, "failsafe" if d["failsafe"] else "answer", d["reply_local"], d["reply_en"], rid, lang,
                           problem=None if d["failsafe"] else f["problem"])
-        if not d["failsafe"]:  # show exactly what was sent (may include the picture link)
+        if not d["failsafe"]:  # show exactly what was sent
             sms = next((m for m in db.sms_for(farmer_id) if m["id"] == sid), None)
             if sms:
                 d["reply_local"], d["reply_en"] = sms["text_local"], sms["text_en"]

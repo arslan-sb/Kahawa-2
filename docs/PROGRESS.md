@@ -9,9 +9,17 @@ language check, problem matching, answers and safety rules, severity and escalat
 prompt audio and six measured demo clips, and the Next.js demo UI (http://localhost:3000/demo; plain-HTML fallback on
 :8000). Left: two small decisions (below), final checks, freeze, native-speaker review, rehearsals, video, slides.
 
+## Visual Aid (branch `feature/visual-aid`, built 2026-10-20 evening)
+Co-founders' request: after an approved answer SMS, phones that show pictures get the problem's picture guide
+("Visual Aid"). Built and tested on its own branch (Next.js + fallback, full journey twice each, pytest 43, smoke 43).
+Sent today: twig borer, berry borer, leaf rust (exception: shows a fungicide + dose, by decision). Red blister waits for
+its answer's approval; stem borers blocked; coffee wilt has no picture (its SMS now says the officer will get in touch as
+soon as possible). The SMS no longer carries a link. **Merge into `feature/luganda-mvp` only if Arslan decides to and it
+runs twice on the demo laptop by Wednesday 11:00.** Plan + decisions: `docs/PLAN-visual-aid.md`.
+
 ## Start here tomorrow (Wednesday, freeze 12:00)
 
-1. **Decide** the two open points below (5 min); Claude makes the backend change + tests.
+1. **Decide** the two open points below (5 min) and whether to merge the Visual Aid branch; Claude makes the changes + tests.
 2. On the demo laptop (from `app/`): `git pull`, restart the backend, `cd web && npm ci && npm run build && npm start`.
 3. W2 checks: `pytest tests`, the 4 `scripts/test_*.py`, `B=http://localhost:8000 scripts/smoke.sh`,
    `scripts/no_egress_check.sh` (must print "NO EGRESS: 0"), `scripts/check_demo_lg.py` (must exit 0).

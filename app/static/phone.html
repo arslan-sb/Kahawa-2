@@ -101,8 +101,17 @@ body{min-height:100vh}
 @keyframes flash{0%{background:#fff3b0}}
 .vtitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 
-.notif{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:#1c2620;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;transform:translateY(-130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.notif{position:absolute;left:8px;right:8px;top:8px;z-index:8;background:#1c2620;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;transform:translateY(-130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .notif.show{transform:none}
+/* Visual Aid (picture guide after an approved answer SMS) */
+.vacard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;cursor:pointer;font:inherit;color:inherit;flex:none}
+.vacard img{display:block;width:100%;height:110px;object-fit:cover;object-position:top}
+.vacard .t{padding:9px 12px}.vacard .lab{font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.05em;color:var(--brand);margin-bottom:5px}
+.notif .vrow{display:flex;gap:10px;align-items:center}.notif .vrow img{width:46px;height:46px;border-radius:8px;object-fit:cover;object-position:top;flex:none}
+.vaview{position:absolute;inset:0;z-index:6;background:#0f1411;display:flex;flex-direction:column}
+.vaview .bar{display:flex;align-items:center;gap:8px;height:42px;padding:0 8px;background:#1c2620;color:#fff;font-weight:700;font-size:13px;flex:none}
+.vaview .bar button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;width:32px;height:32px;border-radius:50%}
+.vaview .sc{flex:1;overflow-y:auto}.vaview img{display:block;width:100%}
 .notif .h{display:flex;align-items:center;gap:6px;font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:5px}
 .notif .b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
@@ -187,7 +196,7 @@ body:not(.embed) .panel details>summary{display:none}
           <div class="field"><label class="small muted" for="langSel">Call language (key 1/2)</label>
             <select id="langSel"><option value="1">Luganda</option><option value="2">English</option></select></div>
           <div class="field"><label class="small muted" for="ptSel">Phone type (first call)</label>
-            <select id="ptSel"><option value="1">Opens links</option><option value="2">Basic phone</option></select></div>
+            <select id="ptSel"><option value="1">Shows pictures</option><option value="2">Basic phone</option></select></div>
         </div>
         <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px">
           <input type="checkbox" id="plChk"> Phone-line quality (8 kHz copy is transcribed, like a real call)</label>
@@ -615,7 +624,17 @@ function errorView(sw, detail) {
 }
 
 /* ---------- SMS inbox + notifications ---------- */
-const KIND = {answer: ["Okuddamu", "Answer"], failsafe: ["Omukozi ajja kukukubira", "Officer will call"], warning: ["Okulabula", "Warning"], confirmation: ["Okukakasa", "Confirmation"]};
+const KIND = {answer: ["Okuddamu", "Answer"], failsafe: ["Omukozi ajja kukukubira", "Officer will call"], warning: ["Okulabula", "Warning"], confirmation: ["Okukakasa", "Confirmation"], visual_aid: ["Visual Aid", "Visual Aid"]};
+// Visual Aid: picture guide sent right after an approved answer SMS to phones that show pictures (app/visual_aid.py).
+const vaUrl = (p, v = "full") => `/api/visual-aids/${encodeURIComponent(p)}/${v}.jpg`;
+function openVisual(p) {
+  closeVisual();
+  const d = document.createElement("div"); d.className = "vaview"; d.id = "vaview";
+  d.innerHTML = `<div class="bar"><button id="vaBack" aria-label="Back">←</button><div>Visual Aid<div class="tiny" style="opacity:.7;font-weight:500">${esc(FV.problem(p).en)}</div></div></div>
+    <div class="sc"><img src="${vaUrl(p)}" alt="Visual Aid: ${esc(FV.problem(p).en)}"></div>`;
+  $("screen").appendChild(d); $("vaBack").onclick = closeVisual;
+}
+function closeVisual() { const d = $("vaview"); if (d) d.remove(); }
 S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set();
 function inboxView() {
   if (inCall()) return;
@@ -628,6 +647,9 @@ function smsHtml() {
   if (!S.sms.length) return `<div class="empty"><b>Tewali bubaka</b>No messages yet</div>`;
   return S.sms.map(m => {
     const k = KIND[m.kind] || ["SMS", "SMS"];
+    if (m.kind === "visual_aid" && m.media) return `<button class="vacard ${S.fresh.has(m.id) ? "new" : ""}" data-va="${esc(m.media)}">
+      <img src="${vaUrl(m.media, "thumb")}" alt=""><div class="t"><div class="lab">Visual Aid</div>
+      <div style="font-weight:600">${esc(FV.problem(m.media)[m.lang === "en" ? "en" : "lg"])}</div><div class="small muted">${m.lang === "en" ? "Picture guide · tap to open" : "Ebifaananyi · kwata okulaba · tap to open"}</div></div></button>`;
     const when = m.created_at ? FV.ago(m.created_at) : "";
     return `<div class="msg ${esc(m.kind)} ${S.fresh.has(m.id) ? "new" : ""}">
       <div class="meta"><span>${m.kind === "warning" ? "⚠ " : ""}${esc(k[0])} · ${esc(k[1])}</span><span>${esc(when)}</span></div>
@@ -638,12 +660,24 @@ function updateCount() { const c = $("homeCount"); if (c) { c.hidden = !S.unread
 let notifT;
 function notify(m) {
   const k = KIND[m.kind] || ["SMS", "SMS"];
-  $("notifH").innerHTML = `${icon("msg")} SMS · Kahawa · ${esc(k[0])}`;
-  $("notifB").textContent = m.text_local;
+  S.notifMsg = m;
+  if (m.kind === "visual_aid" && m.media) {
+    $("notifH").innerHTML = `<span style="color:#7ee2a8">Visual Aid · Kahawa</span>`;
+    $("notifB").innerHTML = `<div class="vrow"><img src="${vaUrl(m.media, "thumb")}" alt=""><span>${esc(FV.problem(m.media)[m.lang === "en" ? "en" : "lg"])} · tap to open</span></div>`;
+  } else {
+    $("notifH").innerHTML = `${icon("msg")} SMS · Kahawa · ${esc(k[0])}`;
+    $("notifB").textContent = m.text_local;
+  }
   $("notif").classList.add("show");
   clearTimeout(notifT); notifT = setTimeout(() => $("notif").classList.remove("show"), 5000);
 }
-$("notif").onclick = () => { $("notif").classList.remove("show"); if (inCall()) endCall(true); inboxView(); };
+$("notif").onclick = () => {
+  $("notif").classList.remove("show");
+  const m = S.notifMsg;
+  if (m && m.kind === "visual_aid" && m.media) return openVisual(m.media);  // the call keeps going
+  if (inCall()) endCall(true); inboxView();
+};
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-va]"); if (b) openVisual(b.dataset.va); });
 
 let polling = false;
 async function pollSms() {
@@ -658,7 +692,7 @@ async function pollSms() {
     if (!S.first && fresh.length) {
       fresh.forEach(m => S.fresh.add(m.id));
       if (S.state !== "inbox") { S.unread += fresh.length; updateCount(); }
-      notify(fresh[0]);
+      [...fresh].reverse().forEach((m, i) => setTimeout(() => notify(m), i * 2600));  // SMS first, then its Visual Aid
     }
     S.first = false;
     if (S.state === "inbox") $("inbox").innerHTML = smsHtml();
@@ -753,7 +787,7 @@ async function loadFarmers() {
     $("farmerSel").value = list.some(f => f.farmer_id === S.farmer) ? S.farmer : list[0].farmer_id;
   } catch {}
 }
-function resetInbox() { S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set(); updateCount(); pollSms(); }
+function resetInbox() { closeVisual(); S.sms = []; S.seen = new Set(); S.first = true; S.unread = 0; S.fresh = new Set(); updateCount(); pollSms(); }
 $("farmerSel").onchange = (e) => { S.farmer = e.target.value; endCall(true); resetInbox(); };
 $("resetBtn").onclick = async () => {
   const ok = await confirmDialog({title: "Reset demo data?", bodyHtml: "<p>Deletes all new reports and SMS, restores the synthetic seed reports, and Nakato will be asked for consent again.</p>", ok: "Reset", kind: "danger"});

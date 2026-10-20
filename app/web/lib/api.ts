@@ -45,6 +45,7 @@ export type Report = {
   call_id: string | null;
   transcript_corrected: string | null;
   has_audio: boolean | number | null;
+  visual_aid: string | null; // problem of the Visual Aid sent after the answer SMS (null = none)
 };
 
 export type Answer = {
@@ -64,7 +65,18 @@ export type Answer = {
 
 export type Pattern = { problem: string; village: string; week: string; count: number; report_ids: string[]; label: string };
 export type Farmer = { farmer_id: string; name: string; village: string };
-export type Sms = { id: number; farmer_id: string; created_at: string; kind: string; text_local: string; text_en: string; lang: Lang | string | null; report_id: string | null };
+export type Sms = {
+  id: number; farmer_id: string; created_at: string; kind: string; text_local: string; text_en: string;
+  lang: Lang | string | null; report_id: string | null;
+  channel?: "sms" | "visual_aid" | string | null; media?: string | null; // Visual Aid: media = problem
+};
+
+/** Picture guides (app/data/visual_aids/manifest.json). Sent only for approved answers + status "ready". */
+export type VisualAid = {
+  problem: string | null; answer_id: string | null; status: "ready" | "waiting" | "blocked" | string; answer_status: string | null;
+  issues: string[]; steps: string[]; lang: string | null; sent: boolean; url: string | null; thumb_url: string | null;
+};
+export const visualAidUrl = (problem: string, variant: "full" | "thumb" = "full") => `/api/visual-aids/${encodeURIComponent(problem)}/${variant}.jpg`;
 
 /** One step of the simulated call, decided by the server (app/callflow.py). */
 export type CallOption = { key: string; value: string; lg: string; en: string };
@@ -172,6 +184,7 @@ export const api = {
   correctTranscript: (callId: string, text: string) => call<{ ok: boolean }>("PUT", `/api/calls/${enc(callId)}/transcript`, { text }),
   label: (rid: string, body: { problem: string; severity: string | null; label_basis: string }) => call<{ ok: boolean }>("PUT", `/api/reports/${enc(rid)}/label`, body),
   datasetStats: () => call<DatasetStats>("GET", "/api/dataset/stats"),
+  visualAids: () => call<VisualAid[]>("GET", "/api/visual-aids"),
   reset: () => call<{ ok: boolean }>("POST", "/api/admin/reset", {}),
 };
 

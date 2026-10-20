@@ -56,3 +56,22 @@ Dataset tab + export; `next.config.ts` proxies `/api`, `/data/demo_audio`, `/i`.
 2. **English fail-safe wording differs:** backend sends "No checked answer yet. The officer will call you.";
    `CLAUDE.md` says "… The extension officer will call you." Pick one; then align `pipeline.py`, tests, UIs.
 3. `npm run lint` in `web/`: 17 React-compiler style errors (15 already in the hackathon version). Build unaffected.
+
+## Tue 2026-10-20 (evening): Visual Aid, on branch `feature/visual-aid`
+**Requested (co-founders):** after an approved answer SMS, send a picture guide; in the demo it shows on the farmer's
+phone, to investors the real channel is "WhatsApp or similar". Screen label "Visual Aid". Separate branch.
+
+**Analysis shared:** only phones that show pictures can get it (GSMA 2025: ~22% active mobile internet users in
+Uganda); WhatsApp charges per message (incl. utility since 1 Oct 2026), needs opt-in + templates, and dropped KaiOS
+keypad phones in Feb 2025. Voice + SMS stay the core channel.
+
+**Assets:** 5 team-provided pictures (`app/data/visual_aids/`, `manifest.json` with status + issues per picture).
+**Decisions (Arslan):** leaf rust picture kept as provided incl. fungicide + dose (recorded exception to the
+no-pesticide rule); coffee wilt no picture, standard reply now ends "The extension officer will get in touch as soon as
+possible"; stem borers + picture sources left as they are; SMS link removed.
+
+**Built** (`app/app/visual_aid.py`, schema 9 `sms.channel/media`, `/api/visual-aids`, Next.js phone notification +
+inbox card + in-phone viewer, officer "Visual Aid sent" + library status, same in the fallback screens,
+`scripts/make_visual_aids.py`, `tests/test_visual_aid.py`). **Tested:** pytest 43, scripts 4, smoke 43; Playwright twice
+on Next.js and twice on the fallback: smart phone gets SMS then Visual Aid, basic phone text only, fail-safe none, officer
+sees it; earlier journeys unchanged; 0 browser errors.

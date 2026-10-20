@@ -228,6 +228,21 @@ def dataset_export(licence: str | None = None, source: str | None = None):
                     headers={"Content-Disposition": f'attachment; filename="kahawa-dataset-{db.now()[:10]}.zip"'})
 
 
+@app.get("/api/visual-aids")
+def visual_aids():
+    from app import visual_aid
+    return visual_aid.listing()
+
+
+@app.get("/api/visual-aids/{problem}/{variant}.jpg")
+def visual_aid_file(problem: str, variant: str):
+    from app import visual_aid
+    p = visual_aid.path(problem, variant)  # manifest problems only, never a user path
+    if not p:
+        raise HTTPException(404, "no visual aid")
+    return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "max-age=3600"})
+
+
 @app.get("/i/{code}")
 def picture_page(code: str, lang: str = "lg"):
     from fastapi.responses import HTMLResponse

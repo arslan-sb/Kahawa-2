@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, ArrowLeft, BookOpen, Check, CheckCircle2, ChevronRight, CircleHelp, ClipboardCopy, Database, Download, Inbox, Layers,
-  Loader2, MapPin, Mic, Pencil, Printer, Radio, Send, ShieldCheck, Sprout, Tag, Users, XCircle,
+  ImageIcon, Loader2, MapPin, Mic, Pencil, Printer, Radio, Send, ShieldCheck, Sprout, Tag, Users, XCircle,
 } from "lucide-react";
 import {
-  api, FAILSAFE, type Answer, type DatasetStats, type EvidenceSpan, type Farmer, type Pattern, type Report, type Source, type Stack,
+  api, FAILSAFE, visualAidUrl, type VisualAid, type Answer, type DatasetStats, type EvidenceSpan, type Farmer, type Pattern, type Report, type Source, type Stack,
 } from "@/lib/api";
 import { LANG_NAME, ago, duration, isoWeek, problem, PROBLEMS, sourceName } from "@/lib/format";
 import { Badge, Bilingual, Button, Card, ProblemName, Segmented, Synthetic, cn, type Tone } from "./ui";
@@ -86,6 +86,7 @@ export default function OfficerApp() {
   const [patterns, setPatterns] = useState<Pattern[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
   const [stats, setStats] = useState<DatasetStats | null>(null);
+  const [visuals, setVisuals] = useState<VisualAid[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [online, setOnline] = useState<boolean | null>(null);
@@ -102,15 +103,18 @@ export default function OfficerApp() {
     if (p.status === "fulfilled") setPatterns(p.value);
     if (s.status === "fulfilled") setStacks(s.value);
     if (d.status === "fulfilled") setStats(d.value);
+    api.visualAids().then(setVisuals).catch(() => {});
     setOnline(r.status === "fulfilled" && a.status === "fulfilled" && p.status === "fulfilled");
     setUpdated(new Date()); setNow(Date.now());
   }, []);
   useEffect(() => {
     const h = location.hash.slice(1) as Tab; if (TABS.includes(h)) setTab(h);
+    const onHash = () => { const x = location.hash.slice(1) as Tab; if (TABS.includes(x)) setTab(x); };
+    window.addEventListener("hashchange", onHash);
     api.farmers().then(setFarmers).catch(() => {});
     load();
     const t = setInterval(load, 4000);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); window.removeEventListener("hashchange", onHash); };
   }, [load]);
   const go = (t: Tab) => { setTab(t); history.replaceState(null, "", "#" + t); };
 
@@ -169,7 +173,7 @@ export default function OfficerApp() {
 
         {tab === "inbox" && <InboxView {...{ reports, answers, patterns, filter, setFilter, sel, setSel, now, go, reload: load, toast, confirm }} />}
         {tab === "signals" && <SignalsView {...{ patterns, answers, reports, farmers, stacks, warned, setWarned, openReport, reload: load, toast, confirm }} />}
-        {tab === "library" && <LibraryView {...{ answers, reload: load, toast, confirm }} />}
+        {tab === "library" && <LibraryView {...{ answers, visuals, reload: load, toast, confirm }} />}
         {tab === "dataset" && <DatasetView stats={stats} />}
       </div>
     </div>
@@ -354,6 +358,13 @@ function Detail({ r, answers, now, back, go, reload, toast, confirm }: {
         {r.confirmation === "pending" ? <p className="text-sm text-zinc-500">Asked “Did you say: {problem(r.problem).en}?” (1 yes / 2 no). No answer sent yet.</p>
           : r.failsafe ? <Bilingual local={en ? FAILSAFE.en : FAILSAFE.lg} en={FAILSAFE.en} lang={en ? "en" : "lg"} />
           : used ? <Bilingual local={en ? used.text_en : used.text_local} en={used.text_en} lang={en ? "en" : used.lang} /> : <p className="text-sm text-zinc-500">Nothing sent yet.</p>}
+        {r.visual_aid && !r.failsafe && (
+          <a href={visualAidUrl(r.visual_aid)} target="_blank" rel="noopener" className="mt-3 flex items-center gap-3 rounded-xl bg-white p-2.5 ring-1 ring-zinc-200 transition hover:ring-brand-600">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={visualAidUrl(r.visual_aid, "thumb")} alt="" className="size-14 shrink-0 rounded-lg object-cover object-top" />
+            <span className="min-w-0"><span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-700"><ImageIcon className="size-3.5" />Visual Aid sent after the SMS</span>
+              <span className="block text-[13px] text-zinc-600">{problem(r.visual_aid).en} · picture guide (phone shows pictures). Open ↗</span></span>
+          </a>)}
       </Section>
 
       <EscalationBlock r={r} toast={toast} />
@@ -609,7 +620,7 @@ function StacksView({ stacks, answers, openReport, reload, toast, confirm }: {
 }
 
 /* ================= LIBRARY ================= */
-function LibraryView({ answers, reload, toast, confirm }: { answers: Answer[]; reload: () => Promise<void>; toast: FB["toast"]; confirm: FB["confirm"] }) {
+function LibraryView({ answers, visuals, reload, toast, confirm }: { answers: Answer[]; visuals: VisualAid[]; reload: () => Promise<void>; toast: FB["toast"]; confirm: FB["confirm"] }) {
   const [f, setF] = useState<"all" | "draft" | "approved">("all");
   const order = Object.keys(PROBLEMS);
   const drafts = answers.filter(a => a.status !== "approved").length;
@@ -623,13 +634,13 @@ function LibraryView({ answers, reload, toast, confirm }: { answers: Answer[]; r
         <div className="ml-auto"><Segmented value={f} onChange={setF} items={[["all", "All", answers.length], ["draft", "Drafts", drafts], ["approved", "Approved", answers.length - drafts]] as const} /></div>
       </div>
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
-        {list.map(a => <AnswerCard key={a.id} a={a} reload={reload} toast={toast} confirm={confirm} />)}
+        {list.map(a => <AnswerCard key={a.id} a={a} visual={a.kind === "warning" ? undefined : visuals.find(v => v.answer_id === a.id)} reload={reload} toast={toast} confirm={confirm} />)}
       </div>
     </div>
   );
 }
 
-function AnswerCard({ a, reload, toast, confirm }: { a: Answer; reload: () => Promise<void>; toast: FB["toast"]; confirm: FB["confirm"] }) {
+function AnswerCard({ a, visual, reload, toast, confirm }: { a: Answer; visual?: VisualAid; reload: () => Promise<void>; toast: FB["toast"]; confirm: FB["confirm"] }) {
   const [edit, setEdit] = useState(false);
   const [local, setLocal] = useState(a.text_local);
   const [en, setEn] = useState(a.text_en);
@@ -662,6 +673,7 @@ function AnswerCard({ a, reload, toast, confirm }: { a: Answer; reload: () => Pr
         {a.edited && <Badge tone="blue">Edited by officer</Badge>}
         {a.kind !== "warning" && (a.steps_local?.length ?? 0) > 0 && appr && <a href={`/i/${PICTURE[a.problem] || ""}`} target="_blank" rel="noopener" className="ml-auto text-[12px] font-medium text-brand-700 hover:underline">Picture page ↗</a>}
       </div>
+      <VisualAidRow visual={visual} kind={a.kind} />
       {edit ? (
         <>
           <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{tag === "LG" ? "Luganda" : tag} · sent to farmers
@@ -740,6 +752,28 @@ function DatasetView({ stats }: { stats: DatasetStats | null }) {
             <span className="text-[12px] text-zinc-500">Hugging Face audiofolder layout: metadata.jsonl + audio/. Our calls are consent-based: do not redistribute.</span>
           </div>
         </>)}
+    </div>
+  );
+}
+
+/** Answer library: the Visual Aid picture that goes with this answer, and whether it is sent today. */
+function VisualAidRow({ visual: v, kind }: { visual?: VisualAid; kind: string }) {
+  if (kind === "warning") return null;
+  if (!v) return <p className="flex items-center gap-1.5 text-[12px] text-zinc-400"><ImageIcon className="size-3.5" />No Visual Aid: text only.</p>;
+  const tone = v.sent ? "green" : v.status === "blocked" ? "red" : "amber";
+  const label = v.sent ? "Visual Aid: sent after this answer (phones that show pictures)"
+    : v.status === "blocked" ? "Visual Aid: blocked" : v.answer_status !== "approved" ? "Visual Aid: waits for this answer’s approval" : "Visual Aid: waiting";
+  return (
+    <div className="flex gap-3 rounded-xl bg-zinc-50 p-2.5 ring-1 ring-inset ring-zinc-200/70">
+      {v.thumb_url && <a href={v.url || "#"} target="_blank" rel="noopener" className="shrink-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={v.thumb_url} alt="" className="size-16 rounded-lg object-cover object-top ring-1 ring-zinc-200" /></a>}
+      <div className="min-w-0 text-[12px]">
+        <span className={cn("inline-flex items-start gap-1 rounded-lg px-2 py-0.5 text-[11.5px] font-medium ring-1 ring-inset",
+          tone === "green" ? "bg-brand-50 text-brand-800 ring-brand-100" : tone === "red" ? "bg-red-50 text-red-700 ring-red-200/70" : "bg-amber-50 text-amber-800 ring-amber-200/70")}>
+          <ImageIcon className="mt-0.5 size-3 shrink-0" />{label}</span>
+        {v.issues.length > 0 && <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-zinc-500">{v.issues.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      </div>
     </div>
   );
 }

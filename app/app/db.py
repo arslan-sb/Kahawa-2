@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS answers(id TEXT PRIMARY KEY, problem TEXT, kind TEXT,
   text_local TEXT, text_en TEXT, source TEXT, edited INTEGER DEFAULT 0, updated_at TEXT, lang TEXT,
   steps_local TEXT, steps_en TEXT);
 CREATE TABLE IF NOT EXISTS sms(id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_id TEXT, created_at TEXT,
-  kind TEXT, text_local TEXT, text_en TEXT, report_id TEXT, lang TEXT);
+  kind TEXT, text_local TEXT, text_en TEXT, report_id TEXT, lang TEXT,
+  channel TEXT DEFAULT 'sms', media TEXT);  -- channel visual_aid: picture guide (media = problem), see visual_aid.py
 -- One row per call (simulated today, real phone line later). Audio is kept only after consent.
 CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, started_at TEXT, ended_at TEXT,
   step TEXT, source TEXT, lang TEXT, consent_version TEXT, consent_at TEXT, refused INTEGER DEFAULT 0,
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS calls(call_id TEXT PRIMARY KEY, farmer_id TEXT, start
   speaker_hash TEXT, split TEXT, external_id TEXT);
 """
 # Bump when SCHEMA changes: an older data/fieldvoice.db (gitignored, rebuilt from seed JSON) is rebuilt at startup.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 DEFAULT_LANG = os.getenv("KAHAWA_DEFAULT_LANG", "lg")
 JSON_COLS = ("symptom_tags", "evidence_spans", "source", "asr", "severity_why", "steps_local", "steps_en")
 
@@ -153,7 +154,9 @@ def reports():
     with conn() as c:
         rs = [row(r) for r in c.execute(
             "SELECT r.*, c.call_id AS call_id, c.transcript_corrected AS transcript_corrected,"
-            " c.audio_path IS NOT NULL AS has_audio FROM reports r LEFT JOIN calls c ON c.report_id = r.id"
+            " c.audio_path IS NOT NULL AS has_audio,"
+            " (SELECT s.media FROM sms s WHERE s.report_id = r.id AND s.kind = 'visual_aid' ORDER BY s.id DESC LIMIT 1)"
+            " AS visual_aid FROM reports r LEFT JOIN calls c ON c.report_id = r.id"
             " ORDER BY r.created_at DESC")]
     for r in rs:
         r.pop("farmer_id", None)
@@ -207,16 +210,22 @@ def send_sms(fid: str, kind: str, text_local: str, text_en: str, report_id: str 
         f = c.execute("SELECT lang, phone_type FROM farmers WHERE farmer_id=?", (fid,)).fetchone()
         if lang is None:
             lang = (f["lang"] if f else None) or DEFAULT_LANG
-    if kind == "answer" and problem and f and f["phone_type"] == "smart":  # picture page link (PLAN T3)
-        from app import infographic
-        text_local += infographic.link_suffix(problem, lang)
-        text_en += infographic.link_suffix(problem, "en")
+    # No link in the SMS any more: phones that show pictures get the Visual Aid as a second message (decision 2026-10-20).
     with conn() as c:
         if lang == "en":  # English-speaking farmer: the SMS is the English text (library answers are bilingual)
             text_local = text_en
-        cur = c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_local, text_en, report_id, lang)"
-                        " VALUES(?,?,?,?,?,?,?)", (fid, now(), kind, text_local, text_en, report_id, lang))
-        return cur.lastrowid
+        ts = now()
+        cur = c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_local, text_en, report_id, lang, channel)"
+                        " VALUES(?,?,?,?,?,?,?,'sms')", (fid, ts, kind, text_local, text_en, report_id, lang))
+        sid = cur.lastrowid
+    if kind == "answer" and problem and f and f["phone_type"] == "smart":
+        from app import visual_aid
+        if visual_aid.for_problem(problem):  # approved answer + ready picture: send it right after the SMS
+            cl, ce = visual_aid.caption(problem, lang)
+            with conn() as c:
+                c.execute("INSERT INTO sms(farmer_id, created_at, kind, text_local, text_en, report_id, lang, channel, media)"
+                          " VALUES(?,?,'visual_aid',?,?,?,?,'visual_aid',?)", (fid, ts, cl, ce, report_id, lang, problem))
+    return sid
 
 
 def sms_for(fid: str):

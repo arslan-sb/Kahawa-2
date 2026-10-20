@@ -1,4 +1,4 @@
-"""pytest: picture page /i/<code> and the SMS link (PLAN T3)."""
+"""pytest: picture page /i/<code> (PLAN T3). The SMS no longer carries a link (Visual Aid, 2026-10-20)."""
 import os
 import sys
 from pathlib import Path
@@ -38,19 +38,11 @@ def test_draft_or_unknown_gives_404(client):
     assert client.get("/i/blister").status_code == 200    # appears once the officer approves it
 
 
-def test_link_only_for_phones_that_open_links(client):
+def test_sms_has_no_link_any_more(client):
+    """Decision 2026-10-20: the picture goes as a separate Visual Aid, so the SMS carries no link."""
     db.set_consent("F001")
     db.update_farmer("F001", phone_type="smart")
-    r = pipeline.process("F001", {"transcript": "Ebikoola biriko obuwunga bwa kyenvu", "asr_ok": True, "input": "typed"}, use_llm=False)
-    assert r["reply_local"].endswith("/i/rust") and "Ebifaananyi:" in r["reply_local"]
-    assert db.sms_for("F001")[0]["text_local"] == r["reply_local"]
-    db.update_farmer("F001", phone_type="basic")
     r = pipeline.process("F001", {"transcript": "Ebikoola biriko obuwunga bwa kyenvu", "asr_ok": True, "input": "typed"}, use_llm=False)
     assert "/i/" not in r["reply_local"] and r["reply_local"] == db.answer("ans_rust")["text_local"]
-
-
-def test_failsafe_never_gets_a_link(client):
-    db.set_consent("F001")
-    db.update_farmer("F001", phone_type="smart")
-    r = pipeline.process("F001", {"transcript": "Ennimiro yange erina ekizibu", "asr_ok": True, "input": "typed"}, use_llm=False)
-    assert r["failsafe"] and "/i/" not in r["reply_local"]
+    sms = [m for m in db.sms_for("F001") if m["kind"] == "answer"][0]
+    assert "http" not in sms["text_local"] and "http" not in sms["text_en"]
