@@ -21,7 +21,7 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 - [x] `app/.env.example`: add `KAHAWA_ASR_LG`, `KAHAWA_ASR_EN`, `KAHAWA_DEFAULT_LANG=lg`, `MIN_AVG_LOGPROB`, `MAX_NO_SPEECH`.
 - [x] `requirements.txt`: add `pytest`, `python-dotenv`.
 - [x] Rename `text_sw/reply_sw/confirm_sw` → `*_local` and add `lang` in `db.py` (schema), `pipeline.py`, `main.py`,
-  `static/officer.html`, `static/phone.html`, `scripts/*`. Leave `web/` alone.
+  `static/officer.html`, `static/phone.html`, `scripts/*`. (`web/` was left alone until 2026-10-20, see W0.)
 - [x] `farmers` table: add `lang`, `phone_type` (`smart`|`basic`|NULL).
 - **Done when:** `RESET_DB=1` start works, `scripts/smoke.sh` exits 0, a typed report runs end to end on the phone page.
 
@@ -161,6 +161,9 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
 ---
 
 ## Wednesday 21 Oct — freeze 12:00
+- [x] W0 🤖 (added 2026-10-20, Arslan's request) Next.js UI `app/web/` up to date with the Luganda backend and polished;
+  it is now the demo UI (http://localhost:3000/demo), `static/` stays as the fallback. Full journey run twice in the browser.
+- [ ] W0b 👤 On the demo laptop: `cd app/web && npm ci && npm run build`, then rehearse on :3000 (and once on the :8000 fallback).
 - [x] W1 🤖 Update `app/docs/models.md` (models, sizes, licences, what the data does not cover) and `evidence.md`
   (ASR lg table, extractor lg/en, dataset counts by source). Done 2026-10-20 (+ demo-clip and language-check results,
   READMEs, `.env.example`, `docs/PROGRESS.md`).
@@ -173,9 +176,9 @@ flow a real IVR would have. Real telephony = first milestone after funding (see 
   (telephony line, pilot cooperative, N calls, native transcribers, agronomist sign-off) → who pays.
 
 ## Thursday 22 Oct
-- [ ] Demo order: 1) Luganda report → SMS 2) English live report → SMS + infographic link 3) unclear report →
+- [ ] Demo on http://localhost:3000/demo. Order: 1) Luganda report → SMS 2) English live report → SMS + infographic link 3) unclear report →
   fail-safe + escalation report 4) officer corrects the transcript + labels it 5) Dataset tab + export.
-- [ ] If anything breaks on stage: typed-report fallback on the same phone page, then the video.
+- [ ] If anything breaks on stage: typed-report fallback on the same phone page, then http://localhost:8000/demo.html, then the video.
 
 ---
 

@@ -1,6 +1,6 @@
 # Kahawa Luganda MVP: progress report
 
-As of **Tuesday 2026-10-20, 02:00**, branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
+As of **Tuesday 2026-10-20, 02:40**, branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
 Detailed checklist: `docs/PLAN.md`. Rules: `CLAUDE.md`. Numbers and caveats: `app/docs/evidence.md`.
 How to run: `app/README.md`.
 
@@ -24,6 +24,7 @@ prompt audio and six measured demo clips. Left: final checks, freeze, native-spe
 | T3 Picture page | `/i/<code>` 3 steps from approved advice; link in SMS for phones that open links | pytest; all SMS ≤ 2 segments |
 | Language check (2026-10-19) | English speech after pressing Luganda (and vice versa) goes to the right model; officer sees the switch; key says "English" | English notes P(en) 0.82–0.94 caught; 0/80 Luganda clips switched |
 | T4 Demo content (2026-10-20) | Sunbird TTS: 10 Luganda prompts (played by the phone) + 20 SYNTHETIC voice notes from the frozen eval set; `check_demo_lg.py` picks 6 clip buttons; clips saved as `source=synthetic` | 20 clips × 2 runs: clean **answer 3, confirm 4, fail-safe 13, wrong 0**; 8 kHz answer 2, confirm 1, fail-safe 17, **wrong 0** |
+| Next.js UI (2026-10-20) | `app/web/` brought up to date: server-driven call flow with Luganda prompt audio, clip buttons, language/phone-type/8 kHz switches, tappable picture links; officer severity/priority/language badges, escalation copy/print/audio, correct + label, stacked reply, Dataset tab + export. Same look, polished. Demo UI = http://localhost:3000/demo; `static/` stays as fallback | Playwright, real Luganda ASR, full journey twice on a reset DB: D2 answer, D1 confirm → wilt high priority, D6 fail-safe, English typed, 8 kHz clip, officer label/escalation/warning/approve/export; 0 browser errors |
 | Docs (W1, 2026-10-20) | `evidence.md`, `models.md`, READMEs, `.env.example` updated | — |
 | Tests | `test_extract`, `test_failsafe`, `test_patterns`, `test_gsm7`, pytest, `smoke.sh` | **37/37 pytest, 43/43 smoke, 4/4 scripts** |
 
@@ -52,7 +53,7 @@ Play them as clean audio; at 8 kHz most go to the fail-safe. Results can differ 
 | housekeeping | delete Claude's test tones `app/data/calls/Cefa38b9fa8.wav`, `app/data/calls/C24e2269ea0*.wav` | Arslan | open |
 
 Deliberately not done before Thursday: English prompt audio (text only), Docker/Cloud Run for the Luganda model,
-the Next.js `web/` UI, tuning the word lists on the eval sentences.
+tuning the word lists on the eval sentences, `npm run lint` clean-up in `web/` (style rules only).
 
 ## Open questions
 

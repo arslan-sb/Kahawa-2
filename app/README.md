@@ -61,9 +61,16 @@ HF_HUB_OFFLINE=1 .venv/bin/python scripts/eval_lang_check.py --n 30 --en data/ca
 ```bash
 HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000
 ```
-- Farmer's phone: http://localhost:8000/phone.html
-- Officer dashboard: http://localhost:8000/officer.html
-- Both side by side: http://localhost:8000/demo.html
+Then the demo UI (Next.js), in a second terminal (`npm ci` needs internet once):
+```bash
+cd web && npm ci && npm run build      # once, and after every UI change
+cd web && npm start                    # http://localhost:3000
+```
+- **Both side by side: http://localhost:3000/demo** (use this on stage)
+- Farmer's phone: http://localhost:3000/phone · Officer dashboard: http://localhost:3000/officer
+
+Fallback without Node (same features, plain HTML served by the backend): http://localhost:8000/demo.html,
+`/phone.html`, `/officer.html`. Details on the Next.js app: [`web/README.md`](web/README.md).
 
 Startup takes a little while (both speech models load). Use `localhost`, not the LAN IP: browsers only allow the microphone on
 localhost or https. On a real smartphone on the same hotspot (`--host 0.0.0.0`, open `http://<laptop-ip>:8000/phone.html`)
@@ -94,7 +101,7 @@ If the Luganda model is missing, the app still runs: Luganda voice notes get the
 - **Microphone does not work**: open the page via `localhost`, allow the mic, or use the clip buttons / file upload.
 
 ## 4. Demo flow (about 5 minutes)
-Start with `RESET_DB=1`. Phone on the left, officer on the right (`/demo.html`).
+Start with `RESET_DB=1`. Phone on the left, officer on the right (http://localhost:3000/demo).
 1. **Luganda call:** phone → *Kuba Kahawa (Call)* → 1 agree to recording → 1 Luganda → 1 opens links.
    Prompts play as Luganda audio, text on screen.
 2. **Voice note:** in **Presenter tools**, play a synthetic clip (each button says what it will do):
@@ -110,7 +117,8 @@ Start with `RESET_DB=1`. Phone on the left, officer on the right (`/demo.html`).
    warning, *Answer library* → approve a draft (red blister) live.
 5. **Dataset tab:** clips and hours by source (`web`, `synthetic`, `external:*`) and licence; export zip.
 
-Fallbacks on stage: typed text in Presenter tools (same pipeline, no speech step), then the backup video.
+Fallbacks on stage: typed text in Presenter tools (same pipeline, no speech step), then the plain-HTML screens at
+http://localhost:8000/demo.html, then the backup video.
 
 ## 5. Tests
 ```bash
@@ -142,7 +150,7 @@ scripts/    setup.sh, setup_build.sh, convert_asr.py, import_external.py, make_l
             test_*.py, smoke.sh, offline_check.sh, no_egress_check.sh
 tests/      pytest: test_decide.py, test_dataset.py, test_infographic.py
 docs/       evidence.md (all numbers + caveats), models.md (models, data, licences), eval/ outputs
-web/        Next.js UI from the hackathon: FROZEN, not updated for the Luganda MVP
+web/        Next.js demo UI (phone + officer), proxies to the backend on :8000; see web/README.md
 ```
 Archived Swahili hackathon pieces still in the repo: `lexicon_sw.json`, `eval_reports_sw.json`, `eval_fleurs_sw.py`,
 `make_demo_audio.py`, `data/demo_audio/SYNTHETIC_D*.wav`. The frozen hackathon submission is `3xpp/kahawa`
@@ -151,7 +159,6 @@ Archived Swahili hackathon pieces still in the repo: `lexicon_sw.json`, `eval_re
 ## 7. Not updated for the Luganda MVP yet
 - `Dockerfile`, `compose.offline.yml`, `scripts/deploy_gcloud.sh`: still bake/mount only Whisper small, so Luganda voice
   notes would get the fail-safe there. Run natively (section 3) for the demo.
-- `web/` (Next.js): uses the old field names.
 - English prompts have no audio (text on screen only).
 
 ## Safety design in one paragraph

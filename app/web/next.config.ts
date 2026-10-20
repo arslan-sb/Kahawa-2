@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/:path*", destination: `${BACKEND}/api/:path*` },
       { source: "/data/demo_audio/:path*", destination: `${BACKEND}/data/demo_audio/:path*` },
+      { source: "/i/:code", destination: `${BACKEND}/i/:code` }, // 3-step picture page linked in answer SMS
     ];
   },
   devIndicators: false, // keep the Next.js badge out of the demo video

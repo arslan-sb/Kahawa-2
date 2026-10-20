@@ -7,7 +7,7 @@ Step-by-step plan with checkboxes: **`docs/PLAN.md`**. Work through it in order;
 Code freeze: **Wednesday 2026-10-21, 12:00**. After the freeze only bug fixes for the demo script.
 
 **No real telephony for this MVP** (no paid gateway). The phone call is **simulated** in the browser phone
-(`static/phone.html`): same call flow as a real IVR (keypad + voice note + SMS inbox). Real telephony
+(`web/` `/phone`, fallback `static/phone.html`): same call flow as a real IVR (keypad + voice note + SMS inbox). Real telephony
 (Africa's Talking for Uganda, or Twilio) is the first post-funding milestone; keep call handling behind one module
 (`app/app/callflow.py`) so a gateway can be plugged in later without touching the pipeline.
 
@@ -19,11 +19,12 @@ The hackathon brief (`app/docs/agri.pdf`) governs only the frozen submission, no
   or 3xpp/kahawa-platform (old history).
 - The core lives in `app/` (MIT snapshot of 3xpp/kahawa@d020baf, see `app/LICENSE-MIT`). Run commands from `app/`.
 - `landing/` = kahawa.site. Don't touch it before Thursday unless asked.
-- **Demo UI = `app/static/`** (served by the backend, no build, works offline).
-  `app/web/` (Next.js) is FROZEN until after Thursday; the field renames below will break it. That's accepted.
+- **Demo UI = `app/web/` (Next.js, `http://localhost:3000/demo`)**, brought up to date with the Luganda backend on
+  2026-10-20 at Arslan's request. It only proxies to the backend on localhost (offline). **Fallback = `app/static/`**
+  (served by the backend at :8000, no build): keep both working and in step; any UI fix goes into both until after Thursday.
 
 ## What the MVP does (the demo journey)
-1. **Simulated call** on `static/phone.html` (looks like a basic phone with a keypad):
+1. **Simulated call** on the phone screen (`web/` `/phone`; fallback `static/phone.html`; looks like a basic phone with a keypad):
    consent to recording (1 yes / 2 no) → language (1 Luganda / 2 English) → first call only: phone type
    (1 can open pictures/links, 2 basic phone) → "describe the problem after the beep" (record up to 60 s, or upload a
    file, or type) → trees affected (1 few / 2 many / 3 almost all) → since when (1 this week / 2 this month / 3 longer)
@@ -34,7 +35,7 @@ The hackathon brief (`app/docs/agri.pdf`) governs only the frozen submission, no
 3. SMS (shown in the phone's inbox): an **officer-approved** answer from the fixed library (Luganda + English); for
    phones that can open links, plus a link to the 3-step infographic page `/i/<problem>`. Basic phones get text only.
    Otherwise the fail-safe SMS, and the report goes to the officer queue with an **escalation report**.
-4. Officer dashboard (`static/officer.html`): queue, evidence words, severity, escalation report (copy/print),
+4. Officer dashboard (`web/` `/officer`; fallback `static/officer.html`): queue, evidence words, severity, escalation report (copy/print),
    triage signals, answer library, **transcript correction + label**, and a **Dataset** tab (stats + export).
 
 ## Hard rules
@@ -120,7 +121,7 @@ GET  /api/dataset/stats                                            -> counts/hou
 GET  /api/dataset/export?licence=...                               -> zip: manifest.jsonl + audio/
 GET  /i/{problem}                                                  -> 3-step infographic page
 ```
-Field rename across backend + `static/`: `text_sw`→`text_local`, `reply_sw`→`reply_local`,
+Field rename across backend + `static/` + `web/`: `text_sw`→`text_local`, `reply_sw`→`reply_local`,
 `confirm_sw`→`confirm_local`, plus `lang` (`lg`|`en`) on farmers, reports, answers, SMS.
 
 ## How to work

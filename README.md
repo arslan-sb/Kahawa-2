@@ -7,7 +7,7 @@ farmers in central Uganda. AI transcribes and sorts; an extension officer decide
 (branch `feature/luganda-mvp`). Code freeze Wednesday 12:00. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Where things are
-- `app/`: the product (FastAPI backend + plain-HTML phone and officer screens).
+- `app/`: the product: FastAPI backend, Next.js demo UI (`app/web/`) and plain-HTML fallback screens (`app/static/`).
   **How to set up, run, demo and test: [`app/README.md`](app/README.md).**
 - `app/docs/evidence.md`: every measured number with its caveats. `app/docs/models.md`: models, data, licences.
 - `docs/PROGRESS.md`: done / still to do. `docs/PLAN.md`: day-by-day build plan with checkboxes.
@@ -25,7 +25,9 @@ cp .env.example .env                 # add HF_TOKEN and SUNBIRD_API_TOKEN
 # offline from here on:
 HF_HUB_OFFLINE=1 USE_LLM=0 .venv/bin/python scripts/check_demo_lg.py   # picks the 6 demo clip buttons
 HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000
-# open http://localhost:8000/demo.html (phone + officer side by side)
+# second terminal: the demo UI (npm ci needs internet once)
+cd web && npm ci && npm run build && npm start
+# open http://localhost:3000/demo (phone + officer side by side); fallback: http://localhost:8000/demo.html
 ```
 
 Landing page preview: `python3 -m http.server -d landing 8099` → http://localhost:8099

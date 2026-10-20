@@ -1,6 +1,6 @@
 import PhoneApp from "@/components/phone";
 
-export const metadata = { title: "Noor's Phone · Kahawa" };
+export const metadata = { title: "Farmer's phone · Kahawa" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;

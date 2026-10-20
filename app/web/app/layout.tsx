@@ -7,7 +7,7 @@ import "./globals.css";
 // Fonts come from the local `geist` package (no Google Fonts download), so the app works offline.
 export const metadata: Metadata = {
   title: "Kahawa",
-  description: "Offline Swahili voice field diary for coffee farmers and their extension officer.",
+  description: "Offline Luganda and English voice reports on coffee pests and diseases, with a human extension officer in the loop.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
