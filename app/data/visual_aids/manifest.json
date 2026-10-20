@@ -1,0 +1,33 @@
+{
+  "_note": "Visual Aids (feature/visual-aid). One picture guide per problem, sent AFTER the approved answer SMS, only to phones that open pictures (phone_type smart), never with the fail-safe, a pending 'Did you say ...?', a draft answer or a blocked picture. Provided by the team on 2026-10-20 (English text only). status: ready = may be sent once its answer is approved; waiting = answer still draft or content differs; blocked = breaks a safety rule or has no problem class. Every picture still needs agronomist + native-speaker review before real farmers see it.",
+  "review": "pending agronomist + native speaker",
+  "source": "provided by the Kahawa team (2026-10-20); generator/author and licence to be confirmed",
+  "label": "Visual Aid",
+  "items": [
+    {"problem": "black_coffee_twig_borer", "answer_id": "ans_bctb", "file": "originals/black_coffee_twig_borer.png", "lang": "en",
+     "status": "ready",
+     "steps": ["Inspect the field for affected twigs, primary branches and soft stems.", "Burn the affected material.", "Coordinate inspection and removal with neighbouring farmers."],
+     "issues": ["Differs slightly from the SMS (SMS also says: trim shade trees, talk to the officer before spraying). No chemicals: OK."]},
+    {"problem": "coffee_berry_borer", "answer_id": "ans_cbb", "file": "originals/coffee_berry_borer.png", "lang": "en",
+     "status": "ready",
+     "steps": ["Harvest ripe cherries promptly.", "Strip old and dried berries from the trees.", "Collect fallen berries and bury or burn them.", "Continue harvesting and checking."],
+     "issues": ["Consistent with the SMS (SMS step 3 'dry harvested coffee away from the garden' is not in the picture). No chemicals: OK."]},
+    {"problem": "coffee_leaf_rust", "answer_id": "ans_rust", "file": "originals/coffee_leaf_rust.png", "lang": "en",
+     "status": "blocked",
+     "steps": ["Weed the affected field.", "Prune overcrowded growth to reduce prolonged leaf wetness.", "Cuprous oxide 50% Cu WP, e.g. Copper Nordox, 3.8 kg/hectare every three weeks."],
+     "issues": ["Step 3 names a fungicide product and a dose: breaks the rule 'cultural measures only, never pesticide names' (CLAUDE.md). Needs a version without step 3 (crop or regenerate) or an explicit agronomist decision.",
+                "SMS says: prune, remove and bury badly affected leaves, manure, talk to the officer before spraying. Picture adds weeding, lacks leaf removal."]},
+    {"problem": "coffee_red_blister", "answer_id": "ans_blister", "file": "originals/coffee_red_blister.png", "lang": "en",
+     "status": "waiting",
+     "steps": ["Remove and destroy infected coffee debris.", "Clear blocked drainage and ensure water drains properly.", "Maintain suitable plant spacing.", "Address inadequate shade."],
+     "issues": ["The red blister answer is still a DRAFT, so nothing is sent until the officer approves it.",
+                "Content differs from the draft SMS (pick spotted berries, manure + weeding, ask the officer before chemicals). Align one with the other."]},
+    {"problem": null, "answer_id": null, "file": "originals/coffee_stem_borers.png", "lang": "en",
+     "status": "blocked",
+     "steps": ["Yellow-headed borer: enlarge the lowest tunnel hole.", "Black stem borer (Apate): push cloth or cotton wool soaked in insecticide (Ultracide) into the tunnel.", "White coffee stem borer: smooth lower-stem bark to remove egg-laying crevices."],
+     "issues": ["Coffee stem borers are not in the problem list, so no report can match it and nothing can be sent automatically (reports go to unknown_other -> officer).",
+                "Step B names an insecticide product: breaks the 'never pesticide names' rule. Ultracide is an organophosphate (methidathion): agronomist must decide.",
+                "Adding a problem class needs word lists, an approved answer and new eval sentences: after Thursday."]}
+  ],
+  "missing": ["coffee_wilt_disease (always escalated; most important picture to add)", "leaf_caterpillars"]
+}
