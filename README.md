@@ -3,14 +3,15 @@
 Kahawa, powered by Field Voice: offline voice reports on coffee pests and diseases for Luganda- and English-speaking
 farmers in central Uganda. AI transcribes and sorts; an extension officer decides.
 
-**Status (2026-10-20):** Luganda MVP built and tested for the investor/donor demo on Thursday 2026-10-22
+**Status (2026-10-20, end of day):** Luganda MVP built and tested for the investor/donor demo on Thursday 2026-10-22
 (branch `feature/luganda-mvp`). Code freeze Wednesday 12:00. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Where things are
 - `app/`: the product: FastAPI backend, Next.js demo UI (`app/web/`) and plain-HTML fallback screens (`app/static/`).
   **How to set up, run, demo and test: [`app/README.md`](app/README.md).**
 - `app/docs/evidence.md`: every measured number with its caveats. `app/docs/models.md`: models, data, licences.
-- `docs/PROGRESS.md`: done / still to do. `docs/PLAN.md`: day-by-day build plan with checkboxes.
+- `docs/PROGRESS.md`: done / still to do / open decisions / where to start tomorrow. `docs/PLAN.md`: build plan with
+  checkboxes. `docs/DEVLOG.md`: day-by-day log of what was built, decided and found.
 - `CLAUDE.md`: project rules (offline, safety, data honesty) for anyone, human or AI, working on the code.
 - `landing/`: landing page for [kahawa.site](https://kahawa.site) (static HTML, no build).
 

@@ -1,12 +1,29 @@
 # Kahawa Luganda MVP: progress report
 
-As of **Tuesday 2026-10-20, 02:40**, branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
+As of **Tuesday 2026-10-20, 03:00** (end of day), branch `feature/luganda-mvp`. Demo: **Thursday 2026-10-22**. Code freeze: Wednesday 12:00.
 Detailed checklist: `docs/PLAN.md`. Rules: `CLAUDE.md`. Numbers and caveats: `app/docs/evidence.md`.
-How to run: `app/README.md`.
+How to run: `app/README.md`. Day-by-day log of what was built and decided: `docs/DEVLOG.md`.
 
 **In one line:** everything for the demo is built and tested: the simulated Luganda/English call, speech-to-text with a
 language check, problem matching, answers and safety rules, severity and escalation, dataset, picture page, Luganda
-prompt audio and six measured demo clips. Left: final checks, freeze, native-speaker review, rehearsals, video, slides.
+prompt audio and six measured demo clips, and the Next.js demo UI (http://localhost:3000/demo; plain-HTML fallback on
+:8000). Left: two small decisions (below), final checks, freeze, native-speaker review, rehearsals, video, slides.
+
+## Start here tomorrow (Wednesday, freeze 12:00)
+
+1. **Decide** the two open points below (5 min); Claude makes the backend change + tests.
+2. On the demo laptop (from `app/`): `git pull`, restart the backend, `cd web && npm ci && npm run build && npm start`.
+3. W2 checks: `pytest tests`, the 4 `scripts/test_*.py`, `B=http://localhost:8000 scripts/smoke.sh`,
+   `scripts/no_egress_check.sh` (must print "NO EGRESS: 0"), `scripts/check_demo_lg.py` (must exit 0).
+4. Native Luganda speaker, 30 min (fail-safe sentence, prompts by ear, 6 answers, top 20 words). Fix what they flag.
+5. 12:00 freeze, tag `demo-2026-10-22`. Afternoon: two rehearsals with Wi-Fi off (one on :8000 fallback), backup video, slides.
+
+## Open decisions (Arslan)
+
+| # | Issue | Proposal |
+|---|---|---|
+| 1 | **Stacked reply can clear coffee-wilt follow-ups**: `pipeline.send_stack` marks the reports `answered`, so the high-priority report leaves "Needs you" (old behaviour, both UIs). Breaks the rule "coffee wilt always keeps a high-priority officer report". | Exclude `priority=high` reports from stacks (they stay with the officer); add a pytest case. ~15 min. |
+| 2 | **English fail-safe wording**: backend sends "No checked answer yet. The officer will call you."; `CLAUDE.md` says "… The extension officer will call you." | Pick one, then align `pipeline.py`, `test_failsafe.py`, smoke, both UIs (GSM-7 length is fine either way). ~10 min. |
 
 ## Done
 
@@ -46,6 +63,8 @@ Play them as clean audio; at 8 kHz most go to the fail-safe. Results can differ 
 
 | When | Step | Who | Status |
 |---|---|---|---|
+| Wed morning | W0b: on the demo laptop `cd app/web && npm ci && npm run build`; rehearse on :3000 and once on the :8000 fallback | Arslan | not started |
+| Wed morning | Open decisions 1 + 2 (above) → backend fix + tests | Arslan decides, Claude builds | open |
 | Wed morning | W2: all tests + `no_egress_check.sh` ("NO EGRESS: 0") + `check_demo_lg.py` on the demo laptop | Claude + Arslan | not started |
 | before freeze | **Native Luganda speaker, 30 min:** fail-safe sentence, prompts (listen to the audio), 6 answers, top 20 words | team | not started |
 | Wed 12:00 | W3: **code freeze**, tag `demo-2026-10-22` | Arslan | — |
